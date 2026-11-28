@@ -242,6 +242,29 @@ const STORY=[
    {l:'Место вычислено, Дима найден',on:s=>s.final.dimaOpen},
  ]},
 ];
+const TNODES=[
+ {id:'start',label:'Старт',x:60,y:300,on:()=>true},
+ {id:'alina',label:'Алина',x:180,y:300,on:(s,h,fl,e)=>!!s.main||e('alina')},
+ {id:'kostya',label:'Костя',x:330,y:70,on:(s,h,fl,e)=>e('kostya')},
+ {id:'tamara',label:'Тамара',x:330,y:165,on:(s,h,fl,e)=>e('tamara')},
+ {id:'lera',label:'Лера',x:330,y:300,on:(s,h,fl,e)=>e('lera')},
+ {id:'nino',label:'Нино',x:330,y:400,on:(s,h,fl,e)=>e('nino')},
+ {id:'gosha',label:'Гоша',x:330,y:490,on:(s,h,fl,e)=>e('gosha')},
+ {id:'v2310',label:'Голос 23:10',x:540,y:50,on:(s,h)=>h('dima_2310')},
+ {id:'v0740',label:'Голос 07:40',x:540,y:110,on:(s,h)=>h('dima_0740')},
+ {id:'gergeti',label:'Фото Гергети',x:540,y:170,on:(s,h)=>h('gergeti')},
+ {id:'night',label:'Ночной звонок',x:540,y:235,on:s=>s.stage>=4},
+ {id:'eka',label:'Журналист',x:540,y:300,on:(s,h,fl)=>fl(/журналист/i)},
+ {id:'ira',label:'Ира',x:540,y:470,on:(s,h,fl,e)=>e('ira')},
+ {id:'confess',label:'Признание Алины',x:760,y:120,on:s=>s.final.confessed},
+ {id:'viktor',label:'Виктор / утечки',x:760,y:235,on:s=>((s.leaks&&s.leaks.length)||s.stage>=4)},
+ {id:'irachat',label:'Скрин чата',x:760,y:420,on:(s,h)=>h('ira_chat')},
+ {id:'iraarch',label:'Архив удал.',x:760,y:480,on:(s,h)=>h('ira_archive')},
+ {id:'iratable',label:'Реестр',x:760,y:540,on:(s,h)=>h('ira_table')},
+ {id:'dima',label:'Дима найден',x:910,y:300,on:s=>s.final.dimaOpen},
+ {id:'final',label:'ФИНАЛ',x:910,y:400,on:s=>s.final.dimaOpen||s.final.confessed||s.final.proofs>=3},
+];
+const TEDGES=[['start','alina'],['alina','kostya'],['alina','tamara'],['alina','lera'],['alina','nino'],['alina','gosha'],['kostya','v2310'],['kostya','v0740'],['kostya','gergeti'],['tamara','night'],['lera','eka'],['gosha','ira'],['ira','irachat'],['ira','iraarch'],['ira','iratable'],['iratable','viktor'],['nino','viktor'],['night','confess'],['viktor','confess'],['v2310','dima'],['v0740','dima'],['gergeti','dima'],['confess','final'],['eka','final'],['dima','final']];
 let S=null,TAB='game',EF='all',paused=false,prevIn={},cfgInit=false;
 function esc(s){return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 function el(id){return document.getElementById(id)}
@@ -323,21 +346,21 @@ function renderGame(){
 }
 
 function renderTree(){
- const s=S,h=k=>(s.given||[]).includes(k),fl=re=>(s.flags||[]).some(x=>re.test(x));
- let nextOff=null;
- const brs=STORY.map(b=>{
-  const done=s.stage>b.st||(b.st===5&&s.final.dimaOpen);const cur=b.st===s.stage;
-  const leaves=b.nodes.map(n=>{const on=n.on(s,h,fl);if(!on&&!nextOff)nextOff=n.l;return '<div class="leaf '+(on?'':'off')+'"><span class="d '+(on?'on':'')+'"></span>'+esc(n.l)+'</div>'}).join('');
-  return '<div class="tbr'+(done?' done':'')+(cur?' cur':'')+'"><div class="tbt'+(cur?' cur':'')+'">'+esc(b.t)+(cur?' <span class="pill good">сейчас</span>':'')+'</div>'+leaves+'</div>';
- }).join('');
- const nleak=(s.leaks||[]).length;
- const dark='<div class="tbr dark'+(nleak?' on':'')+'"><div class="tbt">⚠ Темная ветка</div><div class="leaf '+(nleak?'':'off')+'"><span class="d '+(nleak?'on':'')+'"></span>Утечки Виктору: '+nleak+'</div></div>';
- const toEka=fl(/журналист/i),toAlina=fl(/говорить с Алиной/i),F=s.final;
- let unlocked='bad';if(F.confessed&&toAlina&&F.proofs>=3)unlocked='best';else if(F.proofs>=3&&toEka)unlocked='good';
- const fin=[['Дима найден',F.dimaOpen],['Признание Алины',F.confessed],['Согласен к журналисту',toEka],['Говорить с Алиной',toAlina]].map(x=>'<div class="leaf '+(x[1]?'':'off')+'"><span class="d '+(x[1]?'on':'')+'"></span>'+x[0]+'</div>').join('');
- const finale='<div class="tbr"><div class="tbt">Финал <span class="pill '+unlocked+'">'+({bad:'Плохая',good:'Хорошая',best:'Лучшая'}[unlocked])+'</span></div>'+fin+'</div>';
- const next=nextOff?'<div class="next">→ Дальше по сюжету: '+esc(nextOff)+'</div>':'<div class="next">Все узлы расследования открыты</div>';
- return '<div class="card wide"><h3>Дерево расследования <small>этап подсвечен, точки открываются по ходу</small></h3><div class="tree">'+brs+dark+finale+'</div>'+next+'</div>';
+ const s=S,h=k=>(s.given||[]).includes(k),fl=re=>(s.flags||[]).some(x=>re.test(x)),e=b=>((s.botChats&&s.botChats[b])||[]).length>0;
+ const lit={},pos={};
+ TNODES.forEach(n=>{lit[n.id]=!!n.on(s,h,fl,e);pos[n.id]=n});
+ let edges='';
+ for(const [a,b] of TEDGES){const A=pos[a],B=pos[b];if(!A||!B)continue;const on=lit[a]&&lit[b];const mx=(A.x+B.x)/2;
+  edges+='<path d="M '+A.x+' '+A.y+' C '+mx+' '+A.y+' '+mx+' '+B.y+' '+B.x+' '+B.y+'" fill="none" stroke="'+(on?'#35c46b':'#2b3444')+'" stroke-width="'+(on?2.6:1.5)+'"/>';}
+ let nodes='';
+ TNODES.forEach(n=>{const o=lit[n.id];
+  nodes+='<circle cx="'+n.x+'" cy="'+n.y+'" r="7.5" fill="'+(o?'#35c46b':'#27313f')+'" stroke="'+(o?'#8ff0b5':'#3a4559')+'" stroke-width="2"'+(o?' filter="url(#glw)"':'')+'/>'+
+   '<text x="'+n.x+'" y="'+(n.y+20)+'" text-anchor="middle" font-size="12.5" fill="'+(o?'#e6edf5':'#657891')+'" font-family="sans-serif">'+esc(n.label)+'</text>';});
+ const done=TNODES.filter(n=>lit[n.id]).length;
+ return '<div class="card wide"><h3>Дерево расследования <small>зелёное - открыто игроками, серое - ещё нет ('+done+'/'+TNODES.length+')</small></h3>'+
+  '<div style="overflow-x:auto"><svg viewBox="0 0 990 595" style="width:100%;min-width:720px;height:auto">'+
+  '<defs><filter id="glw" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
+  edges+nodes+'</svg></div></div>';
 }
 function renderChips(){el('chips').innerHTML=EFILT.map(([k,l])=>'<span class="chip '+(EF===k?'on':'')+'" data-act="ef" data-v="'+k+'">'+l+'</span>').join('')}
 function renderEvents(){
