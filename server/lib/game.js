@@ -366,9 +366,11 @@ export async function handleUpdate(bot, u) {
       parts.splice(0, parts.length, 'подождите');
     }
   }
-  // Алина: признание по ключевым словам, если модель не поставила метку
+  // Алина: признание только когда игрок РЕАЛЬНО получил оба доказательства (скрин чата + голосовое Тамары) и предъявляет их. Блеф словами не проходит.
   if (bot === 'alina' && stage >= 5 && !flags.confessed && !tags.some((t) => t.k === 'confess')
-      && /00[:.]?5[02]|он вс[её] знает/.test(low) && /тамар/.test(low) && !/(сука|тварь|дура|врешь|врёшь|хватит врать)/.test(low)) {
+      && (given || []).includes('ira_chat') && (given || []).includes('tamara_voice')
+      && /00[:.]?5[02]|он вс[её] знает|пап.{0,12}знает|чат|скрин|переписк/.test(low) && /тамар|слышал|ночн|звонок|звонил/.test(low)
+      && !/(сука|тварь|дура|врешь|врёшь|хватит врать)/.test(low)) {
     tags.push({ k: 'confess', v: '' });
   }
   if (bot === 'alina' && tags.some((t) => t.k === 'confess') && !flags.confessed) parts.splice(0, parts.length, 'я... подождите');
