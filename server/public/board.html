@@ -48,6 +48,13 @@ svg#links path{pointer-events:stroke;cursor:pointer;fill:none;stroke-linecap:rou
 #empty{position:fixed;top:46%;left:0;right:0;text-align:center;color:#eadfca;font-size:16px;z-index:0;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 input[type=file]{display:none}
 #zoom{display:flex;gap:4px;align-items:center}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;align-items:center;justify-content:center;padding:16px}
+#modal.on{display:flex}
+#modal .box{background:#15100a;border:1px solid #4a3a28;border-radius:12px;padding:16px;width:min(540px,100%)}
+#modal b{font-size:15px}
+#modal .d{color:#b7a98f;font-size:12.5px;margin:4px 0 0}
+#modal textarea{width:100%;min-height:150px;background:#241a10;color:#f3ead9;border:1px solid #4a3a28;border-radius:8px;padding:10px;font:13px ui-monospace,monospace;margin:10px 0;resize:vertical}
+#modal .r{display:flex;gap:8px;justify-content:flex-end}
 @media(max-width:760px){
   #bar{gap:6px;padding:6px 8px}
   #bar b{width:100%;margin:0 0 2px;font-size:14px}
@@ -74,8 +81,7 @@ input[type=file]{display:none}
   <span id="zoom"><button class="g" onclick="zoomBy(0.8)">−</button><button class="g" onclick="zoomReset()">⟲</button><button class="g" onclick="zoomBy(1.25)">+</button></span>
   <div class="sep"></div>
   <button class="g" onclick="exp()">Экспорт</button>
-  <button class="g" onclick="ip.click()">Импорт</button>
-  <input type="file" id="ip" accept="application/json,.json">
+  <button class="g" onclick="openImport()">Импорт</button>
   <button class="g" onclick="clearBoard()">Очистить</button>
   <span class="hint">тащи пустое поле - двигается доска · тащи карточку за скотч · Ctrl+V вставит скриншот · бросай файлы на доску · 🧶 соединяет две улики выбранным цветом</span>
 </div>
@@ -85,6 +91,7 @@ input[type=file]{display:none}
   </div>
 </div>
 <div id="empty">Доска пуста. Добавь заметку, фото или вставь скриншот (Ctrl+V).</div>
+<div id="modal"><div class="box"><b>Импорт доски</b><div class="d">Вставь сюда JSON, скопированный кнопкой «Экспорт» на другом устройстве (например, прислал в Telegram).</div><textarea id="imptx" placeholder="вставь JSON сюда"></textarea><div class="r"><button class="g" onclick="closeModal()">Отмена</button><button onclick="doImport()">Загрузить</button></div></div></div>
 <script>
 const YARN=[['r','#d9342b'],['o','#e8742a'],['y','#e7b528'],['g','#2fa83a'],['t','#1fb9a6'],['b','#2f82ec'],['p','#8e5cd9'],['k','#ec5aa0'],['w','#efe7d3'],['x','#2b2b2b']];
 const NOTE=[['y','#ffe873'],['o','#ffcf8f'],['p','#ffb3cf'],['m','#f6a4e4'],['r','#ff9a8a'],['g','#bff0ad'],['t','#9fe8df'],['b','#aed9ff'],['v','#d7b6ff'],['w','#f3eedd']];
@@ -93,7 +100,7 @@ let G=load()||{items:[],links:[]};
 let yarn='r', linkFrom=null, idc=Date.now();
 let panX=-1300, panY=-900, z=1;
 const view=document.getElementById('view'), scene=document.getElementById('scene'), svg=document.getElementById('links');
-const fp=document.getElementById('fp'), ip=document.getElementById('ip');
+const fp=document.getElementById('fp');
 
 function uid(){return 'i'+(idc++)}
 function save(){try{localStorage.setItem('detboard',JSON.stringify(G))}catch(e){}}
@@ -206,13 +213,14 @@ view.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1.1:0.9)}
 
 /* фото: кнопка, вставка, перетаскивание файлов */
 fp.addEventListener('change',()=>{filesIn(fp.files);fp.value=''});
-ip.addEventListener('change',()=>{impFile(ip.files[0]);ip.value=''});
 window.addEventListener('paste',e=>{const its=e.clipboardData&&e.clipboardData.items;if(!its)return;const imgs=[];for(const it of its)if(it.type.startsWith('image/')){const f=it.getAsFile();if(f)imgs.push(f)}if(imgs.length)filesIn(imgs)});
 view.addEventListener('dragover',e=>e.preventDefault());
 view.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)filesIn(e.dataTransfer.files)});
 
 function exp(){const t=document.createElement('textarea');t.value=JSON.stringify(G);document.body.appendChild(t);t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}try{document.execCommand('copy')}catch(e){}t.remove();flash('Доска скопирована (JSON)')}
-function impFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o&&o.items){G=o;save();render();flash('Доска загружена')}else flash('Не та структура')}catch(e){flash('Не JSON')}};r.readAsText(f)}
+function openImport(){document.getElementById('imptx').value='';document.getElementById('modal').classList.add('on');setTimeout(()=>document.getElementById('imptx').focus(),50)}
+function closeModal(){document.getElementById('modal').classList.remove('on')}
+function doImport(){const s=document.getElementById('imptx').value.trim();if(!s){flash('Пусто');return}try{const o=JSON.parse(s);if(o&&Array.isArray(o.items)){G={items:o.items,links:o.links||[]};save();render();closeModal();flash('Доска загружена')}else flash('Не та структура')}catch(e){flash('Это не JSON')}}
 function flash(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#15100a;color:#f3ead9;border:1px solid #4a3a28;padding:9px 16px;border-radius:999px;z-index:99';document.body.appendChild(d);setTimeout(()=>d.remove(),1600)}
 
 applyT();render();
