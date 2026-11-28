@@ -26,10 +26,15 @@
   .post .c{padding:12px;line-height:1.55}
   .post .d{font-size:11px;color:#999;margin-bottom:6px}
   footer{text-align:center;font-size:11px;color:#888;padding:20px}
+  .ch{cursor:pointer}.un{cursor:pointer}.un:hover,.ch:hover{text-decoration:underline}
+  .sb{margin-top:8px;display:flex;gap:6px;max-width:440px}
+  .sb input{flex:1;min-width:0;padding:6px 9px;border:1px solid #cfc8bb;border-radius:4px;font:inherit}
+  .sb button{padding:6px 14px;border:0;border-radius:4px;background:#8a5a3b;color:#fff;font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
-<header><b>Тбилиси для своих</b><small>форум русскоязычных в Грузии</small></header>
+<header><b>Тбилиси для своих</b><small>форум русскоязычных в Грузии</small>
+<form class="sb" onsubmit="return go(event)"><input id="sq" placeholder="поиск: раздел, тема, пользователь..." autocomplete="off"><button>найти</button></form></header>
 <div class="wrap" id="w"></div>
 <footer>© 2019–2026 tbilisi-svoi. Администрация не несет ответственности за содержание сообщений.</footer>
 <script>
@@ -61,10 +66,31 @@ const SECT=[
   {id:"gudauri",title:"Гудаури в декабре: уже есть снег?",posts:[{u:"dato.runs",info:"Участник<br>Сообщений: 127",d:"22.11.2026",t:"Кто был на этой неделе, как трассы?"},{u:"pasha_trip",info:"Участник<br>Сообщений: 127",d:"22.11.2026",t:"Наверху есть, внизу пока грязно. Откроют к середине декабря."}]},{id:"batumi",title:"Батуми в ноябре: стоит ехать?",posts:[{u:"salome_k",info:"Новичок<br>Сообщений: 4",d:"10.11.2026",t:"Хочу на выходные к морю. Не скучно в несезон?"},{u:"Георгий_П",info:"Старожил<br>Сообщений: 2 104",d:"10.11.2026",t:"Тихо, дешево, море еще теплое. Самое то."}]},{id:"bus",title:"Маршрутки с Дидубе: расписание",posts:[{u:"Георгий_П",info:"Старожил<br>Сообщений: 2 104",d:"01.10.2026",t:"На Степанцминду (Казбеги) маршрутки уходят с автостанции Дидубе с утра, примерно раз в час, пока набираются. Водители зазывают криком «Казбеги, Казбеги!», не ошибетесь."}]}]}
 ];
 const w=document.getElementById("w");
-function home(){w.innerHTML=`<div class="crumbs">Главная · <span style="color:#888">Сейчас на форуме: 37 (гостей 29)</span></div>`+SECT.map(s=>`<div class="box"><h3>${s.name}</h3>${s.threads.map(t=>`<div class="t" onclick="location.hash='${s.id}/${t.id}'"><a>${t.title}</a><small>${t.posts.length} сообщ. · ${t.posts[t.posts.length-1].d.split(",")[0]}</small></div>`).join("")}</div>`).join("")}
+function go(e){e.preventDefault();const q=document.getElementById("sq").value.trim();location.hash=q?"s/"+encodeURIComponent(q):"";return false}
+function trow(sid,tid,title,last){return `<div class="t" onclick="location.hash='${sid}/${tid}'"><a>${title}</a><small>${last}</small></div>`}
+function last(t){return t.posts.length+" сообщ. · "+t.posts[t.posts.length-1].d.split(",")[0]}
+function home(){w.innerHTML=`<div class="crumbs">Главная · <span style="color:#888">Сейчас на форуме: 37 (гостей 29)</span></div>`+SECT.map(s=>`<div class="box"><h3 class="ch" onclick="location.hash='c/${s.id}'">${s.name}</h3>${s.threads.map(t=>trow(s.id,t.id,t.title,last(t))).join("")}</div>`).join("")}
+function cat(sid){const s=SECT.find(x=>x.id===sid);if(!s)return home();w.innerHTML=`<div class="crumbs"><a onclick="location.hash=''">Главная</a> › ${s.name}</div><div class="box"><h3>${s.name}</h3>${s.threads.map(t=>trow(s.id,t.id,t.title,last(t))).join("")}</div>`}
 function thread(sid,tid){const s=SECT.find(x=>x.id===sid);const t=s&&s.threads.find(x=>x.id===tid);if(!t)return home();
- w.innerHTML=`<div class="crumbs"><a onclick="location.hash=''">Главная</a> › ${s.name}</div><div class="box"><h3>${t.title}</h3>${t.posts.map(p=>`<div class="post"><div class="u"><b>${p.u}</b>${p.info}</div><div class="c"><div class="d">${p.d}</div>${p.t}</div></div>`).join("")}</div>`}
-function route(){const h=location.hash.slice(1);if(h){const [a,b]=h.split("/");thread(a,b)}else home()}
+ w.innerHTML=`<div class="crumbs"><a onclick="location.hash=''">Главная</a> › <a onclick="location.hash='c/${s.id}'">${s.name}</a></div><div class="box"><h3>${t.title}</h3>${t.posts.map(p=>`<div class="post"><div class="u"><b class="un" onclick="location.hash='u/'+encodeURIComponent('${p.u}')">${p.u}</b>${p.info}</div><div class="c"><div class="d">${p.d}</div>${p.t}</div></div>`).join("")}</div>`}
+function user(name){name=decodeURIComponent(name);const hits=[];SECT.forEach(s=>s.threads.forEach(t=>t.posts.forEach(p=>{if(p.u===name)hits.push({s,t,p})})));if(!hits.length)return home();
+ w.innerHTML=`<div class="crumbs"><a onclick="location.hash=''">Главная</a> › Пользователь: <b>${name}</b></div><div class="box"><h3>Сообщения пользователя ${name} (${hits.length})</h3>${hits.map(h=>`<div class="t" onclick="location.hash='${h.s.id}/${h.t.id}'"><a>${h.t.title}</a><small>${h.s.name} · ${h.p.d.split(",")[0]}</small></div>`).join("")}</div>`}
+function search(q){q=decodeURIComponent(q);const ql=q.trim().toLowerCase();const sb=document.getElementById("sq");if(sb)sb.value=q;if(!ql)return home();
+ const cats=SECT.filter(s=>s.name.toLowerCase().includes(ql));
+ const ths=[];SECT.forEach(s=>s.threads.forEach(t=>{if(t.title.toLowerCase().includes(ql))ths.push({s,t})}));
+ const um={};SECT.forEach(s=>s.threads.forEach(t=>t.posts.forEach(p=>{if(p.u.toLowerCase().includes(ql))um[p.u]=(um[p.u]||0)+1})));const us=Object.keys(um);
+ let html=`<div class="crumbs"><a onclick="location.hash=''">Главная</a> › Поиск: «${q}»</div>`;
+ if(!cats.length&&!ths.length&&!us.length)html+=`<div class="box"><h3>Ничего не найдено</h3><div class="t"><small>По запросу «${q}» совпадений нет. Попробуйте короче: имя пользователя, слово из названия темы или раздела.</small></div></div>`;
+ if(cats.length)html+=`<div class="box"><h3>Разделы (${cats.length})</h3>${cats.map(s=>`<div class="t" onclick="location.hash='c/${s.id}'"><a>${s.name}</a><small>${s.threads.length} тем</small></div>`).join("")}</div>`;
+ if(ths.length)html+=`<div class="box"><h3>Темы (${ths.length})</h3>${ths.map(h=>`<div class="t" onclick="location.hash='${h.s.id}/${h.t.id}'"><a>${h.t.title}</a><small>${h.s.name}</small></div>`).join("")}</div>`;
+ if(us.length)html+=`<div class="box"><h3>Пользователи (${us.length})</h3>${us.map(u=>`<div class="t" onclick="location.hash='u/'+encodeURIComponent('${u}')"><a>${u}</a><small>${um[u]} сообщ.</small></div>`).join("")}</div>`;
+ w.innerHTML=html}
+function route(){const h=location.hash.slice(1);
+ if(h.slice(0,2)==="s/")return search(h.slice(2));
+ if(h.slice(0,2)==="u/")return user(h.slice(2));
+ if(h.slice(0,2)==="c/")return cat(h.slice(2));
+ if(h){const [a,b]=h.split("/");return thread(a,b)}
+ home()}
 window.addEventListener("hashchange",route);route();
 </script>
 </body>
