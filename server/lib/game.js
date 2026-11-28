@@ -562,7 +562,7 @@ export async function handleUpdate(bot, u) {
 export async function resetGame() {
   const keys = (await r('KEYS', 'g:*')) || [];
   const keep = new Set(['g:bots', 'g:chats', 'g:chat:main', 'g:chat:guests']);
-  const del = keys.filter((k) => !keep.has(k) && !k.startsWith('g:players:'));
+  const del = keys.filter((k) => !keep.has(k) && !k.startsWith('g:players:') && !k.startsWith('g:cb:'));
   if (del.length) await r('DEL', ...del);
   await log('stage', 'panel', 'игра сброшена');
 }
