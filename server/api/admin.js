@@ -246,41 +246,41 @@ const STORY=[
 const TNODES=[
  {id:'start',label:'Старт',x:55,y:380,on:()=>true},
  {id:'alina',label:'Алина',x:175,y:380,on:(s,h,fl,e)=>!!s.main||e('alina')},
- {id:'kostya',label:'Костя',x:320,y:140,on:(s,h,fl,e)=>e('kostya')},
+ {id:'kostya',label:'Костя',x:320,y:150,on:(s,h,fl,e)=>e('kostya')},
  {id:'tamara',label:'Тамара',x:320,y:320,on:(s,h,fl,e)=>e('tamara')},
- {id:'lera',label:'Лера',x:320,y:400,on:(s,h,fl,e)=>e('lera')},
- {id:'nino',label:'Нино',x:320,y:500,on:(s,h,fl,e)=>e('nino')},
- {id:'natalya',label:'Наталья (мама)',x:320,y:620,on:(s,h,fl,e)=>e('natalya')},
- {id:'zurab',label:'Зураб',x:320,y:715,on:(s,h,fl,e)=>e('zurab')},
- {id:'gosha',label:'Гоша',x:505,y:85,on:(s,h,fl,e)=>e('gosha')},
- {id:'v2310',label:'Голос 23:10',x:505,y:160,on:(s,h)=>h('dima_2310')},
+ {id:'lera',label:'Лера',x:320,y:410,on:(s,h,fl,e)=>e('lera')},
+ {id:'nino',label:'Нино',x:320,y:510,on:(s,h,fl,e)=>e('nino')},
+ {id:'gosha',label:'Гоша',x:505,y:90,on:(s,h,fl,e)=>e('gosha')},
+ {id:'v2310',label:'Голос 23:10',x:505,y:155,on:(s,h)=>h('dima_2310')},
  {id:'v0740',label:'Голос 07:40',x:505,y:220,on:(s,h)=>h('dima_0740')},
- {id:'gergeti',label:'Фото Гергети',x:505,y:280,on:(s,h)=>h('gergeti')},
+ {id:'gergeti',label:'Фото Гергети',x:505,y:285,on:(s,h)=>h('gergeti')},
  {id:'tamvoice',label:'Голос тёти',x:505,y:350,on:(s,h)=>h('tamara_voice')},
- {id:'eka',label:'Журналист Эка',x:505,y:420,on:(s,h,fl)=>fl(/журналист/i)},
- {id:'zhouse',label:'Укрытие (гестхаус)',x:505,y:715,on:(s,h)=>h('zhouse')},
- {id:'cloud',label:'Пароль/облако',x:700,y:50,on:(s,h)=>h('gosha_terminal')||h('gosha_skybox')},
- {id:'phish',label:'Фишинг почты Нино',x:700,y:120,on:s=>s.phished},
- {id:'forum',label:'Форум города',x:700,y:185,on:(s,h)=>h('gosha_forum')},
- {id:'geoloc',label:'MtStay (гео)',x:700,y:280,on:(s,h)=>h('gosha_mtstay')},
+ {id:'eka',label:'Журналист Эка',x:505,y:415,on:(s,h,fl)=>fl(/журналист/i)},
+ {id:'natalya',label:'Наталья (мама)',x:505,y:485,on:(s,h,fl,e)=>e('natalya')},
+ {id:'cloud',label:'Пароль/облако',x:700,y:45,on:(s,h)=>h('gosha_terminal')||h('gosha_skybox')},
+ {id:'phish',label:'Фишинг почты Нино',x:700,y:115,on:s=>s.phished},
+ {id:'forum',label:'Форум города',x:700,y:180,on:(s,h)=>h('gosha_forum')},
+ {id:'geoloc',label:'MtStay (гео)',x:700,y:250,on:(s,h)=>h('gosha_mtstay')},
+ {id:'zurab',label:'Зураб',x:700,y:420,on:(s,h,fl,e)=>e('zurab')},
  {id:'ira',label:'Ира',x:885,y:150,on:(s,h,fl,e)=>e('ira')},
+ {id:'zhouse',label:'Укрытие',x:885,y:470,on:(s,h)=>h('zhouse')},
  {id:'irachat',label:'Скрин чата',x:1075,y:90,on:(s,h)=>h('ira_chat')},
  {id:'iraarch',label:'Архив удал.',x:1075,y:150,on:(s,h)=>h('ira_archive')},
- {id:'iratable',label:'Реестр компаний',x:1075,y:215,on:(s,h)=>h('ira_table')},
+ {id:'iratable',label:'Реестр компаний',x:1075,y:210,on:(s,h)=>h('ira_table')},
  {id:'viktor',label:'Виктор / утечки',x:1075,y:300,on:s=>((s.leaks&&s.leaks.length)||s.stage>=4)},
- {id:'confess',label:'Признание Алины',x:1075,y:420,on:s=>s.final.confessed},
- {id:'dima',label:'Дима найден',x:1075,y:560,on:s=>s.final.dimaOpen},
- {id:'final',label:'ФИНАЛ',x:1160,y:490,on:s=>s.final.dimaOpen||s.final.confessed||s.final.proofs>=3},
+ {id:'confess',label:'Признание Алины',x:1075,y:400,on:s=>s.final.confessed},
+ {id:'dima',label:'Дима найден',x:1075,y:520,on:s=>s.final.dimaOpen},
+ {id:'final',label:'ФИНАЛ',x:1175,y:460,on:s=>s.final.dimaOpen||s.final.confessed||s.final.proofs>=3},
 ];
 const TEDGES=[['start','alina'],
- ['alina','kostya'],['alina','tamara'],['alina','lera'],['alina','nino'],['alina','natalya'],['alina','zurab'],
- ['kostya','gosha'],['kostya','v2310'],['kostya','v0740'],['kostya','gergeti'],
+ ['alina','kostya'],['alina','tamara'],['alina','lera'],['alina','nino'],
+ ['kostya','gosha'],['kostya','v2310'],['kostya','v0740'],['kostya','gergeti'],['kostya','natalya'],
  ['gosha','cloud'],['gosha','phish'],['gosha','forum'],['gosha','geoloc'],['natalya','cloud'],['nino','phish'],
  ['phish','ira'],['forum','ira'],['ira','irachat'],['ira','iraarch'],['ira','iratable'],
  ['iratable','viktor'],['nino','viktor'],
  ['tamara','tamvoice'],['tamvoice','confess'],['viktor','confess'],
- ['lera','eka'],['zurab','zhouse'],
- ['geoloc','dima'],['gergeti','dima'],['zhouse','dima'],
+ ['lera','eka'],
+ ['gergeti','geoloc'],['geoloc','zurab'],['zurab','zhouse'],['zhouse','dima'],['v0740','dima'],
  ['confess','final'],['dima','final'],['eka','final']];
 let S=null,TAB='game',EF='all',paused=false,prevIn={},cfgInit=false;
 function esc(s){return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
@@ -363,7 +363,7 @@ function renderGame(){
 }
 
 function renderTree(){
- const s=S,h=k=>(s.given||[]).includes(k),fl=re=>(s.flags||[]).some(x=>re.test(x)),e=b=>((s.botChats&&s.botChats[b])||[]).length>0;
+ const s=S,h=k=>(s.given||[]).includes(k),fl=re=>(s.flags||[]).some(x=>re.test(x)),e=b=>!!(s.trust&&s.trust[b]&&Object.keys(s.trust[b].chats||{}).length);
  const lit={},pos={};
  TNODES.forEach(n=>{lit[n.id]=!!n.on(s,h,fl,e);pos[n.id]=n});
  let edges='';
@@ -375,7 +375,7 @@ function renderTree(){
    '<text x="'+n.x+'" y="'+(n.y+20)+'" text-anchor="middle" font-size="12.5" fill="'+(o?'#e6edf5':'#657891')+'" font-family="sans-serif">'+esc(n.label)+'</text>';});
  const done=TNODES.filter(n=>lit[n.id]).length;
  return '<div class="card wide"><h3>Дерево расследования <small>зелёное - открыто игроками, серое - ещё нет ('+done+'/'+TNODES.length+')</small></h3>'+
-  '<div style="overflow-x:auto"><svg viewBox="0 0 1230 770" style="width:100%;min-width:1000px;height:auto">'+
+  '<div style="overflow-x:auto"><svg viewBox="0 0 1240 600" style="width:100%;min-width:1040px;height:auto">'+
   '<defs><filter id="glw" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
   edges+nodes+'</svg></div></div>';
 }
