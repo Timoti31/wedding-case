@@ -15,13 +15,20 @@ export default async function handler(req, res) {
     const fresh = await r('SET', `g:u:${bot}:${u.update_id}`, 1, 'NX', 'EX', 3600);
     if (fresh) {
       const m = u.message;
-      const txt = m && (m.text || '');
-      // обычные текстовые сообщения в личке копим в серию и отвечаем одним ходом, когда игрок закончил печатать
-      const canBurst = m && m.chat?.type === 'private' && txt && !/^\//.test(txt)
-        && !m.photo && !m.voice && !m.forward_origin && !m.forward_date;
+      const raw = m ? (m.text || m.caption || '') : '';
+      // приводим сообщение к той же текстовой пометке, что и движок (фото/голос/пересылка), чтобы склеивать любые сообщения в личке
+      let eff = raw;
+      if (m) {
+        if (m.photo) eff = '[прислал(а) картинку] ' + eff;
+        if (m.voice) eff = '[прислал(а) голосовое, ты его пока не можешь прослушать] ' + eff;
+        if (m.forward_origin || m.forward_date) eff = '[переслано] ' + eff;
+        eff = eff.trim();
+      }
+      // любые личные сообщения (кроме команд) копим в серию и отвечаем одним ходом, когда игрок закончил
+      const canBurst = m && m.chat?.type === 'private' && eff && !/^\//.test(raw);
       if (canBurst) {
         const key = `${bot}:${m.chat.id}`;
-        await r('RPUSH', `g:burst:${key}`, txt);
+        await r('RPUSH', `g:burst:${key}`, eff);
         await r('EXPIRE', `g:burst:${key}`, 300);
         await r('SET', `g:burstmeta:${key}`, JSON.stringify({ chat: m.chat, from: m.from, message_id: m.message_id }), 'EX', 300);
         await r('ZADD', 'g:burst_due', Date.now() + BURST_MS, key);
