@@ -9,59 +9,81 @@ header{background:#17212b;padding:26px 20px;text-align:center;border-bottom:1px 
 header h1{font-size:22px;font-weight:700}
 header p{font-size:13px;color:#8aa0b2;margin-top:6px}
 .wrap{max-width:720px;margin:0 auto;padding:18px}
-.warn{background:#2a2113;border:1px solid #5c4a1e;color:#e3c98a;font-size:13px;padding:12px 14px;border-radius:10px;margin-bottom:22px}
+.warn{background:#2a1513;border:1px solid #5c2b1e;color:#e8a894;font-size:13.5px;padding:13px 15px;border-radius:10px;margin-bottom:22px}
+.warn b{color:#ffb9a3}
 .card{background:#17212b;border:1px solid #223240;border-radius:12px;margin-bottom:14px;overflow:hidden}
 .card>h2{font-size:16px;padding:14px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none}
 .card>h2 small{display:block;font-size:12px;color:#8aa0b2;font-weight:400;margin-top:2px}
 .card>h2:hover{background:#1c2733}
 .card>h2 .ar{color:#6ab3f3;font-size:13px;transition:transform .2s;flex:none;margin-left:10px}
 .card.open>h2 .ar{transform:rotate(90deg)}
-.body{display:none;padding:0 16px 10px}
+.body{display:none;padding:0 16px 14px}
 .card.open .body{display:block}
-details{border-top:1px solid #1c2733;padding:10px 0}
-details summary{cursor:pointer;color:#6ab3f3;font-size:14px;list-style:none;user-select:none}
-details summary::-webkit-details-marker{display:none}
-details summary::before{content:'▸ ';color:#6ab3f3}
-details[open] summary::before{content:'▾ '}
-details p{font-size:14.5px;color:#cdd9e5;margin-top:8px;padding-left:16px;border-left:2px solid #2b5278}
-.lvl{font-size:11px;color:#8aa0b2;text-transform:uppercase;letter-spacing:1px}
+.hint{border-left:2px solid #2b5278;padding:9px 0 9px 14px;margin:12px 0;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(-3px)}to{opacity:1}}
+.hint .lvl{font-size:11px;color:#8aa0b2;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:3px}
+.hint p{font-size:14.5px;color:#cdd9e5}
+.reveal{background:#1d3147;color:#9fd0ff;border:1px solid #2b5278;border-radius:9px;padding:9px 14px;font-size:14px;cursor:pointer;margin-top:10px}
+.reveal:hover{background:#244064}
+.reveal:disabled{opacity:.5;cursor:default;color:#7d93a6}
+.count{font-size:12px;color:#5f7488;margin-top:8px}
 footer{text-align:center;font-size:12px;color:#5f7488;margin-top:24px}
 </style></head>
 <body>
-<header><h1>Свадьба без жениха</h1><p>Подсказки по этапам. Открывайте по одной — только если застряли.</p></header>
+<header><h1>Свадьба без жениха</h1><p>Подсказки по этапам</p></header>
 <div class="wrap">
-<div class="warn">Здесь только намеки, без готовых ответов. Каждый раскрывается по клику: сначала легкий намек, потом посильнее. Берите минимум — и возвращайтесь в игру.</div>
-
-<div class="card"><h2><span>Этап 1<small>Где был Дима в тот вечер</small></span><span class="ar">▸</span></h2><div class="body">
-<details><summary><span class="lvl">Намек</span></summary><p>Опросите друзей и близких Диму в личке. Кто-то видел его вечером 12-го последним. Все находки пишите Алине в главный чат — так продвигается расследование.</p></details>
-<details><summary><span class="lvl">Сильнее</span></summary><p>Если тот, с кем Дима пересекался в тот вечер, отнекивается — не верьте на слово. Люди часто сами себя выдают в соцсетях: посмотрите, что и откуда они выкладывали в те дни.</p></details>
-</div></div>
-
-<div class="card"><h2><span>Этап 2<small>Деньги и работа Димы</small></span><span class="ar">▸</span></h2><div class="body">
-<details><summary><span class="lvl">Намек</span></summary><p>Дима всю неделю сидел над какими-то таблицами «по работе» и все хранил в облаке. Среди друзей есть тот, кто разбирается в технике — он поможет туда попасть.</p></details>
-<details><summary><span class="lvl">Сильнее</span></summary><p>Пароль не перебрать — он личный. Из чего Дима мог бы его собрать, знают только самые близкие ему люди. Поговорите с ними по-доброму и загляните в их соцсети.</p></details>
-</div></div>
-
-<div class="card"><h2><span>Этап 3<small>Кто стоит за агентством</small></span><span class="ar">▸</span></h2><div class="body">
-<details><summary><span class="lvl">Намек</span></summary><p>Счета в облаке завышены в разы. Организатор свалит вину на бухгалтера — запомните это имя. А в почту организатора можно попасть с помощью вашего технаря.</p></details>
-<details><summary><span class="lvl">Сильнее</span></summary><p>В письмах видно, кто получает копии подозрительных счетов — вот и след к бухгалтеру. А кто настоящий владелец агентства, подскажет открытый реестр компаний: иногда «хозяин» оказывается совсем не тем, кем кажется.</p></details>
-</div></div>
-
-<div class="card"><h2><span>Этап 4<small>Та самая ночь</small></span><span class="ar">▸</span></h2><div class="body">
-<details><summary><span class="lvl">Намек</span></summary><p>Выйти на бухгалтера проще, чем кажется: ее ник всплывает в почте. Пробейте его — такие люди оставляют след на местном форуме, а в профиле обычно есть контакт.</p></details>
-<details><summary><span class="lvl">Сильнее</span></summary><p>Бухгалтер напугана — не давите. Докажите, что вы не от начальства, и дайте гарантии. Отдельно: кто был рядом с Алиной в ту ночь? Поговорите с родственницей потеплее, без допроса — она вспомнит больше.</p></details>
-</div></div>
-
-<div class="card"><h2><span>Этап 5<small>Найти Диму и свести концы</small></span><span class="ar">▸</span></h2><div class="body">
-<details><summary><span class="lvl">Намек — где Дима</span></summary><p>От Димы придет фото. Присмотритесь, что на нем, и покажите это тому, кто умеет определять место по снимку. Дальше ищите конкретный дом по виду из окна.</p></details>
-<details><summary><span class="lvl">Сильнее — как достучаться</span></summary><p>Хозяин дома не выдаст Диму чужим — нужна кодовая фраза из прошлого Димы, ее подскажет его мама. А сам Дима откроется, только когда вы покажете, что уже знаете всю правду.</p></details>
-<details><summary><span class="lvl">Как прижать Алину</span></summary><p>Одного доказательства мало. Нужны сразу два: ее ночное сообщение отцу и свидетель ее звонка. Предъявите их вместе и спокойно, без обвинений.</p></details>
-<details><summary><span class="lvl">Концовка</span></summary><p>Чтобы история вышла наружу, нужен кто-то готовый помочь публично. Такой контакт есть у бывшей Димы — но сначала снимите с нее подозрения и наладьте отношения.</p></details>
-</div></div>
-
+<div class="warn"><b>Это крайняя мера.</b> Подсказки открываются по одной и строго по порядку — перескочить сразу к последней нельзя. Открывайте следующую, только если предыдущая не помогла. Без подсказок интереснее, а спойлеров тут по минимуму.</div>
+<div id="stages"></div>
 <footer>Если и это не помогло — спросите ведущего.</footer>
 </div>
 <script>
-document.querySelectorAll('.card>h2').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'));
+const STAGES=[
+ {t:'Этап 1',s:'первый вечер',h:[
+   ['Куда смотреть','Последним Диму видели не там, где все думают. Поспрашивайте в личке тех, кто был рядом с ним в тот вечер.'],
+   ['Теплее','Кто-то из близких уверяет, что они не виделись. Слова словами — но есть вещи, которые человек выдает сам, не замечая.'],
+   ['Ещё','Люди любят отмечать, где они бывают. Иногда это прямо спорит с тем, что они говорят вслух.'],
+   ['Не забудьте','Все, что нащупали, проговаривайте тому, кто вас собрал — так дело и движется дальше.'],
+ ]},
+ {t:'Этап 2',s:'над чем сидел Дима',h:[
+   ['Куда смотреть','Перед самой пропажей Дима был поглощен чем-то «по работе». Стоит понять, чем именно.'],
+   ['Теплее','То, над чем он сидел, он держал не на виду, а в «надежном месте» в сети.'],
+   ['Ещё','Так просто туда не войти. Но среди ваших есть руки, которым такое по плечу.'],
+   ['Почти','Замок тут не ломают перебором — ключ личный. Такое собирают из того, что человеку дорого, а знают это лишь самые близкие ему.'],
+ ]},
+ {t:'Этап 3',s:'чья это кухня',h:[
+   ['Куда смотреть','В том, что нашли, цифры не сходятся — кто-то очень не хотел, чтобы это увидели.'],
+   ['Теплее','Хозяйка всего этого при первом нажиме укажет на другого. Имя запомните, но держится все не на ней.'],
+   ['Ещё','Чтобы увидеть больше, загляните в чужую переписку — ваш человек с техникой знает, как к этому подвести.'],
+   ['Сильнее','В письмах видно, кому уходят копии — вот и ниточка к тому, кто ведет счета.'],
+   ['Почти','Настоящего владельца не ищут на вывеске. Есть открытые места, где записано, на кого что оформлено — и кто с кем делит один адрес.'],
+ ]},
+ {t:'Этап 4',s:'та ночь',h:[
+   ['Куда смотреть','Тот, кто ведет счета, наследил не только на работе — такие обычно где-то «засвечены» под своим ником.'],
+   ['Теплее','След от ника ведет туда, где общаются по городу, а в профиле обычно есть, как достучаться.'],
+   ['Ещё','Этот человек напуган. Не давите и не стройте из себя начальство — дайте понять, что вы не враг, и пообещайте не подставить.'],
+   ['Отдельно','А кто был рядом в ту ночь? Самый теплый разговор выходит не на допросе — кто-то из родных вспомнит больше, если по-доброму.'],
+ ]},
+ {t:'Этап 5',s:'найти и свести концы',h:[
+   ['Где он','С той стороны придет картинка. В ней важно не что на ней, а где это снято.'],
+   ['Теплее','Определять место по снимку — отдельное умение. У вас есть тот, кто это может.'],
+   ['Как достучаться','Дом не выдаст своего гостя чужим. Нужны правильные слова из прошлого — их подскажет самый родной Диме человек.'],
+   ['Ещё','И сам он откроется не раньше, чем поймет: вы уже знаете, от кого и почему он прячется.'],
+   ['Про Алину','Чтобы прижать того, кто предал, одной бумаги мало. Нужны сразу две разные вещи — и предъявить их спокойно и вместе.'],
+   ['Чтобы вышло наружу','Правда не должна остаться между вами. Нужен тот, кто вынесет ее дальше — такой знакомый есть у одной из близких Диме, но сперва с ней стоит помириться и снять с нее тень.'],
+ ]},
+];
+const box=document.getElementById('stages');
+STAGES.forEach((st,i)=>{
+ const card=document.createElement('div');card.className='card';
+ card.innerHTML='<h2><span>'+st.t+'<small>'+st.s+'</small></span><span class="ar">▸</span></h2>'+
+   '<div class="body"><div class="hints"></div><button class="reveal">Показать подсказку</button><div class="count"></div></div>';
+ const h2=card.querySelector('h2'),hints=card.querySelector('.hints'),btn=card.querySelector('.reveal'),cnt=card.querySelector('.count');
+ let shown=0;
+ h2.onclick=()=>card.classList.toggle('open');
+ function upd(){cnt.textContent='открыто '+shown+' из '+st.h.length;if(shown>=st.h.length){btn.disabled=true;btn.textContent='Это все намеки по этапу'}else{btn.textContent=shown?'Нужна ещё подсказка':'Показать подсказку'}}
+ btn.onclick=()=>{if(shown>=st.h.length)return;const [lvl,txt]=st.h[shown];const el=document.createElement('div');el.className='hint';el.innerHTML='<span class="lvl">'+lvl+'</span><p>'+txt+'</p>';hints.appendChild(el);shown++;upd()};
+ upd();
+ box.appendChild(card);
+});
 </script>
 </body></html>

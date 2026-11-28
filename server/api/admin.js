@@ -184,6 +184,19 @@ label small,.mut{color:var(--mut)}
 .tcell.tl1{border-color:#52432a}.tcell.tl1 input{color:var(--amb)}
 .tcell.tl2{border-color:#1f4a33}.tcell.tl2 input{color:var(--grn)}
 hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.tree{display:flex;flex-direction:column;gap:2px}
+.tbr{border-left:2px solid var(--line);margin:8px 0 0 6px;padding:2px 0 2px 14px}
+.tbr.done{border-color:var(--grn)}
+.tbr.cur{border-color:var(--cy)}
+.tbr.dark.on{border-color:var(--pur)}
+.tbt{font-weight:600;font-size:13px;margin-bottom:3px}
+.tbt.cur{color:var(--cy)}
+.leaf{display:flex;align-items:center;gap:9px;margin:4px 0;font-size:12.5px}
+.leaf.off{color:var(--mut)}
+.d{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--line);flex-shrink:0}
+.d.on{background:var(--grn);border-color:var(--grn);box-shadow:0 0 7px rgba(53,196,107,.5)}
+.tbr.dark .d.on{background:var(--pur);border-color:var(--pur);box-shadow:0 0 7px rgba(185,139,255,.5)}
+.next{margin-top:12px;font-size:13px;color:var(--cy);font-weight:600}
 </style></head><body>
 <div class="top">
  <span class="ttl">Свадьба без жениха</span>
@@ -205,6 +218,30 @@ const NAMES={alina:'Алина',viktor:'Виктор',kostya:'Костя',gosha:
 const PROOFS=[['dima_2310','голосовое 23:10'],['dima_0740','голосовое 07:40'],['ira_chat','скрин чата'],['ira_archive','архив удаленных'],['ira_table','таблица/реестр'],['gergeti','фото Гергети'],['viktor_voice','голос Виктора']];
 const EFILT=[['all','все'],['talk','реплики'],['give','улики'],['trust','доверие'],['leak','утечки'],['trap','фишинг'],['stage','этапы'],['err','ошибки']];
 const EFMAP={talk:['in','out','say'],give:['give'],trust:['trust'],leak:['leak'],trap:['trap'],stage:['stage','flag','confess'],err:['error','warn','blocked']};
+const STORY=[
+ {st:1,t:'Этап 1 · Где был Дима',nodes:[
+   {l:'Голосовое Димы 23:10 (Костя)',on:(s,h)=>h('dima_2310')},
+   {l:'Дима заходил в офис агентства',on:s=>s.stage>=2},
+ ]},
+ {st:2,t:'Этап 2 · Облако и счета',nodes:[
+   {l:'Вскрыто облако Димы со счетами',on:s=>s.stage>=3},
+ ]},
+ {st:3,t:'Этап 3 · Кто за агентством',nodes:[
+   {l:'Скрин рабочего чата (Ира)',on:(s,h)=>h('ira_chat')},
+   {l:'Архив удаленных файлов (Ира)',on:(s,h)=>h('ira_archive')},
+   {l:'Реестр: фирма на водителя Виктора',on:(s,h)=>h('ira_table')||s.stage>=4},
+   {l:'Запись голоса Виктора',on:(s,h)=>h('viktor_voice')},
+ ]},
+ {st:4,t:'Этап 4 · Та ночь',nodes:[
+   {l:'Тетя: ночной звонок Алины отцу',on:s=>s.stage>=5},
+   {l:'Назван предатель: Алина сдала Диму',on:s=>s.stage>=5},
+ ]},
+ {st:5,t:'Этап 5 · Найти Диму',nodes:[
+   {l:'Второе голосовое 07:40 (Костя)',on:(s,h)=>h('dima_0740')},
+   {l:'Фото Гергети',on:(s,h)=>h('gergeti')},
+   {l:'Место вычислено, Дима найден',on:s=>s.final.dimaOpen},
+ ]},
+];
 let S=null,TAB='game',EF='all',paused=false,prevIn={},cfgInit=false;
 function esc(s){return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 function el(id){return document.getElementById(id)}
@@ -230,7 +267,7 @@ function renderTop(){
  el('kp').textContent=persons().length;
  el('kq').innerHTML=S.outbox?('очередь: <b>'+S.outbox+'</b>'):'';
  el('kupd').textContent='обновлено '+new Date().toLocaleTimeString();
- el('pausebtn').textContent=paused?'пауза':'авто';el('pausebtn').classList.toggle('on',paused);
+ el('pausebtn').textContent=paused?'▶ возобновить':'⏸ пауза';el('pausebtn').title='Авто-обновление панели каждые 15 сек. Пауза останавливает, чтобы читать не дергаясь.';el('pausebtn').classList.toggle('on',paused);
  el('tabg').classList.toggle('on',TAB==='game');el('tabp').classList.toggle('on',TAB==='pult');
 }
 
@@ -272,6 +309,7 @@ function renderGame(){
  }).join('')||'<span class="mut">пока нет диалогов</span>';
 
  el('main').innerHTML=
+  renderTree()+
   '<div class="card wide"><h3>Игроки <small>доверие к каждому боту, кто притих</small></h3><div class="players">'+pcards+'</div></div>'+
   '<div class="grid">'+
    '<div class="card"><h3>Улики и финал</h3>'+evlist+(extra.length?'<div class="mut" style="font-size:11.5px;margin-top:6px">прочее: '+extra.map(esc).join(', ')+'</div>':'')+'<hr><div class="ready">'+ready+'</div></div>'+
@@ -284,6 +322,23 @@ function renderGame(){
  for(const e of document.querySelectorAll('.thb'))e.scrollTop=e.scrollHeight;
 }
 
+function renderTree(){
+ const s=S,h=k=>(s.given||[]).includes(k),fl=re=>(s.flags||[]).some(x=>re.test(x));
+ let nextOff=null;
+ const brs=STORY.map(b=>{
+  const done=s.stage>b.st||(b.st===5&&s.final.dimaOpen);const cur=b.st===s.stage;
+  const leaves=b.nodes.map(n=>{const on=n.on(s,h,fl);if(!on&&!nextOff)nextOff=n.l;return '<div class="leaf '+(on?'':'off')+'"><span class="d '+(on?'on':'')+'"></span>'+esc(n.l)+'</div>'}).join('');
+  return '<div class="tbr'+(done?' done':'')+(cur?' cur':'')+'"><div class="tbt'+(cur?' cur':'')+'">'+esc(b.t)+(cur?' <span class="pill good">сейчас</span>':'')+'</div>'+leaves+'</div>';
+ }).join('');
+ const nleak=(s.leaks||[]).length;
+ const dark='<div class="tbr dark'+(nleak?' on':'')+'"><div class="tbt">⚠ Темная ветка</div><div class="leaf '+(nleak?'':'off')+'"><span class="d '+(nleak?'on':'')+'"></span>Утечки Виктору: '+nleak+'</div></div>';
+ const toEka=fl(/журналист/i),toAlina=fl(/говорить с Алиной/i),F=s.final;
+ let unlocked='bad';if(F.confessed&&toAlina&&F.proofs>=3)unlocked='best';else if(F.proofs>=3&&toEka)unlocked='good';
+ const fin=[['Дима найден',F.dimaOpen],['Признание Алины',F.confessed],['Согласен к журналисту',toEka],['Говорить с Алиной',toAlina]].map(x=>'<div class="leaf '+(x[1]?'':'off')+'"><span class="d '+(x[1]?'on':'')+'"></span>'+x[0]+'</div>').join('');
+ const finale='<div class="tbr"><div class="tbt">Финал <span class="pill '+unlocked+'">'+({bad:'Плохая',good:'Хорошая',best:'Лучшая'}[unlocked])+'</span></div>'+fin+'</div>';
+ const next=nextOff?'<div class="next">→ Дальше по сюжету: '+esc(nextOff)+'</div>':'<div class="next">Все узлы расследования открыты</div>';
+ return '<div class="card wide"><h3>Дерево расследования <small>этап подсвечен, точки открываются по ходу</small></h3><div class="tree">'+brs+dark+finale+'</div>'+next+'</div>';
+}
 function renderChips(){el('chips').innerHTML=EFILT.map(([k,l])=>'<span class="chip '+(EF===k?'on':'')+'" data-act="ef" data-v="'+k+'">'+l+'</span>').join('')}
 function renderEvents(){
  const events=el('main')._events||[];
