@@ -306,7 +306,6 @@ const ira = {
   name: 'Ирина Лебедева',
   tier: 'lite',
   startTrust: 1,
-  delayMin: [1, 3],
   canStage: [],
   items: ['ira_chat', 'ira_archive', 'ira_table'],
   greeting: 'Здравствуйте. Кто это?',

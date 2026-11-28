@@ -81,6 +81,21 @@ export async function schedule(delayMs, job) {
 
 export async function tick() {
   const now = Date.now();
+  // склеенные серии сообщений игроков, которым вышел срок ожидания (отвечаем одним ходом на всю серию)
+  const dueBursts = await r('ZRANGEBYSCORE', 'g:burst_due', 0, now);
+  for (const key of dueBursts || []) {
+    if (!(await r('ZREM', 'g:burst_due', key))) continue; // уже забрал другой вызов
+    const texts = await r('LRANGE', `g:burst:${key}`, 0, -1);
+    await r('DEL', `g:burst:${key}`);
+    const metaRaw = await r('GET', `g:burstmeta:${key}`);
+    await r('DEL', `g:burstmeta:${key}`);
+    if (!texts?.length || !metaRaw) continue;
+    const meta = JSON.parse(metaRaw);
+    const b = key.slice(0, key.indexOf(':'));
+    try {
+      await handleUpdate(b, { message: { ...meta, text: texts.join('\n') } });
+    } catch (e) { await log('error', b, 'серия: ' + e.message); }
+  }
   const due = await r('ZRANGEBYSCORE', 'g:out', 0, now);
   let sent = 0;
   for (const raw of due || []) {

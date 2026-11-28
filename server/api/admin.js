@@ -444,5 +444,5 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.c
 
 async function boot(){await pull();render()}
 boot();
-setInterval(()=>{if(paused)return;fetch(api('tick')).then(()=>pull()).then(()=>{if(TAB==='game')render();else renderTop()})},15000);
+setInterval(()=>{if(paused)return;fetch(api('tick')).then(()=>pull()).then(()=>{if(TAB==='game')render();else renderTop()})},6000);
 </script></body></html>`;
