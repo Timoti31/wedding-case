@@ -470,7 +470,7 @@ export const chars = { alina, viktor, kostya, gosha, lera, nino, ira, tamara, na
 // Файлы, которые персонажи могут прислать.
 export const items = {
   alina_start: { type: 'voice', url: '/m/352b46d7050e.ogg', by: 'alina', minStage: 0 },
-  dima_2310: { type: 'voice', url: '/m/be00e8b02d0e.ogg', by: 'kostya', minStage: 1, after: 'вот. только Алине не надо, серьезно' },
+  dima_2310: { type: 'voice', url: '/m/be00e8b02d0e.ogg', by: 'kostya', minStage: 1, after: 'вот, держи. только Алине не показывай, он сам просил. и вот что: утром 13го он прислал мне еще одно голосовое. но его покажу, только когда поймем, кто именно его сдал.' },
   dima_0740: { type: 'voice', url: '/m/e26a768de836.ogg', by: 'kostya', minStage: 4, before: 'ладно. есть еще одно, утром 13го прислал' },
   viktor_voice: { type: 'voice', url: '/m/37611e6168db.ogg', by: 'alina', minStage: 5, before: 'это папа мне прислал 12го' },
   gergeti: { type: 'photo', url: '/m/3e1d0279f8de.jpg', by: 'kostya', minStage: 5, caption: 'я живой. никому' },
