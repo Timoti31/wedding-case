@@ -381,6 +381,22 @@ export async function handleUpdate(bot, u) {
       && !tags.some((t) => t.k === 'trust')) {
     tags.push({ k: 'trust', v: '=3' });
   }
+  // Ира: доверие двигают доказательства и гарантии, а не уговоры (решает сервер, не слабая модель)
+  if (bot === 'ira' && trust >= 3 && trust <= 7 && !tags.some((t) => t.k === 'trust')) {
+    const proof = /фиктивн|которых не было|не было свадеб|закрыт|август|отмыв|обнал|приписк|завыш|подложн|липов|180/.test(low);
+    const pName = /не назов|не выдам|не раскро|анонимн|без имени|никто не узна|не сдам|между нами|не упомян|сохран.{0,12}тайн|конфиденц|имя.{0,20}ником/.test(low);
+    const pAlina = /не скаж.{0,15}алин|не алине|мимо алины|без алины|алина не узна|алине.{0,12}ни слова|не сообщ.{0,15}алин|алин.{0,12}не говор/.test(low);
+    if (pName && pAlina && (trust >= 6 || proof)) tags.push({ k: 'trust', v: '=8' });
+    else if (trust <= 5 && proof) tags.push({ k: 'trust', v: '=6' });
+  }
+  // Ира на доверии 8+: сервер сам отдает файлы (метки give модель надежно не ставит)
+  if (bot === 'ira' && stage >= 3 && (trust >= 8 || tags.some((t) => t.k === 'trust' && t.v === '=8'))) {
+    let gave = false;
+    const pushGive = (k) => { if (!(given || []).includes(k) && !tags.some((t) => t.k === 'give' && t.v === k)) { tags.push({ k: 'give', v: k }); gave = true; } };
+    pushGive('ira_archive'); pushGive('ira_chat');
+    if (flags.ninoLock || flags.phishFails >= 3) pushGive('ira_table');
+    if (gave) parts.splice(0, parts.length, 'хорошо. я вам верю. только умоляю: нигде ни моего имени, ни слова Алине', 'вот копия того, что удалили, и скрин рабочего чата. сравните сами');
+  }
   // Гоша: игроки дают повод для письма -> Гоша сам подделывает фишинг, пароль падает в его панель
   // Гоша: наводит на Иру по фамилии/нику/роли (ник lebeda35 спрятан в cc писем, игрок обычно видит только i.lebedeva)
   if (bot === 'gosha' && stage >= 3 && /lebeda35|лебедев|i\.?lebedeva|бухгалтер/.test(low)) {
