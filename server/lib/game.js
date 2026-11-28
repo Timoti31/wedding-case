@@ -640,3 +640,4 @@ export { sendParts, getJ, setJ };
 // deploy bump 1795679141 (подхватить TG_DIMA)
 
 // build: all fixes 2026-11-29 (transitions, gosha, ira, zurab, dima, lera, confession, coalescing)
+// retry deploy 235704
