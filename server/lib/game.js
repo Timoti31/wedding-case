@@ -534,9 +534,10 @@ export async function handleUpdate(bot, u) {
       }
     } else if (t.k === 'bear' && bot === 'zurab' && stage >= 5 && !flags.dimaOpen) {
       await r('SET', 'g:dima_open', 1);
+      await r('SET', `g:block:${bot}:${chat.id}`, 1, 'EX', 20); // короткая пауза: Зураб молчит, пока не пришлет контакт, а не выдумывает
       const dimaName = names.dima ? '@' + names.dima : '(бот Димы еще не создан)';
-      await schedule(150000 * DF(), { bot: 'zurab', chat: chat.id, parts: ['пишите сюда. это наш тихий мальчик', dimaName, 'если вы ему плохо сделаете, я вас найду. а потом накормлю, чтобы стыдно было'] });
-      await log('flag', bot, 'кодовые слова: через 2,5 мин Зураб даст контакт Димы');
+      await schedule(14000 * DF(), { bot: 'zurab', chat: chat.id, parts: ['все, проверил. свои так свои', 'пишите сюда, это наш тихий мальчик', dimaName, 'если вы ему плохо сделаете, я вас найду. а потом накормлю, чтобы стыдно было'] });
+      await log('flag', bot, 'кодовые слова приняты: Зураб даст контакт Димы через ~14с');
     } else if (t.k === 'alarm' && bot === 'zurab') {
       await r('SET', 'g:dima_moved', 1);
       await r('SET', `g:block:${bot}`, 1, 'EX', 6 * 3600);
