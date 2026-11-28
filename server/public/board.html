@@ -29,7 +29,8 @@ button.g{background:#241a10;border:1px solid #4a3a28}
   box-shadow:inset 0 0 160px rgba(0,0,0,.5)}
 svg#links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 svg#links path{pointer-events:stroke;cursor:pointer;fill:none;stroke-linecap:round;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
-.card{position:absolute;z-index:2;width:214px;filter:drop-shadow(0 7px 12px rgba(0,0,0,.4))}
+.card{position:absolute;z-index:2;width:214px;filter:drop-shadow(0 7px 12px rgba(0,0,0,.4));-webkit-user-select:none;user-select:none}
+.card textarea,.card input{-webkit-user-select:text;user-select:text}
 .tape{position:absolute;top:-11px;left:50%;transform:translateX(-50%) rotate(-2deg);width:84px;height:24px;background:rgba(228,222,190,.72);border-left:1px dashed rgba(0,0,0,.08);border-right:1px dashed rgba(0,0,0,.08);cursor:grab;touch-action:none;box-shadow:0 1px 2px rgba(0,0,0,.15);z-index:4}
 .pin{position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 2px 3px rgba(255,255,255,.4);z-index:5;cursor:grab;touch-action:none}
 .note{padding:18px 14px 50px;border-radius:3px;min-height:104px;position:relative}
@@ -37,8 +38,8 @@ svg#links path{pointer-events:stroke;cursor:pointer;fill:none;stroke-linecap:rou
 .note textarea{width:100%;border:0;background:transparent;resize:none;font:16px/1.4 'Kalam','Comic Sans MS','Segoe Print',cursive,ui-sans-serif;color:#2a2110;outline:none;min-height:84px}
 .note .pal{position:absolute;bottom:6px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}
 .note .pal i{width:15px;height:15px;border-radius:50%;cursor:pointer;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
-.photo{background:#fff;padding:9px 9px 8px;border-radius:2px}
-.photo img{width:100%;display:block;border-radius:1px;background:#eee}
+.photo{background:#fff;padding:9px 9px 8px;border-radius:2px;cursor:grab;touch-action:none}
+.photo img{width:100%;display:block;border-radius:1px;background:#eee;-webkit-user-drag:none;user-drag:none;touch-action:none;pointer-events:none}
 .photo input{width:100%;border:0;border-top:1px dashed #d0d0d0;margin-top:7px;padding:5px 2px 0;font:14px 'Kalam',cursive,ui-sans-serif;text-align:center;outline:none;color:#333}
 .tools{position:absolute;top:-10px;right:-10px;display:flex;gap:4px;z-index:6}
 .tools button{padding:2px 7px;border-radius:7px;font-size:12px;background:#241a10;color:#f3ead9;box-shadow:0 1px 3px rgba(0,0,0,.4)}
@@ -187,7 +188,7 @@ view.addEventListener('pointerdown',e=>{
     pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,px0:panX,py0:panY};
     return;
   }
-  const grip=e.target.closest('.tape,.pin');
+  const grip=e.target.closest('.tape,.pin')||(e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA'?e.target.closest('.photo'):null);
   if(grip){const card=grip.closest('.card');const it=find(card.dataset.id);if(!it)return;drag={id:e.pointerId,it,card,sx:e.clientX,sy:e.clientY,ox:it.x,oy:it.y};view.setPointerCapture(e.pointerId);e.preventDefault();return;}
   if(e.target.closest('.card'))return;
   pan={id:e.pointerId,sx:e.clientX,sy:e.clientY,px:panX,py:panY};view.classList.add('panning');view.setPointerCapture(e.pointerId);
