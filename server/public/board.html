@@ -26,11 +26,11 @@ button.g{background:#241a10;border:1px solid #4a3a28}
    repeating-radial-gradient(circle at 0 0,#b58244 0,#a9762f 2px,#b17f41 3px,#a9762f 5px),
    #ab7833;
   box-shadow:inset 0 0 160px rgba(0,0,0,.5)}
-svg#links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-svg#links line{pointer-events:stroke;cursor:pointer;stroke-linecap:round;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+svg#links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+svg#links path{pointer-events:stroke;cursor:pointer;fill:none;stroke-linecap:round;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
 .card{position:absolute;z-index:2;width:214px;filter:drop-shadow(0 7px 12px rgba(0,0,0,.4))}
-.tape{position:absolute;top:-11px;left:50%;transform:translateX(-50%) rotate(-2deg);width:84px;height:24px;background:rgba(228,222,190,.72);border-left:1px dashed rgba(0,0,0,.08);border-right:1px dashed rgba(0,0,0,.08);cursor:grab;touch-action:none;box-shadow:0 1px 2px rgba(0,0,0,.15);z-index:3}
-.pin{position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 2px 3px rgba(255,255,255,.4);z-index:4;cursor:grab;touch-action:none}
+.tape{position:absolute;top:-11px;left:50%;transform:translateX(-50%) rotate(-2deg);width:84px;height:24px;background:rgba(228,222,190,.72);border-left:1px dashed rgba(0,0,0,.08);border-right:1px dashed rgba(0,0,0,.08);cursor:grab;touch-action:none;box-shadow:0 1px 2px rgba(0,0,0,.15);z-index:4}
+.pin{position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 2px 3px rgba(255,255,255,.4);z-index:5;cursor:grab;touch-action:none}
 .note{padding:20px 14px 30px;border-radius:3px;min-height:104px;position:relative}
 .note::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(to top,rgba(0,0,0,.08),transparent);border-radius:0 0 3px 3px}
 .note textarea{width:100%;border:0;background:transparent;resize:none;font:16px/1.4 'Kalam','Comic Sans MS','Segoe Print',cursive,ui-sans-serif;color:#2a2110;outline:none;min-height:84px}
@@ -39,7 +39,7 @@ svg#links line{pointer-events:stroke;cursor:pointer;stroke-linecap:round;filter:
 .photo{background:#fff;padding:9px 9px 8px;border-radius:2px}
 .photo img{width:100%;display:block;border-radius:1px;background:#eee}
 .photo input{width:100%;border:0;border-top:1px dashed #d0d0d0;margin-top:7px;padding:5px 2px 0;font:14px 'Kalam',cursive,ui-sans-serif;text-align:center;outline:none;color:#333}
-.tools{position:absolute;top:-10px;right:-10px;display:flex;gap:4px;z-index:5}
+.tools{position:absolute;top:-10px;right:-10px;display:flex;gap:4px;z-index:6}
 .tools button{padding:2px 7px;border-radius:7px;font-size:12px;background:#241a10;color:#f3ead9;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .tools .lk{background:#c0272d}
 .card.sel{outline:3px dashed #fff;outline-offset:4px;border-radius:5px}
@@ -47,6 +47,18 @@ svg#links line{pointer-events:stroke;cursor:pointer;stroke-linecap:round;filter:
 #empty{position:fixed;top:46%;left:0;right:0;text-align:center;color:#eadfca;font-size:16px;z-index:0;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 input[type=file]{display:none}
 #zoom{display:flex;gap:4px;align-items:center}
+@media(max-width:760px){
+  #bar{gap:6px;padding:6px 8px}
+  #bar b{width:100%;margin:0 0 2px;font-size:14px}
+  button{padding:9px 11px}
+  .hint,.sep{display:none}
+  .sw{width:24px;height:24px}
+  #view{top:92px}
+  .tape{height:30px;width:96px;top:-13px}
+  .pin{width:20px;height:20px;top:-10px}
+  .tools button{padding:5px 10px;font-size:14px}
+  .note textarea{font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -135,10 +147,13 @@ function drawLinks(){
   for(const l of G.links){
     const a=scene.querySelector('[data-id="'+l.a+'"]'),b=scene.querySelector('[data-id="'+l.b+'"]');
     if(!a||!b)continue;
-    const ax=a.offsetLeft+a.offsetWidth/2,ay=a.offsetTop+a.offsetHeight/2;
-    const bx=b.offsetLeft+b.offsetWidth/2,by=b.offsetTop+b.offsetHeight/2;
+    const ax=a.offsetLeft+a.offsetWidth/2,ay=a.offsetTop;      // крепим к булавке (верх карточки)
+    const bx=b.offsetLeft+b.offsetWidth/2,by=b.offsetTop;
     const col=(YARN.find(y=>y[0]===l.col)||YARN[0])[1];
-    s+='<line x1="'+ax+'" y1="'+ay+'" x2="'+bx+'" y2="'+by+'" stroke="'+col+'" stroke-width="3.2" data-dl="'+l.id+'"></line>';
+    const dist=Math.hypot(bx-ax,by-ay);
+    const mx=(ax+bx)/2, my=(ay+by)/2+Math.min(100,16+dist*0.09); // провисание нити
+    s+='<path d="M '+ax+' '+ay+' Q '+mx+' '+my+' '+bx+' '+by+'" stroke="'+col+'" stroke-width="3.2" data-dl="'+l.id+'"></path>';
+    s+='<circle cx="'+ax+'" cy="'+ay+'" r="3" fill="'+col+'"></circle><circle cx="'+bx+'" cy="'+by+'" r="3" fill="'+col+'"></circle>';
   }
   svg.innerHTML=s;
 }
@@ -154,23 +169,36 @@ view.addEventListener('click',e=>{
 });
 document.getElementById('yarns').addEventListener('click',e=>{if(e.target.dataset.yarn){yarn=e.target.dataset.yarn;render()}});
 
-/* перетаскивание карточек (за скотч/булавку) и панорама (за пустое поле) */
-let drag=null,pan=null;
+/* мультитач: перетаскивание карточки (за скотч/булавку), панорама (пустое поле), pinch-зум (два пальца) */
+const pts=new Map();let drag=null,pan=null,pinch=null;
 view.addEventListener('pointerdown',e=>{
-  const grip=e.target.closest('.tape,.pin');
-  if(grip){
-    const card=grip.closest('.card');const it=find(card.dataset.id);if(!it)return;
-    drag={it,card,sx:e.clientX,sy:e.clientY,ox:it.x,oy:it.y};view.setPointerCapture(e.pointerId);e.preventDefault();return;
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2){
+    drag=null;pan=null;view.classList.remove('panning');
+    const [a,b]=[...pts.values()];
+    pinch={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,px0:panX,py0:panY};
+    return;
   }
-  if(e.target.closest('.card'))return; // клики внутри карточки (textarea, кнопки) не трогаем
-  pan={sx:e.clientX,sy:e.clientY,px:panX,py:panY};view.classList.add('panning');view.setPointerCapture(e.pointerId);
+  const grip=e.target.closest('.tape,.pin');
+  if(grip){const card=grip.closest('.card');const it=find(card.dataset.id);if(!it)return;drag={id:e.pointerId,it,card,sx:e.clientX,sy:e.clientY,ox:it.x,oy:it.y};view.setPointerCapture(e.pointerId);e.preventDefault();return;}
+  if(e.target.closest('.card'))return;
+  pan={id:e.pointerId,sx:e.clientX,sy:e.clientY,px:panX,py:panY};view.classList.add('panning');view.setPointerCapture(e.pointerId);
 });
 view.addEventListener('pointermove',e=>{
-  if(drag){drag.it.x=drag.ox+(e.clientX-drag.sx)/z;drag.it.y=drag.oy+(e.clientY-drag.sy)/z;drag.card.style.left=drag.it.x+'px';drag.card.style.top=drag.it.y+'px';drawLinks();return}
-  if(pan){panX=pan.px+(e.clientX-pan.sx);panY=pan.py+(e.clientY-pan.sy);applyT()}
+  if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pts.size>=2){
+    const [a,b]=[...pts.values()];
+    const factor=Math.hypot(a.x-b.x,a.y-b.y)/pinch.d0;
+    const sX=(pinch.mx-pinch.px0)/pinch.z0,sY=(pinch.my-pinch.py0)/pinch.z0;
+    const cmx=(a.x+b.x)/2,cmy=(a.y+b.y)/2;
+    z=Math.max(.4,Math.min(2.6,pinch.z0*factor));
+    panX=cmx-sX*z;panY=cmy-sY*z;applyT();return;
+  }
+  if(drag){drag.it.x=drag.ox+(e.clientX-drag.sx)/z;drag.it.y=drag.oy+(e.clientY-drag.sy)/z;drag.card.style.left=drag.it.x+'px';drag.card.style.top=drag.it.y+'px';drawLinks();return;}
+  if(pan){panX=pan.px+(e.clientX-pan.sx);panY=pan.py+(e.clientY-pan.sy);applyT();}
 });
-function endPtr(){if(drag){save();drag=null}if(pan){pan=null;view.classList.remove('panning')}}
-view.addEventListener('pointerup',endPtr);view.addEventListener('pointercancel',endPtr);
+function up(e){pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(drag&&drag.id===e.pointerId){save();drag=null}if(pan&&pan.id===e.pointerId){pan=null;view.classList.remove('panning')}}
+view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
 
 /* зум колесом */
 view.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1.1:0.9)},{passive:false});
