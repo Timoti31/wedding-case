@@ -67,6 +67,7 @@ export default async function handler(req, res) {
       if (op === 'stage') await setStage(Number(b.stage));
       if (op === 'trust') await setTrust(b.bot, b.chat, Number(b.value));
       if (op === 'unblock') await r('DEL', b.chat ? `g:block:${b.bot}:${b.chat}` : `g:block:${b.bot}`);
+      if (op === 'unblockall') { const keys = (await r('KEYS', 'g:block:*')) || []; for (const k of keys) await r('DEL', k); }
       if (op === 'start') await startGame(b.chat);
       if (op === 'forget') { await r('HDEL', 'g:chats', b.chat); for (const k of Object.keys(chars)) await r('SREM', `g:cb:${k}`, b.chat); }
       if (op === 'guests') await r('SET', 'g:chat:guests', b.chat);
@@ -413,7 +414,7 @@ function renderPult(){
    '<div class="card"><h3>Модели <small>без пересборки</small></h3><label><small>Порядок (gemini, groq, mistral, claude)</small><input id="c1" placeholder="groq"></label><label><small>Модели Groq через запятую</small><input id="c2" placeholder="openai/gpt-oss-120b,openai/gpt-oss-20b"></label><button data-act="cfg">Сохранить</button> <small id="cenv" class="mut"></small></div>'+
    '<div class="card"><h3>Опасная зона</h3><p class="mut" style="font-size:12px">Перед реальной игрой нажми сброс: обнулит этап, доверие, историю, утечки.</p><button class="red" data-act="reset">Сбросить игру</button></div>'+
   '</div>'+
-  '<div class="card wide"><h3>Доверие <small>по игрокам, только активные линии</small></h3><div class="tedit">'+te+'</div>'+(anyBlock?'<hr>'+anyBlock:'')+'</div>';
+  '<div class="card wide"><h3>Доверие <small>по игрокам, только активные линии</small></h3><div class="tedit">'+te+'</div><hr><button class="mini" data-act="unblockall">🔓 Снять ВСЕ блокировки</button>'+(anyBlock?' '+anyBlock:'')+'</div>';
  if(!cfgInit&&S.cfg){el('c1').value=S.cfg.llm_order||'';el('c2').value=S.cfg.groq_model||'';cfgInit=true}
  else{if(el('c1'))el('c1').value=S.cfg.llm_order||'';if(el('c2'))el('c2').value=S.cfg.groq_model||''}
  if(el('cenv'))el('cenv').textContent='в Vercel: '+(S.env.llm_order||'-')+' / '+(S.env.groq_model||'-');
@@ -428,6 +429,7 @@ document.addEventListener('click',e=>{
  if(d.act==='refresh'){pull().then(render);return}
  if(d.act==='stage'){post('stage',{stage:+d.v});return}
  if(d.act==='unblock'){post('unblock',{bot:d.bot,chat:d.chat||''});return}
+ if(d.act==='unblockall'){post('unblockall',{});return}
  if(d.act==='start'){if(confirm('Начать игру в этом чате?'))post('start',{chat:d.chat});return}
  if(d.act==='forget'){if(confirm('Убрать чат из списка?'))post('forget',{chat:d.chat});return}
  if(d.act==='guests'){post('guests',{chat:d.chat});return}
