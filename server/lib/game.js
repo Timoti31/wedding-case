@@ -226,6 +226,8 @@ const GELA_PHONE = /\+?995\s?555\s?01\s?47\s?22/;
 const ALLOWED_HOSTS = ['alina-i-dima', 'supra-events', 'marani-signagi', 'skybox-cloud', 'kvalimail', 'g0sha-tools', 'pulse-social', 'companyinfo-ge', 'mironov-group', 'northbridge-audit', 'tbilisi-svoi', 'mtstay', 'wedding-case-engine', 'weatherapi.com'];
 function sanitize(text, names) {
   const known = new Set(Object.values(names).map((x) => x.toLowerCase()));
+  // срезаем служебные спецтокены модели вида <|constrain|>, <|end|> и их обрывки, чтобы не утекали игроку
+  text = text.replace(/<\|[^>]*\|>(?::\/\/)?/g, '').replace(/<\|?[a-z_]+\|?>?/gi, '').trim();
   text = text.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, k) => (names[k] ? '@' + names[k] : '{{BAD}}'));
   return text.split('\n').filter((line) => {
     if (line.includes('{{BAD}}')) return false;
@@ -368,12 +370,17 @@ export async function handleUpdate(bot, u) {
       parts.splice(0, parts.length, 'подождите');
     }
   }
-  // Алина: признание только когда игрок РЕАЛЬНО получил оба доказательства (скрин чата + голосовое Тамары) и предъявляет их. Блеф словами не проходит.
+  // Алина: признание только когда игрок РЕАЛЬНО получил оба доказательства (скрин чата + голосовое Тамары) и предъявил их. Блеф словами не проходит.
+  // Доказательства можно предъявлять по очереди (копим флаги), признание - когда предъявлены оба и оба реально на руках.
   if (bot === 'alina' && stage >= 5 && !flags.confessed && !tags.some((t) => t.k === 'confess')
-      && (given || []).includes('ira_chat') && (given || []).includes('tamara_voice')
-      && /00[:.]?5[02]|он вс[её] знает|пап.{0,12}знает|чат|скрин|переписк/.test(low) && /тамар|слышал|ночн|звонок|звонил/.test(low)
       && !/(сука|тварь|дура|врешь|врёшь|хватит врать)/.test(low)) {
-    tags.push({ k: 'confess', v: '' });
+    const saysChat = /00[:.]?5[02]|вс[её] знает|вс[её] знал|знает про агентств|(рассказал|сказал|сообщил|позвонил|написал|донесл)[а-я]*\s*(отц|пап)|(отц|пап)[а-я]*\s*(рассказал|сказал|сообщил|написал|вс[её] знает)|сдала диму|чат|скрин|переписк/.test(low);
+    const saysTamara = /тамар|слышал|ночн|ночью|звонок|звонил/.test(low);
+    if ((given || []).includes('ira_chat') && saysChat) await r('SET', `g:aproof_chat:${chat.id}`, 1, 'EX', 86400);
+    if ((given || []).includes('tamara_voice') && saysTamara) await r('SET', `g:aproof_tam:${chat.id}`, 1, 'EX', 86400);
+    if ((await r('GET', `g:aproof_chat:${chat.id}`)) && (await r('GET', `g:aproof_tam:${chat.id}`))) {
+      tags.push({ k: 'confess', v: '' });
+    }
   }
   if (bot === 'alina' && tags.some((t) => t.k === 'confess') && !flags.confessed) parts.splice(0, parts.length, 'я... подождите');
   // Костя: на 4 этапе путает голосовые, второе голосовое = переход на 5
