@@ -274,6 +274,8 @@ export async function handleUpdate(bot, u) {
   if (m.voice) text = '[прислал(а) голосовое, ты его пока не можешь прослушать] ' + text;
   if (m.forward_origin || m.forward_date) text = '[переслано] ' + text;
   if (!text.trim()) return;
+  // лимит длины входящего: гигантская вставка (дамп почты и т.п.) роняет слабую модель и не влезает в панель
+  if (text.length > 1200) text = text.slice(0, 1200) + ' […обрезано]';
 
   const names = await usernames();
   const me = names[bot];
