@@ -353,7 +353,6 @@ export async function handleUpdate(bot, u) {
   const { parts, tags } = parse(sanitize(out.text, names, bot));
   // признание Алины ставит ТОЛЬКО сервер по условию (оба доказательства), модели это право не даем
   for (let i = tags.length - 1; i >= 0; i--) if (tags[i].k === 'confess') tags.splice(i, 1);
-  await log('out', bot, `${parts.join(' / ')}${tags.length ? '  ' + tags.map((t) => `[${t.k}:${t.v}]`).join(' ') : ''}`, { chat: String(chat.id), who, prov: out.provider });
 
   const toSend = [];
   let newStage = null;
@@ -616,6 +615,8 @@ export async function handleUpdate(bot, u) {
     if (!toSend.includes('dima_0740')) toSend.push('dima_0740');
   }
 
+  // лог 'out' пишем ЗДЕСЬ, после всех серверных переопределений - чтобы панель показывала реально отправленное игроку, а не сырой ответ модели
+  await log('out', bot, `${parts.join(' / ')}${toSend.length ? '  📎' + toSend.join(',') : ''}${tags.length ? '  ' + tags.map((t) => `[${t.k}:${t.v}]`).join(' ') : ''}`, { chat: String(chat.id), who, prov: out.provider });
   if (ch.delayMin) {
     const [a, b] = ch.delayMin;
     const ms = (a + Math.random() * (b - a)) * 60000 * Number(process.env.DELAY_FACTOR || 1);
