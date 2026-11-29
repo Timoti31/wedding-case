@@ -438,10 +438,17 @@ export async function handleUpdate(bot, u) {
       await r('SET', 'g:eka_sent', 1);
       await r('SADD', 'g:flags', 'Досье передано журналистке Эке через Леру');
       await log('flag', bot, `у игрока собрано ${pack} улик: Лера передает досье Эке`);
+      for (let i = tags.length - 1; i >= 0; i--) if (tags[i].k === 'trust') tags.splice(i, 1);
       parts.splice(0, parts.length,
         'ладно. вижу, материал у вас реально серьезный',
         'напрямую Эка с незнакомцами не говорит, но меня знает - я свяжусь с ней сама и передам всё',
         'такое она любит. это выйдет в ее канал расследований. держитесь, вы молодцы');
+    } else if (asksEka && (await r('GET', 'g:eka_sent'))) {
+      // досье уже передано: Лера у всех игроков в одном тёплом режиме, без холодных отказов и штрафов доверия
+      for (let i = tags.length - 1; i >= 0; i--) if (tags[i].k === 'trust') tags.splice(i, 1);
+      parts.splice(0, parts.length,
+        'да, я уже всё передала Эке. она взялась за материал',
+        'это выйдет в ее канал расследований. вы большие молодцы, держитесь');
     }
   }
   if (bot === 'gosha' && stage >= 3 && !flags.phished && !flags.ninoLock) {
