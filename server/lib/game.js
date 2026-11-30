@@ -226,7 +226,7 @@ async function rememberChat(bot, c) {
 }
 
 const GELA_PHONE = /\+?995\s?555\s?01\s?47\s?22/;
-const ALLOWED_HOSTS = ['alina-i-dima', 'supra-events', 'marani-signagi', 'skybox-cloud', 'kvalimail', 'g0sha-tools', 'pulse-social', 'companyinfo-ge', 'mironov-group', 'northbridge-audit', 'tbilisi-svoi', 'mtstay', 'wedding-case-engine', 'weatherapi.com'];
+const ALLOWED_HOSTS = ['alina-i-dima', 'supra-events', 'marani-signagi', 'skybox-cloud', 'kvalimail', 'g0sha-tools', 'pulse-social', 'companyinfo-ge', 'mironov-group', 'northbridge-audit', 'tbilisi-svoi', 'mtstay', 'redthread-cctv', 'redthread-eka', 'wedding-case-engine', 'weatherapi.com'];
 function sanitize(text, names) {
   const known = new Set(Object.values(names).map((x) => x.toLowerCase()));
   // срезаем служебные спецтокены модели вида <|constrain|>, <|end|> и их обрывки, чтобы не утекали игроку

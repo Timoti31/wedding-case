@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Красная нить · журналистские расследования</title>
+<!-- Red Thread -->
+<style>
+  :root{--bg:#0e0f12;--card:#16181d;--line:#262a31;--txt:#e6e8ec;--mut:#8a909b;--accent:#d7263d;--ok:#19c37d}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 Georgia,'Times New Roman',serif}
+  .top{border-bottom:1px solid var(--line);background:#111318}
+  .top .in{max-width:720px;margin:0 auto;padding:16px 18px;display:flex;align-items:center;gap:12px}
+  .logo{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#e23b4f,#8e1222);position:relative;flex:none}
+  .logo::after{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;background:var(--accent);transform:rotate(18deg);opacity:.5}
+  .brand b{font-size:18px;letter-spacing:.02em}
+  .brand small{display:block;color:var(--mut);font:12px/1.3 ui-sans-serif,system-ui;letter-spacing:.14em;text-transform:uppercase}
+  .wrap{max-width:720px;margin:0 auto;padding:22px 18px 60px}
+  .sub{color:var(--mut);font:13px/1.5 ui-sans-serif,system-ui;margin-bottom:22px}
+  .post{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:16px}
+  .post h2{margin:.1em 0 .3em;font-size:21px;line-height:1.25}
+  .meta{color:var(--mut);font:12px/1.4 ui-sans-serif,system-ui;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+  .tag{display:inline-block;font:11px/1 ui-sans-serif,system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid #3a1e24;border-radius:999px;padding:4px 9px;margin-bottom:10px}
+  .lead{font-size:17px}
+  .post p{margin:.7em 0}
+  .locked{opacity:.75}
+  .locked .pill{display:inline-block;font:12px/1 ui-sans-serif,system-ui;color:var(--mut);border:1px dashed var(--line);border-radius:6px;padding:6px 10px;margin-top:6px}
+  .divider{display:flex;align-items:center;gap:10px;color:var(--mut);font:12px/1 ui-sans-serif,system-ui;letter-spacing:.1em;text-transform:uppercase;margin:26px 0 14px}
+  .divider::before,.divider::after{content:"";height:1px;background:var(--line);flex:1}
+  .big{border-color:#3a1e24;box-shadow:0 0 0 1px #3a1e2455}
+  .big h2{font-size:25px}
+  ul{margin:.6em 0;padding-left:1.1em}
+  li{margin:.3em 0}
+  .foot{color:var(--mut);font:12px/1.5 ui-sans-serif,system-ui;margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+  em.rt{color:#b9414f;font-style:normal}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <div class="logo"></div>
+  <div class="brand"><b>Красная нить</b><small>Red Thread · расследования</small></div>
+</div></div>
+
+<div class="wrap">
+  <div class="sub">Независимый канал журналистских расследований. Ведёт Эка Девдариани. Тбилиси.</div>
+  <div id="feed"></div>
+  <div class="foot">© Красная нить. Материалы публикуются только после проверки документов. Прислать историю - через доверенных людей редакции.</div>
+</div>
+
+<script>
+const published = new URLSearchParams(location.search).has('p');
+
+const investigation = `
+<div class="post big">
+  <span class="tag">Расследование · эксклюзив</span>
+  <div class="meta">16 ноября 2026 · Эка Девдариани</div>
+  <h2>Свадьба без жениха: как отец невесты прятал схему за чужими торжествами</h2>
+  <p class="lead">Пропажа Дмитрия Соколова за день до собственной свадьбы оказалась не побегом, а финалом истории про отмывание денег, подставную фирму и запуганного свидетеля.</p>
+  <p>Редакция получила и проверила документы по делу. Картина сложилась из четырёх подтверждённых частей.</p>
+  <p><b>1. Чья фирма.</b> Свадебное агентство Supra Events по реестру оформлено на водителя Гелу Беридзе, но фактически принадлежит ресторатору Виктору Миронову. Через «торжества», которых не было (площадка Марани была закрыта весь август), проводились суммы, кратно превышавшие договоры: 180 000 лари вместо 15 000.</p>
+  <p><b>2. Та ночь.</b> Узнав от жениха о схеме, его невеста в ночь на 12 ноября позвонила отцу и предупредила его сообщением в 00:52. С этого начался отсчёт.</p>
+  <p><b>3. Угроза.</b> Вечером 12 ноября, в 20:30, у дома Дмитрия камера зафиксировала машину с номером <b>GG-147-GG</b> - того же Гелы Беридзе. По его собственному признанию, он приезжал «поговорить» по поручению Миронова.</p>
+  <p><b>4. Показания.</b> Дмитрий, которого удалось найти, подтвердил всё сам.</p>
+  <p>Редакция передала материалы в распоряжение тех, кто ведёт дело. <em class="rt">Нить вытянули до конца.</em></p>
+</div>`;
+
+const locked = `
+<div class="post big locked">
+  <span class="tag">Готовится к публикации</span>
+  <div class="meta">черновик · дата не назначена</div>
+  <h2>Дело о пропавшем женихе</h2>
+  <p>Материал в работе. Публикуем только то, что подтверждено документами по всем узлам истории. Пока собраны не все части.</p>
+  <span class="pill">🔒 доступ по ссылке редакции после сборки досье</span>
+</div>`;
+
+const archive = `
+<div class="divider">из архива канала</div>
+<div class="post"><div class="meta">02 октября 2026</div><h2>Пустые столы: ресторанная сеть и субсидии на мероприятия</h2><p class="mut">Как заявки на господдержку оформлялись под события, которых не было в залах.</p></div>
+<div class="post"><div class="meta">11 августа 2026</div><h2>Номера напрокат: кто стоит за «семейными» фирмами города</h2><p class="mut">Разбираем, почему владельцами десятков компаний числятся водители и охранники.</p></div>
+`;
+
+document.getElementById('feed').innerHTML = (published ? investigation : locked) + archive;
+</script>
+</body>
+</html>

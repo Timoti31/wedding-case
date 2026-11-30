@@ -15,12 +15,9 @@ export const SLOTS = {
   char_9: 'natalya',
   char_10: 'zurab',
   char_11: 'dima',
-  char_12: 'andrey',
-  char_13: 'salome',
-  // Зарезервировано под кооп-версию (включим, когда добавим определения ролей):
-  // char_14: 'gela',
-  // char_15: 'detective',
-  // char_16: 'eka',
+  char_12: 'gela',
+  char_13: 'detective',
+  char_14: 'eka',
 };
 export const ROLE2SLOT = Object.fromEntries(Object.entries(SLOTS).map(([s, role]) => [role, s]));
 // слот -> роль; если передали уже роль (старый путь /api/tg/alina) — вернём её же

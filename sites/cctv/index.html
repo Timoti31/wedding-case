@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CCTV · ул. Нуцубидзе, 14</title>
+<!-- Red Thread -->
+<style>
+  :root{--bg:#0a0c10;--panel:#11151c;--line:#232a35;--txt:#c9d2de;--mut:#6b7686;--accent:#19c37d;--red:#e5484d}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .wrap{max-width:760px;margin:0 auto;padding:16px}
+  .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  .head b{font-size:13px;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+  .rec{display:flex;align-items:center;gap:6px;color:var(--red);font-size:12px;letter-spacing:.1em}
+  .rec i{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block;animation:bl 1.4s infinite}
+  @keyframes bl{50%{opacity:.25}}
+  .screen{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000;aspect-ratio:16/10}
+  .screen svg{display:block;width:100%;height:100%}
+  .osd{position:absolute;left:10px;top:8px;font-size:12px;color:#d7e6ef;text-shadow:0 1px 2px #000;letter-spacing:.06em}
+  .osd2{position:absolute;right:10px;bottom:8px;font-size:12px;color:#d7e6ef;text-shadow:0 1px 2px #000}
+  .osd3{position:absolute;left:10px;bottom:8px;font-size:11px;color:#9fb0bd;text-shadow:0 1px 2px #000}
+  .noise{position:absolute;inset:0;pointer-events:none;opacity:.06;mix-blend-mode:screen;
+    background-image:repeating-linear-gradient(0deg,#fff 0,#fff 1px,transparent 1px,transparent 3px)}
+  .scan{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(255,255,255,.05) 50%,transparent);animation:sc 6s linear infinite}
+  @keyframes sc{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
+  .ctl{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .timeline{display:flex;align-items:center;gap:12px}
+  .timeline input{flex:1;accent-color:var(--accent)}
+  .tval{font-size:20px;font-weight:700;min-width:62px;text-align:center;color:#eef4fa}
+  .ticks{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;margin-top:6px;padding:0 2px}
+  .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#1b212b;color:var(--txt);border-radius:8px;padding:8px 14px}
+  button:hover{border-color:#3a4553}
+  button.en{border-color:#2b6b50;color:#8ff0c4}
+  .hint{color:var(--mut);font-size:12px;margin-top:10px}
+  .plate{position:absolute;border:2px solid var(--accent);border-radius:3px;display:none;pointer-events:none}
+  .zoom{position:absolute;right:10px;top:34px;width:150px;border:1px solid var(--accent);border-radius:6px;background:#000;display:none;overflow:hidden}
+  .zoom .lbl{font-size:10px;color:var(--accent);padding:2px 6px;letter-spacing:.1em;border-bottom:1px solid #1d3b2e}
+  .zoom .pl{font-size:22px;font-weight:800;letter-spacing:.12em;text-align:center;padding:12px 4px;color:#eafff5;background:#0c1510}
+  @media(max-width:520px){.zoom{width:120px}.zoom .pl{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <b>CCTV · ул. Нуцубидзе 14 · подъезд / двор</b>
+    <span class="rec"><i></i>REC · CAM 02</span>
+  </div>
+
+  <div class="screen" id="screen">
+    <div class="osd" id="osd">12.11.2026</div>
+    <div class="osd2" id="clock">18:00:00</div>
+    <div class="osd3">CAM 02 · 1920x1200 · подъезд 1</div>
+    <div class="noise"></div>
+    <div class="scan"></div>
+    <div class="plate" id="plate"></div>
+    <div class="zoom" id="zoom"><div class="lbl">ENHANCE · plate</div><div class="pl">GG-147-GG</div></div>
+  </div>
+
+  <div class="ctl">
+    <div class="timeline">
+      <input type="range" id="t" min="1080" max="1320" step="1" value="1080">
+      <span class="tval" id="tv">18:00</span>
+    </div>
+    <div class="ticks"><span>18:00</span><span>19:00</span><span>20:00</span><span>21:00</span><span>22:00</span></div>
+    <div class="row">
+      <button id="back">◀ -5 мин</button>
+      <button id="fwd">+5 мин ▶</button>
+      <button class="en" id="enh">⛶ ENHANCE</button>
+    </div>
+    <div class="hint" id="hint">Двигай ползунок по времени. Запись за вечер 12 ноября. Если что-то заметишь во дворе - наведи ENHANCE.</div>
+  </div>
+</div>
+
+<script>
+const SVGNS="http://www.w3.org/2000/svg";
+const screen=document.getElementById('screen');
+// рисуем сцену как SVG, перерисовываем при смене времени
+function scene(mins){
+  // день->сумерки->ночь по времени (закат ~ 18:40 в ноябре)
+  const night=Math.min(1,Math.max(0,(mins-1120)/120)); // 0 днём, 1 к ночи
+  const sky1=mix([120,160,200],[8,12,24],night), sky2=mix([200,180,150],[16,18,34],Math.min(1,night*1.3));
+  const ground=mix([90,96,104],[18,20,26],night);
+  const lampOn=mins>=1135; // фонарь загорается в сумерках
+  const car=mins>=1225&&mins<=1240; // машина у подъезда 20:25-20:40
+  const warm=lampOn?.9:0;
+  return `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="rgb(${sky1})"/><stop offset="1" stop-color="rgb(${sky2})"/>
+      </linearGradient>
+      <radialGradient id="lamp" cx="50%" cy="20%" r="70%">
+        <stop offset="0" stop-color="rgba(255,214,140,${warm})"/><stop offset="1" stop-color="rgba(255,214,140,0)"/>
+      </radialGradient>
+    </defs>
+    <rect width="640" height="250" fill="url(#sky)"/>
+    <rect y="250" width="640" height="150" fill="rgb(${ground})"/>
+    <!-- дом слева -->
+    <rect x="0" y="70" width="250" height="190" fill="rgb(${mix([70,74,82],[14,15,20],night)})"/>
+    ${windows(night)}
+    <!-- подъезд -->
+    <rect x="70" y="170" width="46" height="90" fill="rgb(${mix([40,42,48],[10,10,14],night)})"/>
+    <rect x="86" y="150" width="60" height="22" rx="3" fill="rgba(0,0,0,.35)"/>
+    <!-- фонарь -->
+    <rect x="300" y="120" width="6" height="140" fill="rgb(60,64,70)"/>
+    <circle cx="303" cy="118" r="8" fill="${lampOn?'#ffd98c':'#3a3f46'}"/>
+    <ellipse cx="303" cy="150" rx="150" ry="120" fill="url(#lamp)"/>
+    <!-- бордюр/дорога -->
+    <rect y="258" width="640" height="8" fill="rgba(255,255,255,.08)"/>
+    <!-- дерево справа -->
+    <rect x="560" y="150" width="10" height="110" fill="rgb(50,44,40)"/>
+    <circle cx="565" cy="140" r="44" fill="rgb(${mix([54,80,52],[14,22,16],night)})"/>
+    ${car?carSVG(lampOn):''}
+  </svg>`;
+}
+function windows(night){
+  let s='';const lit=night>0.5;
+  for(let r=0;r<3;r++)for(let c=0;c<4;c++){
+    const on=lit&&((r*4+c)%3!==0);
+    s+=`<rect x="${20+c*55}" y="${90+r*52}" width="34" height="34" fill="${on?'#ffe9a8':'rgba(20,24,30,.9)'}" opacity="${on?.92:1}"/>`;
+  }
+  return s;
+}
+function carSVG(lamp){
+  // тёмная машина у подъезда, номер GG-147-GG на заднем бампере
+  return `<g>
+    <ellipse cx="400" cy="300" rx="120" ry="16" fill="rgba(0,0,0,.35)"/>
+    <rect x="312" y="250" width="186" height="42" rx="12" fill="#14181f"/>
+    <path d="M335 250 q20 -34 70 -34 q55 0 78 34 Z" fill="#191e26"/>
+    <rect x="352" y="224" width="98" height="26" rx="6" fill="#2a3340" opacity=".85"/>
+    <circle cx="345" cy="296" r="18" fill="#0a0c0f"/><circle cx="345" cy="296" r="7" fill="#2b323c"/>
+    <circle cx="465" cy="296" r="18" fill="#0a0c0f"/><circle cx="465" cy="296" r="7" fill="#2b323c"/>
+    <rect x="486" y="262" width="12" height="9" rx="2" fill="${lamp?'#ff6a5a':'#5a2320'}"/>
+    <!-- номерной знак -->
+    <rect x="392" y="270" width="54" height="15" rx="2" fill="#e9edf2" stroke="#0a0c0f"/>
+    <text x="419" y="281" text-anchor="middle" font-family="monospace" font-weight="700" font-size="10" fill="#10131a">GG-147-GG</text>
+  </g>`;
+}
+function mix(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')}
+
+const t=document.getElementById('t'),tv=document.getElementById('tv'),clock=document.getElementById('clock');
+const plate=document.getElementById('plate'),zoom=document.getElementById('zoom'),hint=document.getElementById('hint');
+function hhmm(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+let svgHost=document.createElement('div');svgHost.style.position='absolute';svgHost.style.inset='0';screen.prepend(svgHost);
+function draw(){
+  const m=+t.value;
+  svgHost.innerHTML=scene(m);
+  tv.textContent=hhmm(m);
+  clock.textContent=hhmm(m)+':'+String(Math.floor((m*37)%60)).padStart(2,'0');
+  const car=m>=1225&&m<=1240;
+  // рамка вокруг машины/номера, когда она в кадре
+  if(car){plate.style.display='block';plate.style.left='58%';plate.style.top='62%';plate.style.width='16%';plate.style.height='9%'}
+  else{plate.style.display='none';zoom.style.display='none'}
+}
+document.getElementById('enh').onclick=()=>{
+  const car=+t.value>=1225&&+t.value<=1240;
+  if(car){zoom.style.display='block';hint.textContent='Номер: GG-147-GG. Сверь его с публикациями в Пульсе.';}
+  else{hint.textContent='В кадре сейчас ничего. Поищи по времени - во дворе кое-что было ближе к 20:30.';}
+};
+document.getElementById('back').onclick=()=>{t.value=Math.max(+t.min,+t.value-5);draw()};
+document.getElementById('fwd').onclick=()=>{t.value=Math.min(+t.max,+t.value+5);draw()};
+t.oninput=draw;
+draw();
+</script>
+</body>
+</html>
