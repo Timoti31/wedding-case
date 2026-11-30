@@ -2,6 +2,7 @@
 // Токен каждого слота в env: TG_CHAR_1, TG_CHAR_2, ... (uppercase от слота).
 // Сменить сценарий = сменить этот маппинг + определения ролей в characters.js.
 // Обратная совместимость: пока TG_CHAR_N не задан, движок берёт старый TG_<РОЛЬ>.
+// deploy: 2026-11-30 применить ADMIN_KEY + TG_CHAR_1..5
 export const SLOTS = {
   char_1: 'alina',
   char_2: 'viktor',
