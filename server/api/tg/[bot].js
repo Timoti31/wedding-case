@@ -4,7 +4,7 @@ import { roleOf } from '../../lib/slots.js';
 import { handleUpdate, tick, log } from '../../lib/game.js';
 import { r } from '../../lib/redis.js';
 
-const BURST_MS = Number(process.env.BURST_MS || 7000);
+const BURST_MS = Number(process.env.BURST_MS || 2500);
 
 export default async function handler(req, res) {
   // путь может быть слотом (/api/tg/char_1) или прямой ролью (/api/tg/alina) — внутри работаем ролью
@@ -34,6 +34,8 @@ export default async function handler(req, res) {
         await r('EXPIRE', `g:burst:${key}`, 300);
         await r('SET', `g:burstmeta:${key}`, JSON.stringify({ chat: m.chat, from: m.from, message_id: m.message_id }), 'EX', 300);
         await r('ZADD', 'g:burst_due', Date.now() + BURST_MS, key);
+        // ждём окно склейки прямо в этом запросе и сами отправляем серию - не полагаемся на открытую панель или следующее событие
+        await new Promise((resolve) => setTimeout(resolve, BURST_MS + 150));
       } else {
         await handleUpdate(bot, u);
       }
