@@ -473,7 +473,7 @@ export const items = {
   dima_2310: { type: 'voice', url: '/m/be00e8b02d0e.ogg', by: 'kostya', minStage: 1, after: 'вот, держи. только Алине не показывай, он сам просил. и вот что: утром 13го он прислал мне еще одно голосовое. но его покажу, только когда поймем, кто именно его сдал.' },
   dima_0740: { type: 'voice', url: '/m/e26a768de836.ogg', by: 'kostya', minStage: 4, before: 'ладно. есть еще одно, утром 13го прислал' },
   viktor_voice: { type: 'voice', url: '/m/37611e6168db.ogg', by: 'alina', minStage: 5, before: 'это папа мне прислал 12го' },
-  gergeti: { type: 'photo', url: '/m/3e1d0279f8de.jpg', by: 'kostya', minStage: 5, caption: 'я живой. никому' },
+  gergeti: { type: 'photo', url: '/m/3e1d0279f8de.jpg', by: 'kostya', minStage: 5 },
   gosha_weather: { type: 'link', url: 'https://www.weatherapi.com/history/q/signagi-851099', by: 'gosha', minStage: 0, repeat: true },
   gosha_terminal: { type: 'link', url: 'https://skybox-cloud.vercel.app/?recover', by: 'gosha', minStage: 2, repeat: true, before: 'вот брутфорс на его облаке, логин уже вбит. вводите слова из его жизни:' },
   gosha_skybox: { type: 'link', url: 'https://skybox-cloud.vercel.app/?recover', by: 'gosha', minStage: 2, repeat: true, before: 'вот облако димы, там же и подбор пароля:' },

@@ -70,6 +70,23 @@ export default async function handler(req, res) {
       if (op === 'unblockall') { const keys = (await r('KEYS', 'g:block:*')) || []; for (const k of keys) await r('DEL', k); }
       if (op === 'start') await startGame(b.chat);
       if (op === 'forget') { await r('HDEL', 'g:chats', b.chat); for (const k of Object.keys(chars)) await r('SREM', `g:cb:${k}`, b.chat); }
+      if (op === 'delplayer') {
+        const c = String(b.chat || '');
+        if (c) {
+          for (const k of Object.keys(chars)) {
+            await r('SREM', `g:players:${k}`, c);
+            await r('SREM', `g:cb:${k}`, c);
+            await r('HDEL', 'g:trust', `${k}:${c}`);
+            await r('DEL', `g:block:${k}:${c}`);
+            await r('DEL', `g:h:${k}:${c}`);
+            await r('DEL', `g:burst:${k}:${c}`);
+            await r('DEL', `g:burstmeta:${k}:${c}`);
+            await r('ZREM', 'g:burst_due', `${k}:${c}`);
+          }
+          await r('HDEL', 'g:chats', c);
+          await r('DEL', `g:aproof_chat:${c}`);
+        }
+      }
       if (op === 'guests') await r('SET', 'g:chat:guests', b.chat);
       if (op === 'reset') await resetGame();
       if (op === 'cfg') { for (const k of ['llm_order', 'groq_model']) { if (b[k]) await r('HSET', 'g:cfg', k, String(b[k]).trim()); else await r('HDEL', 'g:cfg', k); } }
@@ -330,7 +347,7 @@ function renderGame(){
  const pcards=P.length?P.map(p=>{
   const chips=Object.entries(p.bots).map(([b,o])=>'<span class="tchip '+tlev(o.v)+'">'+esc(nm(b))+' '+o.v+(o.blocked?' 🚫':'')+'</span>').join('')||'<span class="mut" style="font-size:11px">ещё не писал в личку</span>';
   const stuck=p.last&&(Date.now()-p.last>6*60000);
-  return '<div class="pc"><div class="nm">'+esc(p.name)+'</div><div class="seen '+(stuck?'stuck':'')+'">'+(p.last?(stuck?'тихо '+Math.round((Date.now()-p.last)/60000)+' мин':ago(p.last)):'нет активности')+'</div><div>'+chips+'</div></div>';
+  return '<div class="pc"><div class="nm">'+esc(p.name)+' <button class="sec mini" data-act="delplayer" data-chat="'+p.id+'" title="удалить игрока">×</button></div><div class="seen '+(stuck?'stuck':'')+'">'+(p.last?(stuck?'тихо '+Math.round((Date.now()-p.last)/60000)+' мин':ago(p.last)):'нет активности')+'</div><div>'+chips+'</div></div>';
  }).join(''):'<span class="mut">игроки появятся, когда напишут ботам</span>';
 
  // улики
@@ -439,6 +456,7 @@ document.addEventListener('click',e=>{
  if(d.act==='unblockall'){post('unblockall',{});return}
  if(d.act==='start'){if(confirm('Начать игру в этом чате?'))post('start',{chat:d.chat});return}
  if(d.act==='forget'){if(confirm('Убрать чат из списка?'))post('forget',{chat:d.chat});return}
+ if(d.act==='delplayer'){if(confirm('Удалить игрока '+(cname(d.chat)||d.chat)+'? Доверие, история и статус будут стерты.'))post('delplayer',{chat:d.chat});return}
  if(d.act==='guests'){post('guests',{chat:d.chat});return}
  if(d.act==='reset'){if(confirm('Сбросить игру? Этап, доверие, история, утечки удалятся.'))post('reset',{});return}
  if(d.act==='ending'){if(confirm('Отправить концовку в общий чат?'))post('ending',{which:d.v});return}
