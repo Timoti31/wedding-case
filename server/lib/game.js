@@ -188,11 +188,13 @@ export async function startGame(chatId) {
   ];
   const intro3 = [
     `и наш сайт, там все про свадьбу и гостей ${SITE}`,
-    'если что-то найдете пишите мне сюда через @, я все время на связи',
+    'если что-то найдете - сразу пишите, я все время на связи',
   ];
+  const un = await usernames();
+  const alinaU = un.alina ? '@' + un.alina : 'через @';
   const memo = [
     '📋 Как играть (это подсказка от ведущего, не из сюжета):',
-    `• Пишите персонажам в личку, а Алине сюда через @alina_mironova_bot.\n• Каждый из вас общается с героями сам за себя: доверие у всех свое.\n• Контакты новых людей вам будут давать сами герои, просто спрашивайте.\n• Общая детективная доска для улик, фото и версий - вешайте находки, тяните нити: ${BASE()}/board.html\n• Все имена, сайты и номера в игре вымышлены. Не звоните по номерам из игры и не ищите этих людей вне игры.\n• На самый крайний случай есть сайт с подсказками по этапам (только намеки, не ответы): https://wedding-case-hints.vercel.app - используйте его, только если совсем застряли, без него интереснее.`,
+    `• Пишите персонажам в личку. Алина держит всё в этом общем чате: что бы вы ей ни написали, она отвечает здесь, чтобы все видели ход. Позвать её можно и тут (${alinaU}), и в личке - ответ всё равно придёт сюда.\n• Каждый из вас общается с героями сам за себя: доверие у всех свое.\n• Контакты новых людей вам будут давать сами герои, просто спрашивайте.\n• Общая детективная доска для улик, фото и версий - вешайте находки, тяните нити: ${BASE()}/board.html\n• Все имена, сайты и номера в игре вымышлены. Не звоните по номерам из игры и не ищите этих людей вне игры.\n• На самый крайний случай есть сайт с подсказками по этапам (только намеки, не ответы): https://wedding-case-hints.vercel.app - используйте его, только если совсем застряли, без него интереснее.`,
     'Удачи. Поехали 👇',
   ];
   try { await sendParts('alina', chatId, memo, { typing: false }); } catch (e) { await log('error', 'alina', 'старт, памятка: ' + e.message); }
@@ -625,13 +627,23 @@ export async function handleUpdate(bot, u) {
 
   // лог 'out' пишем ЗДЕСЬ, после всех серверных переопределений - чтобы панель показывала реально отправленное игроку, а не сырой ответ модели
   await log('out', bot, `${parts.join(' / ')}${toSend.length ? '  📎' + toSend.join(',') : ''}${tags.length ? '  ' + tags.map((t) => `[${t.k}:${t.v}]`).join(' ') : ''}`, { chat: String(chat.id), who, prov: out.provider });
+  // Алина держит всё на виду: её ответ на личку уходит в ОБЩИЙ чат, а сообщение игрока пересылается туда же, чтобы вся команда видела ход. Болтовня ("привет, сюда писать?") общий чат не засоряет - на неё отвечает в личке.
+  let dest = chat.id;
+  if (bot === 'alina' && isPrivate) {
+    const main = await r('GET', 'g:chat:main');
+    const trivial = text.trim().length <= 45 && /^(привет|здравств|хай|hi\b|hello|ку\b|добр|это я|я от|сюда|сюды|можно|тест|test|ты тут|ты на связи|алин|\?)/i.test(text.trim());
+    if (main && String(main) !== String(chat.id) && !trivial) {
+      dest = main;
+      await sendParts('alina', main, [`✉️ ${who} (в личке): ${text}`], { typing: false });
+    }
+  }
   if (ch.delayMin) {
     const [a, b] = ch.delayMin;
     const ms = (a + Math.random() * (b - a)) * 60000 * Number(process.env.DELAY_FACTOR || 1);
-    await schedule(ms, { bot, chat: chat.id, parts, items: toSend });
+    await schedule(ms, { bot, chat: dest, parts, items: toSend });
   } else {
-    await sendParts(bot, chat.id, parts);
-    for (const k of toSend) await sendItem(bot, chat.id, k);
+    await sendParts(bot, dest, parts);
+    for (const k of toSend) await sendItem(bot, dest, k);
   }
   if (confession) {
     const script = [
@@ -641,8 +653,8 @@ export async function handleUpdate(bot, u) {
       'я думала он просто поговорит с ним. папа сказал «найди его, я с ним поговорю, и свадьбу перенесем». и я ему поверила',
       'простите меня 😭 я не хотела чтобы так',
     ];
-    await sendParts('alina', chat.id, script);
-    await sendItem('alina', chat.id, 'viktor_voice');
+    await sendParts('alina', dest, script);
+    await sendItem('alina', dest, 'viktor_voice');
     await r('RPUSH', hKey, JSON.stringify({ role: 'assistant', content: script.join('\n\n') + '\n\n[отправила голосовое папы от 12 ноября]' }));
   }
   if (newStage) await setStage(newStage, bot);
