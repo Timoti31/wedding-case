@@ -3,48 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Красная нить · журналистские расследования</title>
-<!-- Red Thread -->
+<title>Проспект · независимые расследования</title>
+<!-- собрано в Red Thread -->
 <style>
-  :root{--bg:#0e0f12;--card:#16181d;--line:#262a31;--txt:#e6e8ec;--mut:#8a909b;--accent:#d7263d;--ok:#19c37d}
+  :root{--bg:#0e0f12;--card:#16181d;--line:#262a31;--txt:#e6e8ec;--mut:#8a909b;--accent:#e0a03d;--ok:#19c37d}
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 Georgia,'Times New Roman',serif}
-  .top{border-bottom:1px solid var(--line);background:#111318}
-  .top .in{max-width:720px;margin:0 auto;padding:16px 18px;display:flex;align-items:center;gap:12px}
-  .logo{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#e23b4f,#8e1222);position:relative;flex:none}
-  .logo::after{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;background:var(--accent);transform:rotate(18deg);opacity:.5}
-  .brand b{font-size:18px;letter-spacing:.02em}
-  .brand small{display:block;color:var(--mut);font:12px/1.3 ui-sans-serif,system-ui;letter-spacing:.14em;text-transform:uppercase}
+  .top{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#14161b,#111318)}
+  .top .in{max-width:720px;margin:0 auto;padding:18px;display:flex;align-items:center;gap:13px}
+  .logo{width:42px;height:42px;border-radius:9px;background:#1b1e25;border:1px solid #2c313a;display:flex;align-items:center;justify-content:center;flex:none;font:700 20px/1 Georgia,serif;color:var(--accent)}
+  .brand b{font-size:21px;letter-spacing:.01em}
+  .brand small{display:block;color:var(--mut);font:12px/1.3 ui-sans-serif,system-ui;letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+  .chbar{max-width:720px;margin:0 auto;padding:10px 18px;display:flex;gap:18px;color:var(--mut);font:13px/1 ui-sans-serif,system-ui;border-bottom:1px solid var(--line)}
+  .chbar b{color:var(--txt)}
   .wrap{max-width:720px;margin:0 auto;padding:22px 18px 60px}
-  .sub{color:var(--mut);font:13px/1.5 ui-sans-serif,system-ui;margin-bottom:22px}
+  .pin{font:12px/1 ui-sans-serif,system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
   .post{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:16px}
-  .post h2{margin:.1em 0 .3em;font-size:21px;line-height:1.25}
-  .meta{color:var(--mut);font:12px/1.4 ui-sans-serif,system-ui;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
-  .tag{display:inline-block;font:11px/1 ui-sans-serif,system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid #3a1e24;border-radius:999px;padding:4px 9px;margin-bottom:10px}
+  .post h2{margin:.1em 0 .3em;font-size:22px;line-height:1.25}
+  .meta{color:var(--mut);font:12px/1.4 ui-sans-serif,system-ui;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;display:flex;gap:12px;flex-wrap:wrap}
+  .tag{display:inline-block;font:11px/1 ui-sans-serif,system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid #3a2e18;border-radius:999px;padding:4px 9px;margin-bottom:10px}
   .lead{font-size:17px}
   .post p{margin:.7em 0}
-  .locked{opacity:.75}
-  .locked .pill{display:inline-block;font:12px/1 ui-sans-serif,system-ui;color:var(--mut);border:1px dashed var(--line);border-radius:6px;padding:6px 10px;margin-top:6px}
+  .locked .pill{display:inline-block;font:12px/1 ui-sans-serif,system-ui;color:var(--mut);border:1px dashed var(--line);border-radius:6px;padding:7px 11px;margin-top:8px}
+  .react{display:flex;gap:14px;color:var(--mut);font:13px/1 ui-sans-serif,system-ui;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
   .divider{display:flex;align-items:center;gap:10px;color:var(--mut);font:12px/1 ui-sans-serif,system-ui;letter-spacing:.1em;text-transform:uppercase;margin:26px 0 14px}
   .divider::before,.divider::after{content:"";height:1px;background:var(--line);flex:1}
-  .big{border-color:#3a1e24;box-shadow:0 0 0 1px #3a1e2455}
-  .big h2{font-size:25px}
-  ul{margin:.6em 0;padding-left:1.1em}
-  li{margin:.3em 0}
-  .foot{color:var(--mut);font:12px/1.5 ui-sans-serif,system-ui;margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
-  em.rt{color:#b9414f;font-style:normal}
+  .big{border-color:#3a2e18;box-shadow:0 0 0 1px #3a2e1855}
+  .big h2{font-size:26px}
+  .mut{color:var(--mut)}
+  .foot{color:var(--mut);font:12px/1.5 ui-sans-serif,system-ui;margin-top:26px;border-top:1px solid var(--line);padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .rt{opacity:.28;font-size:11px;letter-spacing:.2em}
 </style>
 </head>
 <body>
 <div class="top"><div class="in">
-  <div class="logo"></div>
-  <div class="brand"><b>Красная нить</b><small>Red Thread · расследования</small></div>
+  <div class="logo">П</div>
+  <div class="brand"><b>Проспект</b><small>Независимые расследования · Тбилиси</small></div>
 </div></div>
+<div class="chbar"><span><b>18 400</b> подписчиков</span><span><b>214</b> материалов</span><span>автор: <b>Эка Девдариани</b></span></div>
 
 <div class="wrap">
-  <div class="sub">Независимый канал журналистских расследований. Ведёт Эка Девдариани. Тбилиси.</div>
+  <p class="pin">📌 Закреплено</p>
   <div id="feed"></div>
-  <div class="foot">© Красная нить. Материалы публикуются только после проверки документов. Прислать историю - через доверенных людей редакции.</div>
+  <div class="foot"><span>© «Проспект». Публикуем только то, что подтверждено документами.</span><span class="rt" title="Red Thread">🧵 rt</span></div>
 </div>
 
 <script>
@@ -53,30 +54,33 @@ const published = new URLSearchParams(location.search).has('p');
 const investigation = `
 <div class="post big">
   <span class="tag">Расследование · эксклюзив</span>
-  <div class="meta">16 ноября 2026 · Эка Девдариани</div>
+  <div class="meta"><span>16 ноября 2026</span><span>Эка Девдариани</span><span>12 мин чтения</span></div>
   <h2>Свадьба без жениха: как отец невесты прятал схему за чужими торжествами</h2>
   <p class="lead">Пропажа Дмитрия Соколова за день до собственной свадьбы оказалась не побегом, а финалом истории про отмывание денег, подставную фирму и запуганного свидетеля.</p>
-  <p>Редакция получила и проверила документы по делу. Картина сложилась из четырёх подтверждённых частей.</p>
+  <p>Редакция получила и проверила документы. Картина сложилась из четырёх подтверждённых частей.</p>
   <p><b>1. Чья фирма.</b> Свадебное агентство Supra Events по реестру оформлено на водителя Гелу Беридзе, но фактически принадлежит ресторатору Виктору Миронову. Через «торжества», которых не было (площадка Марани была закрыта весь август), проводились суммы, кратно превышавшие договоры: 180 000 лари вместо 15 000.</p>
-  <p><b>2. Та ночь.</b> Узнав от жениха о схеме, его невеста в ночь на 12 ноября позвонила отцу и предупредила его сообщением в 00:52. С этого начался отсчёт.</p>
-  <p><b>3. Угроза.</b> Вечером 12 ноября, в 20:30, у дома Дмитрия камера зафиксировала машину с номером <b>GG-147-GG</b> - того же Гелы Беридзе. По его собственному признанию, он приезжал «поговорить» по поручению Миронова.</p>
-  <p><b>4. Показания.</b> Дмитрий, которого удалось найти, подтвердил всё сам.</p>
-  <p>Редакция передала материалы в распоряжение тех, кто ведёт дело. <em class="rt">Нить вытянули до конца.</em></p>
+  <p><b>2. Та ночь.</b> Узнав от жениха о схеме, невеста в ночь на 12 ноября позвонила отцу и предупредила его сообщением в 00:52.</p>
+  <p><b>3. Угроза.</b> Вечером 12 ноября в 20:30 у дома Дмитрия камера зафиксировала машину с номером <b>GG-147-GG</b> - того же Гелы Беридзе. По его признанию, он приезжал «поговорить» по поручению Миронова.</p>
+  <p><b>4. Показания.</b> Найденный Дмитрий подтвердил всё сам.</p>
+  <p>Материалы переданы тем, кто ведёт дело.</p>
+  <div class="react">❤️ 2 103 · 💬 487 · ↗ 1 210 репостов</div>
 </div>`;
 
 const locked = `
 <div class="post big locked">
   <span class="tag">Готовится к публикации</span>
-  <div class="meta">черновик · дата не назначена</div>
+  <div class="meta"><span>черновик</span><span>дата не назначена</span></div>
   <h2>Дело о пропавшем женихе</h2>
-  <p>Материал в работе. Публикуем только то, что подтверждено документами по всем узлам истории. Пока собраны не все части.</p>
-  <span class="pill">🔒 доступ по ссылке редакции после сборки досье</span>
+  <p>Над материалом работаем. Публикуем только то, что подтверждено документами по каждому узлу истории: чья фирма, что случилось в ту ночь, кто и зачем приезжал к дому, и показания самого пропавшего.</p>
+  <p class="mut">Пока собраны не все части. Как только досье будет полным - материал выйдет здесь.</p>
+  <span class="pill">🔒 полный текст откроется по ссылке редакции после сборки досье</span>
 </div>`;
 
 const archive = `
 <div class="divider">из архива канала</div>
-<div class="post"><div class="meta">02 октября 2026</div><h2>Пустые столы: ресторанная сеть и субсидии на мероприятия</h2><p class="mut">Как заявки на господдержку оформлялись под события, которых не было в залах.</p></div>
-<div class="post"><div class="meta">11 августа 2026</div><h2>Номера напрокат: кто стоит за «семейными» фирмами города</h2><p class="mut">Разбираем, почему владельцами десятков компаний числятся водители и охранники.</p></div>
+<div class="post"><div class="meta"><span>02 октября 2026</span><span>расследование</span></div><h2>Пустые столы: ресторанная сеть и субсидии на мероприятия</h2><p class="mut">Как заявки на господдержку оформлялись под события, которых не было в залах.</p><div class="react">❤️ 1 540 · 💬 212</div></div>
+<div class="post"><div class="meta"><span>11 августа 2026</span><span>разбор</span></div><h2>Номера напрокат: кто стоит за «семейными» фирмами города</h2><p class="mut">Почему владельцами десятков компаний числятся водители и охранники.</p><div class="react">❤️ 980 · 💬 143</div></div>
+<div class="post"><div class="meta"><span>19 июля 2026</span><span>колонка</span></div><h2>Как читать выписку из реестра компаний: короткий гид</h2><p class="mut">Три поля, по которым видно, что фирма - прокладка.</p><div class="react">❤️ 1 102 · 💬 88</div></div>
 `;
 
 document.getElementById('feed').innerHTML = (published ? investigation : locked) + archive;

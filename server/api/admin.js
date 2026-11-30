@@ -262,45 +262,56 @@ const STORY=[
    {l:'Место вычислено, Дима найден',on:s=>s.final.dimaOpen},
  ]},
 ];
+// Дерево кооп-сюжета: ветки ДЕНЬГИ / НОЧЬ / ГЕЛА / РОЗЫСК / ДЕТЕКТИВ, сходятся в ФИНАЛ (Эка)
+const TLANES=[[70,'ДЕНЬГИ'],[195,'НОЧЬ'],[275,'ГЕЛА'],[400,'РОЗЫСК'],[535,'ДЕТЕКТИВ']];
 const TNODES=[
- {id:'start',label:'Старт',x:55,y:380,on:()=>true},
- {id:'alina',label:'Алина',x:175,y:380,on:(s,h,fl,e)=>!!s.main||e('alina')},
- {id:'kostya',label:'Костя',x:320,y:150,on:(s,h,fl,e)=>e('kostya')},
- {id:'tamara',label:'Тамара',x:320,y:320,on:(s,h,fl,e)=>e('tamara')},
- {id:'lera',label:'Лера',x:320,y:410,on:(s,h,fl,e)=>e('lera')},
- {id:'nino',label:'Нино',x:320,y:510,on:(s,h,fl,e)=>e('nino')},
- {id:'gosha',label:'Гоша',x:505,y:90,on:(s,h,fl,e)=>e('gosha')},
- {id:'v2310',label:'Голос 23:10',x:505,y:155,on:(s,h)=>h('dima_2310')},
- {id:'v0740',label:'Голос 07:40',x:505,y:220,on:(s,h)=>h('dima_0740')},
- {id:'gergeti',label:'Фото Гергети',x:505,y:285,on:(s,h)=>h('gergeti')},
- {id:'tamvoice',label:'Голос тёти',x:505,y:350,on:(s,h)=>h('tamara_voice')},
- {id:'eka',label:'Журналист Эка',x:505,y:415,on:(s,h,fl)=>fl(/журналист/i)},
- {id:'natalya',label:'Наталья (мама)',x:505,y:485,on:(s,h,fl,e)=>e('natalya')},
- {id:'cloud',label:'Пароль/облако',x:700,y:45,on:(s,h)=>h('gosha_terminal')||h('gosha_skybox')},
- {id:'phish',label:'Фишинг почты Нино',x:700,y:115,on:s=>s.phished},
- {id:'forum',label:'Форум города',x:700,y:180,on:(s,h,fl,e)=>h('gosha_forum')||e('ira')},
- {id:'geoloc',label:'MtStay (гео)',x:700,y:250,on:(s,h)=>h('gosha_mtstay')},
- {id:'zurab',label:'Зураб',x:700,y:420,on:(s,h,fl,e)=>e('zurab')},
- {id:'ira',label:'Ира',x:885,y:150,on:(s,h,fl,e)=>e('ira')},
- {id:'zhouse',label:'Укрытие',x:885,y:470,on:(s,h,fl,e)=>e('zurab')||(s.final&&s.final.dimaOpen)},
- {id:'irachat',label:'Скрин чата',x:1075,y:90,on:(s,h)=>h('ira_chat')},
- {id:'iraarch',label:'Архив удал.',x:1075,y:150,on:(s,h)=>h('ira_archive')},
- {id:'iratable',label:'Реестр компаний',x:1075,y:210,on:(s,h)=>h('ira_table')},
- {id:'viktor',label:'Виктор / утечки',x:1075,y:300,on:s=>((s.leaks&&s.leaks.length)||s.stage>=4)},
- {id:'confess',label:'Признание Алины',x:1075,y:400,on:s=>s.final.confessed},
- {id:'dima',label:'Дима найден',x:1075,y:520,on:s=>s.final.dimaOpen},
- {id:'final',label:'ФИНАЛ',x:1175,y:460,on:s=>s.final.dimaOpen||s.final.confessed||s.final.proofs>=3},
+ {id:'start',label:'Старт',x:50,y:300,on:()=>true},
+ {id:'alina',label:'Алина',x:150,y:300,on:(s,h,fl,e)=>!!s.main||e('alina')},
+ // Деньги
+ {id:'nino',label:'Нино',x:300,y:70,on:(s,h,fl,e)=>e('nino')},
+ {id:'bill',label:'Счёт 180к',x:450,y:70,on:s=>s.stage>=3},
+ {id:'phish',label:'Взлом почты Нино',x:450,y:130,on:s=>s.phished},
+ {id:'forum',label:'Форум / ник Иры',x:610,y:100,on:(s,h,fl,e)=>h('gosha_forum')||e('ira')},
+ {id:'ira',label:'Ира',x:750,y:80,on:(s,h,fl,e)=>e('ira')},
+ {id:'irachat',label:'Скрин чата',x:895,y:50,on:(s,h)=>h('ira_chat')},
+ {id:'iratable',label:'Реестр: Виктор',x:895,y:120,on:(s,h)=>h('ira_table')},
+ // Ночь
+ {id:'tamara',label:'Тамара',x:300,y:195,on:(s,h,fl,e)=>e('tamara')},
+ {id:'tamvoice',label:'Ночной звонок',x:450,y:195,on:(s,h)=>h('tamara_voice')},
+ {id:'cctv',label:'Камеры 20:30',x:610,y:195,on:(s,h)=>h('gosha_cctv')},
+ // Гела
+ {id:'gela',label:'Гела',x:450,y:275,on:(s,h,fl,e)=>e('gela')},
+ {id:'gelaok',label:'Гела раскрыт',x:640,y:275,on:(s,h,fl)=>fl(/Гела призна/i)},
+ // Розыск
+ {id:'kostya',label:'Костя',x:300,y:400,on:(s,h,fl,e)=>e('kostya')},
+ {id:'v2310',label:'Голос 23:10',x:450,y:360,on:(s,h)=>h('dima_2310')},
+ {id:'gosha',label:'Гоша',x:450,y:435,on:(s,h,fl,e)=>e('gosha')},
+ {id:'cloud',label:'Облако/пароль',x:610,y:435,on:(s,h)=>h('gosha_terminal')||h('gosha_skybox')},
+ {id:'gergeti',label:'Фото Гергети',x:610,y:360,on:(s,h)=>h('gergeti')},
+ {id:'geoloc',label:'Гео (MtStay)',x:750,y:400,on:(s,h)=>h('gosha_mtstay')},
+ {id:'zurab',label:'Зураб',x:880,y:400,on:(s,h,fl,e)=>e('zurab')},
+ {id:'v0740',label:'Голос 07:40',x:750,y:465,on:(s,h)=>h('dima_0740')},
+ {id:'dima',label:'Дима найден',x:1020,y:400,on:s=>s.final.dimaOpen},
+ // Детектив
+ {id:'lera',label:'Лера',x:300,y:535,on:(s,h,fl,e)=>e('lera')},
+ {id:'detective',label:'Детектив Леван',x:470,y:535,on:(s,h,fl,e)=>e('detective')},
+ {id:'detexp',label:'Детектив = Виктор',x:660,y:535,on:(s,h,fl,e)=>e('detective')&&h('ira_table')},
+ // Финал
+ {id:'viktor',label:'Виктор / утечки',x:1020,y:130,on:s=>((s.leaks&&s.leaks.length)||s.stage>=4)},
+ {id:'confess',label:'Признание Алины',x:1020,y:235,on:s=>s.final.confessed},
+ {id:'eka',label:'Эка',x:850,y:535,on:(s,h,fl,e)=>e('eka')},
+ {id:'ekapub',label:'Эка опубликовала',x:1030,y:535,on:(s,h,fl)=>fl(/Эка опубликова/i)},
+ {id:'final',label:'ФИНАЛ',x:1170,y:330,on:s=>s.final.dimaOpen||s.final.confessed||s.final.proofs>=3},
 ];
 const TEDGES=[['start','alina'],
- ['alina','kostya'],['alina','tamara'],['alina','lera'],['alina','nino'],
- ['kostya','gosha'],['kostya','v2310'],['kostya','v0740'],['kostya','gergeti'],['kostya','natalya'],
- ['gosha','cloud'],['gosha','phish'],['gosha','forum'],['gosha','geoloc'],['natalya','cloud'],['nino','phish'],
- ['phish','ira'],['forum','ira'],['ira','irachat'],['ira','iraarch'],['ira','iratable'],
- ['iratable','viktor'],['nino','viktor'],
- ['tamara','tamvoice'],['tamvoice','confess'],['viktor','confess'],
- ['lera','eka'],
- ['gergeti','geoloc'],['geoloc','zurab'],['zurab','zhouse'],['zhouse','dima'],['v0740','dima'],
- ['confess','final'],['dima','final'],['eka','final']];
+ ['alina','nino'],['nino','bill'],['nino','phish'],['phish','forum'],['forum','ira'],['ira','irachat'],['ira','iratable'],['cloud','bill'],
+ ['alina','tamara'],['tamara','tamvoice'],['tamvoice','cctv'],['tamara','gela'],
+ ['cctv','gelaok'],['gela','gelaok'],
+ ['alina','kostya'],['kostya','v2310'],['kostya','gosha'],['gosha','cloud'],['kostya','gergeti'],['gergeti','geoloc'],['gosha','geoloc'],['geoloc','zurab'],['zurab','dima'],['kostya','v0740'],['v0740','dima'],
+ ['alina','lera'],['lera','detective'],['detective','detexp'],['iratable','detexp'],
+ ['iratable','viktor'],['viktor','confess'],['tamvoice','confess'],
+ ['lera','eka'],['eka','ekapub'],['confess','ekapub'],['dima','ekapub'],['gelaok','ekapub'],['iratable','ekapub'],
+ ['ekapub','final'],['dima','final'],['confess','final']];
 let S=null,TAB='game',EF='all',paused=false,prevIn={},cfgInit=false;
 function esc(s){return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 function el(id){return document.getElementById(id)}
@@ -399,10 +410,11 @@ function renderTree(){
   nodes+='<circle cx="'+n.x+'" cy="'+n.y+'" r="7.5" fill="'+(o?'#35c46b':'#27313f')+'" stroke="'+(o?'#8ff0b5':'#3a4559')+'" stroke-width="2"'+(o?' filter="url(#glw)"':'')+'/>'+
    '<text x="'+n.x+'" y="'+(n.y+20)+'" text-anchor="middle" font-size="12.5" fill="'+(o?'#e6edf5':'#657891')+'" font-family="sans-serif">'+esc(n.label)+'</text>';});
  const done=TNODES.filter(n=>lit[n.id]).length;
+ const lanes=TLANES.map(([y,t])=>'<text x="6" y="'+(y-14)+'" font-size="11" fill="#4a586d" font-family="sans-serif" letter-spacing="1.5">'+t+'</text>'+'<line x1="0" y1="'+(y-4)+'" x2="1240" y2="'+(y-4)+'" stroke="#1c2430" stroke-width="1" stroke-dasharray="3 7"/>').join('');
  return '<div class="card wide"><h3>Дерево расследования <small>зелёное - открыто игроками, серое - ещё нет ('+done+'/'+TNODES.length+')</small></h3>'+
   '<div style="overflow-x:auto"><svg viewBox="0 0 1240 600" style="width:100%;min-width:1040px;height:auto">'+
   '<defs><filter id="glw" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
-  edges+nodes+'</svg></div></div>';
+  lanes+edges+nodes+'</svg></div></div>';
 }
 function renderChips(){el('chips').innerHTML=EFILT.map(([k,l])=>'<span class="chip '+(EF===k?'on':'')+'" data-act="ef" data-v="'+k+'">'+l+'</span>').join('')}
 function renderEvents(){
