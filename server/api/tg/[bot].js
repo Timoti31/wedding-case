@@ -1,12 +1,14 @@
 // Вебхук Telegram: /api/tg/alina, /api/tg/kostya и т.д.
 import { chars } from '../../lib/characters.js';
+import { roleOf } from '../../lib/slots.js';
 import { handleUpdate, tick, log } from '../../lib/game.js';
 import { r } from '../../lib/redis.js';
 
 const BURST_MS = Number(process.env.BURST_MS || 7000);
 
 export default async function handler(req, res) {
-  const bot = req.query.bot;
+  // путь может быть слотом (/api/tg/char_1) или прямой ролью (/api/tg/alina) — внутри работаем ролью
+  const bot = roleOf(req.query.bot);
   if (!chars[bot] || req.headers['x-telegram-bot-api-secret-token'] !== process.env.WEBHOOK_SECRET) {
     return res.status(401).send('no');
   }

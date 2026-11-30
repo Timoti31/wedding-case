@@ -1,5 +1,12 @@
 // Обертка над Telegram Bot API.
+import { ROLE2SLOT } from './slots.js';
 export function token(bot) {
+  // сперва токен слота (TG_CHAR_N), если задан; иначе старый TG_<РОЛЬ> (обратная совместимость)
+  const slot = ROLE2SLOT[bot];
+  if (slot) {
+    const t = process.env['TG_' + slot.toUpperCase()];
+    if (t) return t;
+  }
   return process.env['TG_' + bot.toUpperCase()];
 }
 

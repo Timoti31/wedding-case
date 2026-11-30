@@ -217,6 +217,7 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 const K=new URLSearchParams(location.search).get('key');
 const api=op=>'/api/admin?key='+encodeURIComponent(K)+'&op='+op;
 const NAMES={alina:'Алина',viktor:'Виктор',kostya:'Костя',gosha:'Гоша',lera:'Лера',nino:'Нино',ira:'Ира',tamara:'Тамара',natalya:'Наталья',zurab:'Зураб',dima:'Дима',andrey:'Андрей',salome:'Саломе',panel:'Ведущий'};
+const SLOTMAP={alina:'char_1',viktor:'char_2',kostya:'char_3',gosha:'char_4',lera:'char_5',nino:'char_6',ira:'char_7',tamara:'char_8',natalya:'char_9',zurab:'char_10',dima:'char_11',andrey:'char_12',salome:'char_13'};
 const PROOFS=[['dima_2310','голосовое 23:10'],['dima_0740','голосовое 07:40'],['ira_chat','скрин чата'],['ira_archive','архив удаленных'],['ira_table','таблица/реестр'],['gergeti','фото Гергети'],['viktor_voice','голос Виктора']];
 const EFILT=[['all','все'],['talk','реплики'],['give','улики'],['trust','доверие'],['leak','утечки'],['trap','фишинг'],['stage','этапы'],['err','ошибки']];
 const EFMAP={talk:['in','out','say'],give:['give'],trust:['trust'],leak:['leak'],trap:['trap'],stage:['stage','flag','confess'],err:['error','warn','blocked']};
@@ -356,6 +357,7 @@ function renderGame(){
    '<div class="card"><h3>Улики и финал</h3>'+evlist+(extra.length?'<div class="mut" style="font-size:11.5px;margin-top:6px">прочее: '+extra.map(esc).join(', ')+'</div>':'')+'<hr><div class="ready">'+ready+'</div></div>'+
    '<div class="card"><h3>Утечки Виктору <small>темная механика</small></h3>'+leaks+'</div>'+
   '</div>'+
+  renderBots()+
   '<div class="card wide"><h3>Диалоги <small>игрок × персонаж · новое снизу · можно ответить из колонки</small></h3><div id="threads">'+cols+'</div></div>'+
   '<div class="card wide"><h3>События</h3><div class="chips" id="chips"></div><div id="evlist"></div></div>';
  el('main')._events=events;
@@ -363,6 +365,11 @@ function renderGame(){
  for(const e of document.querySelectorAll('.thb'))e.scrollTop=e.scrollHeight;
 }
 
+function renderBots(){
+ const rows=Object.keys(NAMES).filter(r=>r!=='panel').map(r=>{const u=S.bots&&S.bots[r],slot=SLOTMAP[r]||'—';
+  return '<div style="display:flex;gap:12px;align-items:center;padding:5px 2px;border-bottom:1px solid #1c2733;font-size:13px"><b style="min-width:84px">'+esc(nm(r))+'</b><span class="mut" style="min-width:64px">'+slot+'</span><span>'+(u?'@'+esc(u):'<span style="color:#d9534f">не настроен</span>')+'</span></div>'}).join('');
+ return '<div class="card wide"><h3>Боты <small>персонаж · слот char_N · @username — карта для настройки</small></h3>'+rows+'</div>';
+}
 function renderTree(){
  const s=S,h=k=>(s.given||[]).includes(k),fl=re=>(s.flags||[]).some(x=>re.test(x)),e=b=>!!(s.trust&&s.trust[b]&&Object.keys(s.trust[b].chats||{}).length);
  const lit={},pos={};
