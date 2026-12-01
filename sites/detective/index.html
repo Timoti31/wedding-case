@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>«Аргус» · Частное детективное агентство · Тбилиси</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--ink:#1c1a17;--paper:#f3efe7;--brass:#a8823f;--muted:#6f675b;--line:#d9d1c2}
+  body{font-family:Georgia,"Times New Roman",serif;background:var(--paper);color:var(--ink);line-height:1.55}
+  a{color:inherit}
+  header{background:var(--ink);color:#efe7d6;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .logo{display:flex;align-items:center;gap:12px;font-size:22px;letter-spacing:.12em}
+  .eye{width:34px;height:34px;border:2px solid var(--brass);border-radius:50%;display:grid;place-items:center}
+  .eye i{width:12px;height:12px;background:var(--brass);border-radius:50%;display:block}
+  nav a{color:#cfc4ad;text-decoration:none;margin-left:18px;font-family:-apple-system,"Segoe UI",sans-serif;font-size:14px}
+  nav a:hover{color:#fff}
+  .hero{background:linear-gradient(180deg,#2a2621,#1c1a17);color:#efe7d6;padding:70px 24px 60px;text-align:center}
+  .hero h1{font-size:36px;font-weight:normal;letter-spacing:.04em;margin-bottom:10px}
+  .hero p{color:#cfc4ad;max-width:620px;margin:0 auto 26px;font-size:17px}
+  .hero .since{font-family:-apple-system,"Segoe UI",sans-serif;font-size:12px;letter-spacing:.3em;color:var(--brass);margin-bottom:18px;text-transform:uppercase}
+  .btn{display:inline-block;border:1px solid var(--brass);color:#efe7d6;padding:11px 26px;text-decoration:none;font-family:-apple-system,"Segoe UI",sans-serif;font-size:14px;letter-spacing:.08em}
+  .btn:hover{background:var(--brass);color:var(--ink)}
+  section{max-width:940px;margin:0 auto;padding:54px 24px}
+  h2{font-weight:normal;font-size:26px;margin-bottom:22px;border-bottom:1px solid var(--line);padding-bottom:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+  .svc{background:#fff;border:1px solid var(--line);padding:18px}
+  .svc b{display:block;margin-bottom:6px;font-size:17px}
+  .svc span{color:var(--muted);font-size:14px;font-family:-apple-system,"Segoe UI",sans-serif}
+  .about{display:grid;grid-template-columns:180px 1fr;gap:26px;align-items:start}
+  .portrait{width:180px;height:220px;background:repeating-linear-gradient(135deg,#d8cfbd 0 6px,#cfc5b1 6px 12px);display:grid;place-items:center;color:var(--muted);font-family:-apple-system,"Segoe UI",sans-serif;font-size:12px;text-align:center;padding:10px}
+  .about p{margin-bottom:12px}
+  .quote{background:#fff;border-left:3px solid var(--brass);padding:18px 20px;margin-bottom:16px}
+  .quote p{font-style:italic;margin-bottom:8px}
+  .quote small{color:var(--muted);font-family:-apple-system,"Segoe UI",sans-serif}
+  .clients{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+  .client{border:1px solid var(--line);background:#fff;padding:12px 18px;font-family:-apple-system,"Segoe UI",sans-serif;font-size:13px;letter-spacing:.06em;color:#4a443b;text-transform:uppercase}
+  .contact{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .contact dl dt{font-family:-apple-system,"Segoe UI",sans-serif;font-size:12px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-top:12px}
+  form{display:grid;gap:10px}
+  input,textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);background:#fff}
+  textarea{min-height:90px}
+  form button{background:var(--ink);color:#efe7d6;border:0;padding:12px;font-family:-apple-system,"Segoe UI",sans-serif;letter-spacing:.08em;cursor:pointer}
+  #thanks{display:none;color:#3f6b3a;font-family:-apple-system,"Segoe UI",sans-serif;font-size:14px}
+  footer{text-align:center;color:var(--muted);font-family:-apple-system,"Segoe UI",sans-serif;font-size:12px;padding:30px 20px;border-top:1px solid var(--line)}
+  @media(max-width:640px){.about,.contact{grid-template-columns:1fr}.hero h1{font-size:28px}nav{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="eye"><i></i></div>АРГУС</div>
+  <nav><a href="#services">Услуги</a><a href="#about">О нас</a><a href="#reviews">Отзывы</a><a href="#contact">Контакты</a></nav>
+</header>
+
+<div class="hero">
+  <div class="since">Тбилиси · с 2016 года</div>
+  <h1>Частное детективное агентство «Аргус»</h1>
+  <p>Деликатные вопросы решаются тихо. Розыск людей, проверка партнёров и сотрудников, безопасность семьи и бизнеса.</p>
+  <a class="btn" href="#contact">Обсудить ситуацию</a>
+</div>
+
+<section id="services">
+  <h2>Услуги</h2>
+  <div class="grid">
+    <div class="svc"><b>Розыск людей</b><span>Пропавшие родственники, должники, свидетели. Работаем по всей Грузии.</span></div>
+    <div class="svc"><b>Проверка партнёров</b><span>Репутация, связи, долги, судебная история перед сделкой.</span></div>
+    <div class="svc"><b>Безопасность бизнеса</b><span>Утечки, недобросовестные сотрудники, внутренние проверки.</span></div>
+    <div class="svc"><b>Семейные вопросы</b><span>Проверка будущих родственников. Полная конфиденциальность.</span></div>
+  </div>
+</section>
+
+<section id="about">
+  <h2>О руководителе</h2>
+  <div class="about">
+    <div class="portrait">фото по запросу<br>(политика конфиденциальности)</div>
+    <div>
+      <p><b>Леван Гогуадзе</b>, основатель агентства. Двенадцать лет в полиции Тбилиси, последние пять в уголовном розыске. С 2016 года в частной практике.</p>
+      <p>Мы не берём дела, о которых потом нельзя рассказать клиенту честно. И никогда не рассказываем о них никому, кроме клиента.</p>
+      <p>Большинство наших клиентов приходит по рекомендации и остаётся с нами годами.</p>
+    </div>
+  </div>
+</section>
+
+<section id="reviews">
+  <h2>Отзывы клиентов</h2>
+  <div class="quote">
+    <p>«С Леваном работаем с 2019 года. Всё, что касается безопасности моего бизнеса и моей семьи, решает только он. Тихо, быстро, без лишних вопросов.»</p>
+    <small>Виктор М., ресторатор, Тбилиси</small>
+  </div>
+  <div class="quote">
+    <p>«Нашли человека, который задолжал нам за поставку и исчез. За неделю, хотя полиция полгода разводила руками.»</p>
+    <small>Давит К., оптовая торговля, Рустави</small>
+  </div>
+  <div class="quote">
+    <p>«Перед сделкой проверили партнёра и уберегли нас от больших потерь. Рекомендую.»</p>
+    <small>Нана Ш., девелопмент, Батуми</small>
+  </div>
+  <h2 style="margin-top:34px">Нам доверяют</h2>
+  <div class="clients">
+    <div class="client">Миронов Групп</div>
+    <div class="client">Kartli Logistics</div>
+    <div class="client">Rustavi Steel Trade</div>
+    <div class="client">Gold Coast Batumi</div>
+  </div>
+</section>
+
+<section id="contact">
+  <h2>Контакты</h2>
+  <div class="contact">
+    <dl>
+      <dt>Адрес</dt><dd>Тбилиси, ул. Палиашвили, 14, 3 этаж</dd>
+      <dt>Часы работы</dt><dd>Пн-Пт 10:00-19:00, срочные дела круглосуточно</dd>
+      <dt>Связь</dt><dd>Только через форму на сайте. Мы перезваниваем сами.</dd>
+    </dl>
+    <form onsubmit="event.preventDefault();this.style.display='none';document.getElementById('thanks').style.display='block'">
+      <input placeholder="Ваше имя" required>
+      <input placeholder="Как с вами связаться" required>
+      <textarea placeholder="Коротко опишите ситуацию"></textarea>
+      <button>Отправить</button>
+    </form>
+    <p id="thanks">Спасибо. Мы свяжемся с вами в течение часа.</p>
+  </div>
+</section>
+
+<footer>© 2016-2026 Частное детективное агентство «Аргус». Лицензия на частную детективную деятельность. Все обращения конфиденциальны.</footer>
+</body>
+</html>
