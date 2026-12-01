@@ -22,3 +22,5 @@ export const SLOTS = {
 export const ROLE2SLOT = Object.fromEntries(Object.entries(SLOTS).map(([s, role]) => [role, s]));
 // слот -> роль; если передали уже роль (старый путь /api/tg/alina) — вернём её же
 export const roleOf = (botOrSlot) => SLOTS[botOrSlot] || botOrSlot;
+
+// deploy: 2026-12-01 apply new bot tokens char_6..10 (Нино, Ира, Тамара, Наталья, Зураб)
