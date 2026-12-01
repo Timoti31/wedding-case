@@ -181,11 +181,35 @@ label small,.mut{color:var(--mut)}
 .ms{background:#3a3016;align-self:center;font-style:italic;color:#ffe4a3}
 .rep{display:flex;gap:5px;padding:7px;border-top:1px solid var(--line)}
 .rep input{margin:0}
+/* telegram-style chat nav */
+.nav{display:flex;flex-direction:column;gap:12px;max-height:62vh;overflow:auto}
+.plg{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--pan2)}
+.plh{display:flex;align-items:center;gap:8px;padding:8px 11px;background:#101a29;border-bottom:1px solid var(--line)}
+.plh .pnm{font-weight:700}
+.plh .pseen{margin-left:auto;font-size:11px;color:var(--mut)}
+.ubadge{background:var(--cy);color:#06101d;font-size:11px;font-weight:700;border-radius:999px;padding:0 7px;line-height:17px;min-width:17px;text-align:center}
+.crow{display:flex;align-items:center;gap:10px;padding:8px 11px;cursor:pointer;border-top:1px solid #1b2436}
+.crow:hover{background:#17212f}
+.crow.new{background:#0f2330}
+.cav{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;color:#06101d;font-size:13px}
+.cmid{display:flex;flex-direction:column;min-width:0;flex:1}
+.cnm{font-weight:600;font-size:13px}
+.cprev{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmeta{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);flex-shrink:0}
+.dotnew{width:9px;height:9px;border-radius:50%;background:var(--cy);box-shadow:0 0 7px var(--cy)}
+.tmini{font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:0 6px}
+.chatview{display:flex;flex-direction:column}
+.cvh{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.cvt{font-size:14px}.cvtr{margin-left:auto;display:flex;gap:7px;align-items:center}
+.cvb{display:flex;flex-direction:column;gap:6px;max-height:54vh;overflow:auto;padding:4px}
+.cvr{display:flex;gap:7px;margin-top:10px}
+.cvr textarea{margin:0;resize:vertical}
+.ndet{margin-top:10px;padding:9px 12px;background:var(--pan2);border:1px solid var(--line);border-radius:10px;font-size:12.5px}
 /* events */
 .chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
 .chip{background:var(--pan2);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:4px 11px;cursor:pointer;font-size:12.5px}
 .chip.on{background:var(--blue);color:#06101d;border-color:var(--blue);font-weight:600}
-#evlist{max-height:46vh;overflow:auto;font-size:12.5px}
+#evlist{max-height:60vh;overflow:auto;font-size:12.5px}
 .l{padding:4px 0;border-bottom:1px solid #1b2436;display:flex;gap:7px}
 .l small{color:var(--mut);flex-shrink:0}
 .l b{flex-shrink:0}
@@ -227,7 +251,7 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
  <span class="kpi" id="kupd"></span>
  <button class="tbtn" data-act="pause" id="pausebtn">авто</button>
  <button class="tbtn" data-act="refresh">обновить</button>
- <span class="tabsw"><button class="tbtn on" data-act="tab" data-v="game" id="tabg">Игра</button><button class="tbtn" data-act="tab" data-v="pult" id="tabp">Пульт</button><button class="tbtn" data-act="tab" data-v="story" id="tabs">Сюжеты</button></span>
+ <span class="tabsw"><button class="tbtn on" data-act="tab" data-v="pult" id="tabp">Пульт</button><button class="tbtn" data-act="tab" data-v="story" id="tabs">Сюжеты</button></span>
 </div>
 <main id="main"></main>
 <script>
@@ -312,7 +336,8 @@ const TEDGES=[['start','alina'],
  ['iratable','viktor'],['viktor','confess'],['tamvoice','confess'],
  ['lera','eka'],['eka','ekapub'],['confess','ekapub'],['dima','ekapub'],['gelaok','ekapub'],['iratable','ekapub'],
  ['ekapub','final'],['dima','final'],['confess','final']];
-let S=null,TAB='game',EF='all',paused=false,prevIn={},cfgInit=false,CUR_SC='chameleon';
+let S=null,TAB='pult',EF='all',paused=false,prevIn={},cfgInit=false,CUR_SC='chameleon';
+let OPEN=null,DRAFT={},PQ='',NODEMAP={},SELNODE=null,JUSTOPENED=false;
 function esc(s){return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 function el(id){return document.getElementById(id)}
 function hm(t){return new Date(t).toLocaleTimeString().slice(0,5)}
@@ -338,60 +363,88 @@ function renderTop(){
  el('kq').innerHTML=S.outbox?('очередь: <b>'+S.outbox+'</b>'):'';
  el('kupd').textContent='обновлено '+new Date().toLocaleTimeString();
  el('pausebtn').textContent=paused?'▶ возобновить':'⏸ пауза';el('pausebtn').title='Авто-обновление панели каждые 15 сек. Пауза останавливает, чтобы читать не дергаясь.';el('pausebtn').classList.toggle('on',paused);
- el('tabg').classList.toggle('on',TAB==='game');el('tabp').classList.toggle('on',TAB==='pult');el('tabs').classList.toggle('on',TAB==='story');
+ el('tabp').classList.toggle('on',TAB==='pult');el('tabs').classList.toggle('on',TAB==='story');
 }
 
-function render(){renderTop();if(TAB==='game')renderGame();else if(TAB==='pult')renderPult();else renderStory()}
+function render(){renderTop();if(TAB==='pult')renderPult();else renderStory()}
 
-function renderGame(){
- const P=persons();
- // новые сообщения
- let newCount=0;
- const threads={},events=[],MSG={in:1,out:1,say:1};
- for(const l of S.log){if(MSG[l.kind]&&l.chat){const key=l.bot+'|'+l.chat;const t=threads[key]||(threads[key]={bot:l.bot,chat:l.chat,who:'',last:0,lastIn:0,items:[]});t.items.push(l);if(l.t>t.last)t.last=l.t;if(l.kind==='in'){if(l.t>t.lastIn)t.lastIn=l.t;if(l.who)t.who=l.who}}else events.push(l)}
- const order=Object.values(threads).sort((a,b)=>b.last-a.last);
- order.forEach(t=>{const key=t.bot+'|'+t.chat;t.isNew=prevIn[key]!=null&&t.lastIn>prevIn[key];if(t.isNew)newCount++;prevIn[key]=t.lastIn});
- el('knew').innerHTML=newCount?('<b style="color:var(--cy)">новых: '+newCount+'</b>'):'';
- document.title=(newCount?'('+newCount+') ':'')+'Панель ведущего';
+// ---------- общие помощники ----------
+function avcol(b){const c={alina:'#4a9eff',viktor:'#ff5d6c',kostya:'#f1b24a',gosha:'#36d6ff',lera:'#b98bff',nino:'#35c46b',ira:'#e5603a',tamara:'#2bb8a3',natalya:'#d7263d',zurab:'#7a86ff',dima:'#4f9cf0',gela:'#c9a227',detective:'#9aa7bd',eka:'#ff8fab'};return c[b]||'#3a4559'}
+function liveLane(y){return y<170?'#4f9cf0':y<250?'#b98bff':y<330?'#ff5d6c':y<470?'#2bb8a3':'#f1b24a'}
 
- // обзор игроков
- const pcards=P.length?P.map(p=>{
-  const chips=Object.entries(p.bots).map(([b,o])=>'<span class="tchip '+tlev(o.v)+'">'+esc(nm(b))+' '+o.v+(o.blocked?' 🚫':'')+'</span>').join('')||'<span class="mut" style="font-size:11px">ещё не писал в личку</span>';
-  const stuck=p.last&&(Date.now()-p.last>6*60000);
-  return '<div class="pc"><div class="nm">'+esc(p.name)+' <button class="sec mini" data-act="delplayer" data-chat="'+p.id+'" title="удалить игрока">×</button></div><div class="seen '+(stuck?'stuck':'')+'">'+(p.last?(stuck?'тихо '+Math.round((Date.now()-p.last)/60000)+' мин':ago(p.last)):'нет активности')+'</div><div>'+chips+'</div></div>';
- }).join(''):'<span class="mut">игроки появятся, когда напишут ботам</span>';
-
- // улики
- const has=k=>(S.given||[]).includes(k);
- const evlist=PROOFS.map(([k,l])=>'<div class="ev '+(has(k)?'has':'no')+'"><span class="bx">'+(has(k)?'✓':'')+'</span>'+esc(l)+'</div>').join('');
- const extra=(S.given||[]).filter(k=>!PROOFS.some(p=>p[0]===k));
- const F=S.final||{proofs:0,flags:[]};const toEka=F.flags.some(x=>/журналист/i.test(x));const toAlina=F.flags.some(x=>/говорить с Алиной/i.test(x));
- let unlocked='bad';if(F.confessed&&toAlina&&F.proofs>=3)unlocked='best';else if(F.proofs>=3&&toEka)unlocked='good';
- const ready='Улик: <b>'+F.proofs+'</b>/3+ · признание Алины: <b>'+(F.confessed?'да':'нет')+'</b> · Дима найден: <b>'+(F.dimaOpen?'да':'нет')+'</b><br>к журналисту: <b>'+(toEka?'да':'нет')+'</b> · говорить с Алиной: <b>'+(toAlina?'да':'нет')+'</b><br>Открыта концовка: <span class="pill '+unlocked+'">'+({bad:'Плохая',good:'Хорошая',best:'Лучшая'}[unlocked])+'</span>';
-
- // утечки
- const leaks=(S.leaks||[]).length?S.leaks.map(l=>'<div class="leak"><small>'+hm(l.t)+'</small> '+esc(l.text)+'</div>').join(''):'<span class="mut">пока нет</span>';
-
- // диалоги
- const cols=order.map(t=>{
-  const body=t.items.slice().reverse().map(l=>{const tm='<small>'+hm(l.t)+'</small>';if(l.kind==='in')return '<div class="m mi">'+tm+esc(l.text)+'</div>';if(l.kind==='say')return '<div class="m ms">'+tm+'ведущий: '+esc(l.text)+'</div>';return '<div class="m mo">'+tm+esc(l.text)+'</div>'}).join('');
-  return '<div class="th '+(t.isNew?'new':'')+'"><div class="thh"><span>'+esc(nm(t.bot))+' ← '+esc(t.who||cname(t.chat))+'</span>'+(t.isNew?'<span class="nb">● новое</span>':'')+'</div><div class="thb">'+body+'</div><div class="rep"><input class="reply" placeholder="ответить как '+esc(nm(t.bot))+'"><button class="mini" data-act="sayrep" data-bot="'+t.bot+'" data-chat="'+t.chat+'">→</button></div></div>'
- }).join('')||'<span class="mut">пока нет диалогов</span>';
-
- el('main').innerHTML=
-  renderTree()+
-  '<div class="card wide"><h3>Игроки <small>доверие к каждому боту, кто притих</small></h3><div class="players">'+pcards+'</div></div>'+
-  '<div class="grid">'+
-   '<div class="card"><h3>Улики и финал</h3>'+evlist+(extra.length?'<div class="mut" style="font-size:11.5px;margin-top:6px">прочее: '+extra.map(esc).join(', ')+'</div>':'')+'<hr><div class="ready">'+ready+'</div></div>'+
-   '<div class="card"><h3>Утечки Виктору <small>темная механика</small></h3>'+leaks+'</div>'+
-  '</div>'+
-  renderBots()+
-  '<div class="card wide"><h3>Диалоги <small>игрок × персонаж · новое снизу · можно ответить из колонки</small></h3><div id="threads">'+cols+'</div></div>'+
-  '<div class="card wide"><h3>События</h3><div class="chips" id="chips"></div><div id="evlist"></div></div>';
- el('main')._events=events;
- renderChips();renderEvents();
- for(const e of document.querySelectorAll('.thb'))e.scrollTop=e.scrollHeight;
+// единый рендер дерева (плашки, подсветка, раскрытие по клику)
+function drawTree(cfg){
+ const coord=cfg.coord||'center';
+ const WD=l=>Math.max(96,String(l).length*6.7+22);
+ const N={};
+ cfg.nodes.forEach(n=>{const w=WD(n.label);const cx=coord==='center'?n.x:n.x+w/2;const cy=coord==='center'?n.y:n.y+15;N[n.id]={id:n.id,label:n.label,d:n.d||'',lane:n.lane,w,cx,cy};NODEMAP[n.id]={label:n.label,d:n.d||''}});
+ let bands='';
+ (cfg.bands||[]).forEach(B=>{
+  if(cfg.bandStyle==='rect'){const c=B.color||'#888';bands+='<rect x="0" y="'+B.y+'" width="'+(cfg.w||1260)+'" height="'+B.h+'" fill="'+c+'" opacity="0.06" rx="10"/><text x="10" y="'+(B.y+17)+'" font-size="11" fill="'+c+'" font-weight="700" letter-spacing="1" opacity="0.85">'+esc(B.label)+'</text>';}
+  else{bands+='<text x="6" y="'+(B.y-14)+'" font-size="11" fill="#4a586d" letter-spacing="1.5">'+esc(B.label)+'</text><line x1="0" y1="'+(B.y-4)+'" x2="'+(cfg.w||1240)+'" y2="'+(B.y-4)+'" stroke="#1c2430" stroke-width="1" stroke-dasharray="3 7"/>';}
+ });
+ const lit=cfg.lit;
+ const edge=(a,b,dash)=>{const A=N[a],Bn=N[b];if(!A||!Bn)return'';const x1=A.cx+A.w/2,y1=A.cy,x2=Bn.cx-Bn.w/2,y2=Bn.cy,mx=(x1+x2)/2;const on=lit&&lit(a)&&lit(b);return '<path d="M '+x1+' '+y1+' C '+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'" fill="none" stroke="'+(on?'#35c46b':(dash?'#5a6678':'#2b3444'))+'" stroke-width="'+(on?2.4:(dash?1.3:1.6))+'"'+(dash?' stroke-dasharray="4 6"':'')+'/>';};
+ const edges=(cfg.edges||[]).map(e=>edge(e[0],e[1],false)).join('')+(cfg.cross||[]).map(e=>edge(e[0],e[1],true)).join('');
+ const nodes=cfg.nodes.map(n=>{const o=N[n.id],on=lit?lit(n.id):null,c=cfg.accent?cfg.accent(n):'#3a4559';
+  const brd=lit?(on?'#35c46b':'#2b3444'):c;const txt=lit?(on?'#e8eff7':'#6b7a90'):'#dfe6f0';const sel=SELNODE===n.id;
+  return '<g data-node="'+esc(n.id)+'" style="cursor:pointer">'+
+   '<rect x="'+(o.cx-o.w/2)+'" y="'+(o.cy-15)+'" width="'+o.w+'" height="30" rx="8" fill="#171c26" stroke="'+(sel?'#36d6ff':brd)+'" stroke-width="'+(sel?2.8:(on?2.4:1.7))+'"'+(on?' filter="url(#glw)"':'')+'/>'+
+   '<rect x="'+(o.cx-o.w/2)+'" y="'+(o.cy-15)+'" width="5" height="30" rx="2" fill="'+c+'"/>'+
+   '<text x="'+(o.cx-o.w/2+14)+'" y="'+(o.cy+4)+'" font-size="12.5" fill="'+txt+'" font-family="sans-serif">'+esc(n.label)+'</text></g>';}).join('');
+ const sn=SELNODE&&NODEMAP[SELNODE];
+ const det=sn?('<b>'+esc(NODEMAP[SELNODE].label)+'</b>'+(NODEMAP[SELNODE].d?' - '+esc(NODEMAP[SELNODE].d):'')):'<span class="mut">нажми на узел, чтобы раскрыть детали</span>';
+ return '<div class="card wide"><h3>'+esc(cfg.title)+(cfg.sub?' <small>'+esc(cfg.sub)+'</small>':'')+'</h3>'+
+  '<div style="overflow-x:auto;overflow-y:hidden"><svg viewBox="0 0 '+(cfg.vb||'1260 600')+'" style="width:100%;min-width:'+(cfg.minw||1040)+'px;height:auto">'+
+  '<defs><filter id="glw" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
+  bands+edges+nodes+'</svg></div><div id="ndet" class="ndet">'+det+'</div></div>';
 }
+function liveTreeCfg(){
+ const s=S,h=k=>(s.given||[]).includes(k),fl=re=>(s.flags||[]).some(x=>re.test(x)),e=b=>!!(s.trust&&s.trust[b]&&Object.keys(s.trust[b].chats||{}).length);
+ const litmap={};TNODES.forEach(n=>litmap[n.id]=!!n.on(s,h,fl,e));
+ const done=TNODES.filter(n=>litmap[n.id]).length;
+ return {title:'Дерево расследования',sub:'зеленое - открыто игроками ('+done+'/'+TNODES.length+') · клик по узлу раскрывает',
+  coord:'center',vb:'1240 600',w:1240,minw:1040,nodes:TNODES,edges:TEDGES,cross:[],
+  bands:TLANES.map(([y,t])=>({y:y,label:t})),bandStyle:'line',lit:id=>litmap[id],accent:n=>liveLane(n.y)};
+}
+function designTreeCfg(sc){
+ return {title:sc.title,sub:(sc.sub||'')+' · клик по узлу раскрывает детали',coord:'topleft',vb:'1260 600',w:1260,minw:1100,
+  nodes:sc.nodes,edges:sc.edges,cross:sc.cross,bands:(sc.lanes||[]).map(L=>({y:L.y,h:L.h,label:L.t,color:LANECOL[L.lane]||'#888'})),
+  bandStyle:'rect',lit:null,accent:n=>LANECOL[n.lane]||'#3a4559'};
+}
+// ---------- чаты (телеграм-навигатор) ----------
+function buildThreads(){
+ const threads={};
+ for(const l of (S.log||[])){if((l.kind==='in'||l.kind==='out'||l.kind==='say')&&l.chat){const key=l.bot+'|'+l.chat;const t=threads[key]||(threads[key]={bot:l.bot,chat:l.chat,who:'',last:0,lastIn:0,items:[]});t.items.push(l);if(l.t>t.last)t.last=l.t;if(l.kind==='in'){if(l.t>t.lastIn)t.lastIn=l.t;if(l.who)t.who=l.who;}}}
+ Object.values(threads).forEach(t=>{const key=t.bot+'|'+t.chat;t.isNew=prevIn[key]!=null&&t.lastIn>prevIn[key];prevIn[key]=t.lastIn;});
+ return threads;
+}
+function renderChatNav(threads){
+ const byP={};Object.values(threads).forEach(t=>{(byP[t.chat]=byP[t.chat]||[]).push(t);});
+ const P=persons().filter(p=>Object.keys(p.bots).length||byP[p.id]);
+ const rows=P.map(p=>{
+  const bs={};(byP[p.id]||[]).forEach(t=>bs[t.bot]=t);Object.keys(p.bots).forEach(b=>{if(!bs[b])bs[b]={bot:b,chat:p.id,last:0,lastIn:0,items:[],isNew:false};});
+  const chars=Object.values(bs).sort((a,b)=>b.last-a.last);
+  const unread=chars.filter(c=>c.isNew).length;
+  const chrows=chars.map(c=>{const o=p.bots[c.bot]||{};const last=c.items.length?c.items[c.items.length-1]:null;const prev=last?((last.kind==='in'?'':'вы: ')+last.text):'';
+   const meta=c.isNew?'<span class="dotnew"></span>':(o.v!=null?'<span class="tmini '+tlev(o.v)+'">'+o.v+'</span>':'');
+   return '<div class="crow'+(c.isNew?' new':'')+'" data-act="openchat" data-bot="'+c.bot+'" data-chat="'+p.id+'"><span class="cav" style="background:'+avcol(c.bot)+'">'+esc(nm(c.bot).slice(0,1))+'</span><span class="cmid"><span class="cnm">'+esc(nm(c.bot))+(o.blocked?' 🚫':'')+'</span><span class="cprev">'+esc(prev.slice(0,52))+'</span></span><span class="cmeta">'+(c.last?hm(c.last):'')+meta+'</span></div>';}).join('');
+  return '<div class="plg" data-player="'+esc(String(p.name).toLowerCase())+'"><div class="plh"><span class="pnm">'+esc(p.name)+'</span>'+(unread?'<span class="ubadge">'+unread+'</span>':'')+'<span class="pseen">'+(p.last?ago(p.last):'')+'</span></div>'+chrows+'</div>';
+ }).join('')||'<span class="mut">игроки появятся, когда напишут ботам</span>';
+ return '<div class="card wide"><h3>Чаты <small>игрок -> персонаж · жми на персонажа, чтобы открыть диалог</small></h3><input id="psearch" data-act="psearch" placeholder="поиск игрока"><div class="nav" style="margin-top:8px">'+rows+'</div></div>';
+}
+function renderChatView(threads){
+ const key=OPEN.bot+'|'+OPEN.chat;const t=threads[key]||{bot:OPEN.bot,chat:OPEN.chat,items:[]};
+ const who=t.who||cname(OPEN.chat);
+ const body=(t.items||[]).slice().sort((a,b)=>a.t-b.t).map(l=>{const tm='<small>'+hm(l.t)+'</small>';if(l.kind==='in')return '<div class="m mi">'+tm+esc(l.text)+'</div>';if(l.kind==='say')return '<div class="m ms">'+tm+'ведущий: '+esc(l.text)+'</div>';return '<div class="m mo">'+tm+esc(l.text)+'</div>';}).join('')||'<span class="mut" style="margin:auto">нет сохраненных сообщений (в истории только последние реплики)</span>';
+ const o=((persons().find(p=>String(p.id)===String(OPEN.chat))||{}).bots||{})[OPEN.bot]||{};
+ const blk=o.blocked?'<button class="sec mini" data-act="unblock" data-bot="'+OPEN.bot+'" data-chat="'+OPEN.chat+'">разблокировать</button>':'';
+ const tr=o.v!=null?'<span class="tmini '+tlev(o.v)+'">доверие '+o.v+'</span>':'';
+ return '<div class="card wide chatview"><div class="cvh"><button class="sec mini" data-act="closechat">← Назад</button><span class="cvt"><b>'+esc(nm(OPEN.bot))+'</b> <span class="mut">← '+esc(who)+'</span></span><span class="cvtr">'+tr+blk+'</span></div>'+
+  '<div class="cvb" id="cvb">'+body+'</div>'+
+  '<div class="cvr"><textarea id="cdraft" data-act="draftin" rows="2" placeholder="написать игроку как '+esc(nm(OPEN.bot))+'"></textarea><button data-act="sayrep" data-bot="'+OPEN.bot+'" data-chat="'+OPEN.chat+'">Отправить</button></div></div>';
+}
+function applyPQ(){document.querySelectorAll('.plg').forEach(g=>{g.style.display=(!PQ||g.dataset.player.indexOf(PQ)>=0)?'':'none';});}
 
 function renderBots(){
  const rows=Object.keys(NAMES).filter(r=>r!=='panel').map(r=>{const u=S.bots&&S.bots[r],slot=SLOTMAP[r]||'—';
@@ -467,15 +520,6 @@ const SCENARIOS={
   edges:[['start','mech'],['mech','next']],cross:[]}
 };
 const LANECOL={time:'#4f9cf0',imp:'#b06cf0',ali:'#2bb8a3',frame:'#e5603a',cham:'#d7263d',route:'#4f9cf0',cargo:'#b06cf0',people:'#2bb8a3',stage2:'#e5603a',insur:'#b06cf0',marseille:'#e5603a',witness:'#2bb8a3',owner:'#4f9cf0',fin:'#2fbf71',start:'#c9a227'};
-function designTreeSVG(sc){
- const pos={};sc.nodes.forEach(n=>pos[n.id]=n);
- const W=l=>Math.max(96,l.length*6.7+20);
- const lanes=(sc.lanes||[]).map(L=>'<rect x="0" y="'+L.y+'" width="1240" height="'+L.h+'" fill="'+(LANECOL[L.lane]||'#888')+'" opacity="0.06" rx="10"/><text x="10" y="'+(L.y+17)+'" font-size="11" fill="'+(LANECOL[L.lane]||'#4a586d')+'" font-weight="700" letter-spacing="1" opacity="0.85">'+esc(L.t)+'</text>').join('');
- const edge=(a,b,dash)=>{const A=pos[a],B=pos[b];if(!A||!B)return'';const x1=A.x+W(A.label),y1=A.y+15,x2=B.x,y2=B.y+15,mx=(x1+x2)/2;return '<path d="M '+x1+' '+y1+' C '+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'" fill="none" stroke="'+(dash?'#5a6678':'#2b3444')+'" stroke-width="'+(dash?1.3:1.7)+'"'+(dash?' stroke-dasharray="4 6"':'')+'/>'};
- const edges=(sc.edges||[]).map(e=>edge(e[0],e[1],false)).join('')+(sc.cross||[]).map(e=>edge(e[0],e[1],true)).join('');
- const nodes=sc.nodes.map(n=>{const w=W(n.label),c=LANECOL[n.lane]||'#3a4559';return '<g><title>'+esc(n.d||n.label)+'</title><rect x="'+n.x+'" y="'+n.y+'" width="'+w+'" height="30" rx="8" fill="#171c26" stroke="'+c+'" stroke-width="2"/><rect x="'+n.x+'" y="'+n.y+'" width="5" height="30" rx="2" fill="'+c+'"/><text x="'+(n.x+14)+'" y="'+(n.y+19)+'" font-size="12.5" fill="#dfe6f0" font-family="sans-serif">'+esc(n.label)+'</text></g>'}).join('');
- return '<div style="overflow-x:auto"><svg viewBox="0 0 1260 580" style="width:100%;min-width:1100px;height:auto">'+lanes+edges+nodes+'</svg></div>';
-}
 function renderStory(){
  const btn=(k,lbl,tag)=>'<button class="tbtn'+(CUR_SC===k?' on':'')+'" data-act="scenario" data-v="'+k+'">'+esc(lbl)+(tag?' <small style="opacity:.6">'+esc(tag)+'</small>':'')+'</button>';
  const group=(title,inner)=>'<div style="margin-bottom:12px"><div style="font-size:11px;letter-spacing:1.5px;color:var(--mut);font-weight:700;margin-bottom:7px">'+esc(title)+'</div><div style="display:flex;gap:7px;flex-wrap:wrap">'+inner+'</div></div>';
@@ -488,27 +532,9 @@ function renderStory(){
    btn('cham2','Акт 2 · Камуфляж','идея')+
    btn('cham3','Акт 3 · Занавес','идея'));
  let tree;
- if(CUR_SC==='wedding'){tree=renderTree();}
- else{const sc=SCENARIOS[CUR_SC];if(!sc){CUR_SC='wedding';return renderStory();}tree='<div class="card wide"><h3>'+esc(sc.title)+' <small>'+esc(sc.sub||'')+' · наведи на узел для деталей</small></h3>'+designTreeSVG(sc)+'</div>';}
+ if(CUR_SC==='wedding'){tree=drawTree(liveTreeCfg());}
+ else{const sc=SCENARIOS[CUR_SC];if(!sc){CUR_SC='wedding';return renderStory();}tree=drawTree(designTreeCfg(sc));}
  el('main').innerHTML='<div class="card wide"><h3>Сюжеты <small>дела и серии</small></h3>'+nav+'</div>'+tree;
-}
-function renderTree(){
- const s=S,h=k=>(s.given||[]).includes(k),fl=re=>(s.flags||[]).some(x=>re.test(x)),e=b=>!!(s.trust&&s.trust[b]&&Object.keys(s.trust[b].chats||{}).length);
- const lit={},pos={};
- TNODES.forEach(n=>{lit[n.id]=!!n.on(s,h,fl,e);pos[n.id]=n});
- let edges='';
- for(const [a,b] of TEDGES){const A=pos[a],B=pos[b];if(!A||!B)continue;const on=lit[a]&&lit[b];const mx=(A.x+B.x)/2;
-  edges+='<path d="M '+A.x+' '+A.y+' C '+mx+' '+A.y+' '+mx+' '+B.y+' '+B.x+' '+B.y+'" fill="none" stroke="'+(on?'#35c46b':'#2b3444')+'" stroke-width="'+(on?2.6:1.5)+'"/>';}
- let nodes='';
- TNODES.forEach(n=>{const o=lit[n.id];
-  nodes+='<circle cx="'+n.x+'" cy="'+n.y+'" r="7.5" fill="'+(o?'#35c46b':'#27313f')+'" stroke="'+(o?'#8ff0b5':'#3a4559')+'" stroke-width="2"'+(o?' filter="url(#glw)"':'')+'/>'+
-   '<text x="'+n.x+'" y="'+(n.y+20)+'" text-anchor="middle" font-size="12.5" fill="'+(o?'#e6edf5':'#657891')+'" font-family="sans-serif">'+esc(n.label)+'</text>';});
- const done=TNODES.filter(n=>lit[n.id]).length;
- const lanes=TLANES.map(([y,t])=>'<text x="6" y="'+(y-14)+'" font-size="11" fill="#4a586d" font-family="sans-serif" letter-spacing="1.5">'+t+'</text>'+'<line x1="0" y1="'+(y-4)+'" x2="1240" y2="'+(y-4)+'" stroke="#1c2430" stroke-width="1" stroke-dasharray="3 7"/>').join('');
- return '<div class="card wide"><h3>Дерево расследования <small>зелёное - открыто игроками, серое - ещё нет ('+done+'/'+TNODES.length+')</small></h3>'+
-  '<div style="overflow-x:auto"><svg viewBox="0 0 1240 600" style="width:100%;min-width:1040px;height:auto">'+
-  '<defs><filter id="glw" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
-  lanes+edges+nodes+'</svg></div></div>';
 }
 function renderChips(){el('chips').innerHTML=EFILT.map(([k,l])=>'<span class="chip '+(EF===k?'on':'')+'" data-act="ef" data-v="'+k+'">'+l+'</span>').join('')}
 function renderEvents(){
@@ -518,43 +544,67 @@ function renderEvents(){
 }
 
 function renderPult(){
+ const threads=buildThreads();
+ let newCount=0;Object.values(threads).forEach(t=>{if(t.isNew)newCount++;});
+ el('knew').innerHTML=newCount?('<b style="color:var(--cy)">новых: '+newCount+'</b>'):'';
+ document.title=(newCount?'('+newCount+') ':'')+'Панель ведущего';
+ const events=(S.log||[]).filter(l=>!((l.kind==='in'||l.kind==='out'||l.kind==='say')&&l.chat));
+
+ // доверие (редактор)
  const P=persons().filter(p=>Object.keys(p.bots).length||p.last);
  const te=P.map(p=>{
   const cells=Object.entries(p.bots).map(([b,o])=>'<span class="tcell '+tlev(o.v)+'">'+esc(nm(b))+'<input type="number" min="0" max="10" value="'+o.v+'" data-trust data-bot="'+b+'" data-chat="'+p.id+'">'+(o.blocked?'<button class="sec mini" data-act="unblock" data-bot="'+b+'" data-chat="'+p.id+'">разблок</button>':'')+'</span>').join('');
-  return '<div class="tp"><div class="tpn">'+esc(p.name)+' <span class="mut" style="font-size:11px;font-weight:400">'+(p.last?ago(p.last):'нет активности')+'</span></div><div class="trow">'+(cells||'<span class="mut" style="font-size:12px">ещё не писал в личку</span>')+'</div></div>';
+  return '<div class="tp"><div class="tpn">'+esc(p.name)+' <span class="mut" style="font-size:11px;font-weight:400">'+(p.last?ago(p.last):'нет активности')+'</span> <button class="sec mini" data-act="delplayer" data-chat="'+p.id+'" title="удалить игрока">×</button></div><div class="trow">'+(cells||'<span class="mut" style="font-size:12px">еще не писал в личку</span>')+'</div></div>';
  }).join('')||'<span class="mut">игроки появятся, когда напишут ботам</span>';
  const bots=Object.keys(S.trust).filter(b=>S.bots[b]);
  const anyBlock=bots.filter(b=>S.blocked[b]).map(b=>'<button class="sec mini" data-act="unblock" data-bot="'+b+'">снять блок «'+esc(nm(b))+'» для всех</button>').join(' ');
 
- // чаты
- const alinaIn=(S.botChats.alina||[]).map(String);
- const chats=S.chats.filter(c=>c.type!=='private').map(c=>{const here=alinaIn.includes(String(c.id));return '<div style="margin:8px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+esc(c.title||c.id)+' <small class="mut">#'+esc(c.id)+'</small> <small style="color:'+(here?'var(--grn)':'var(--red)')+'">'+(here?'Алина в чате':'Алины тут нет')+'</small> <button class="sec mini" data-act="forget" data-chat="'+c.id+'">×</button> '+(c.id==S.main?'<span class="pill good">основной</span>':'<button class="mini" data-act="start" data-chat="'+c.id+'">Начать игру</button>')+(c.id==S.guests?' <span class="pill best">гости</span>':' <button class="sec mini" data-act="guests" data-chat="'+c.id+'">чат гостей</button>')+'</div>'}).join('')||'<span class="mut">пока нет</span>';
-
- // финал
+ // улики и финал
+ const has=k=>(S.given||[]).includes(k);
+ const evlist=PROOFS.map(([k,l])=>'<div class="ev '+(has(k)?'has':'no')+'"><span class="bx">'+(has(k)?'✓':'')+'</span>'+esc(l)+'</div>').join('');
+ const extra=(S.given||[]).filter(k=>!PROOFS.some(pr=>pr[0]===k));
  const F=S.final||{proofs:0,flags:[]};const toEka=F.flags.some(x=>/журналист/i.test(x));const toAlina=F.flags.some(x=>/говорить с Алиной/i.test(x));
  let unlocked='bad';if(F.confessed&&toAlina&&F.proofs>=3)unlocked='best';else if(F.proofs>=3&&toEka)unlocked='good';
+ const ready='Улик: <b>'+F.proofs+'</b>/3+ · признание Алины: <b>'+(F.confessed?'да':'нет')+'</b> · Дима найден: <b>'+(F.dimaOpen?'да':'нет')+'</b><br>к журналисту: <b>'+(toEka?'да':'нет')+'</b> · говорить с Алиной: <b>'+(toAlina?'да':'нет')+'</b>';
+ const leaks=(S.leaks||[]).length?S.leaks.map(l=>'<div class="leak"><small>'+hm(l.t)+'</small> '+esc(l.text)+'</div>').join(''):'<span class="mut">пока нет</span>';
  const fbtn=w=>'<button class="'+(w===unlocked?'':'sec')+'" data-act="ending" data-v="'+w+'">'+({bad:'Плохая',good:'Хорошая',best:'Лучшая'}[w])+'</button>';
 
+ // чаты-группы
+ const alinaIn=(S.botChats.alina||[]).map(String);
+ const chats=S.chats.filter(c=>c.type!=='private').map(c=>{const here=alinaIn.includes(String(c.id));return '<div style="margin:8px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+esc(c.title||c.id)+' <small class="mut">#'+esc(c.id)+'</small> <small style="color:'+(here?'var(--grn)':'var(--red)')+'">'+(here?'Алина в чате':'Алины тут нет')+'</small> <button class="sec mini" data-act="forget" data-chat="'+c.id+'">×</button> '+(c.id==S.main?'<span class="pill good">основной</span>':'<button class="mini" data-act="start" data-chat="'+c.id+'">Начать игру</button>')+(c.id==S.guests?' <span class="pill best">гости</span>':' <button class="sec mini" data-act="guests" data-chat="'+c.id+'">чат гостей</button>')+'</div>';}).join('')||'<span class="mut">пока нет</span>';
+
  el('main').innerHTML=
+  drawTree(liveTreeCfg())+
+  (OPEN?renderChatView(threads):renderChatNav(threads))+
   '<div class="grid">'+
-   '<div class="card"><h3>Этап</h3><div>'+[1,2,3,4,5].map(n=>'<button class="'+(n==S.stage?'':'sec')+'" data-act="stage" data-v="'+n+'">'+n+'</button>').join('')+'</div><p class="mut" style="font-size:12px">Этап переключается сам, когда Алина (или Костя на 4) получает ключевую находку. Кнопки — для ручного вмешательства.</p></div>'+
-   '<div class="card"><h3>Финал</h3><div class="ready" style="margin-bottom:8px">Открыта: <span class="pill '+unlocked+'">'+({bad:'Плохая',good:'Хорошая',best:'Лучшая'}[unlocked])+'</span></div>'+fbtn('bad')+fbtn('good')+fbtn('best')+'<p class="mut" style="font-size:12px">Отправляет текст концовки в общий чат.</p></div>'+
-   '<div class="card"><h3>Алина → главный чат</h3>'+(S.main?'<textarea id="stx" rows="3" placeholder="сообщение от Алины в общий чат"></textarea><button data-act="sayalina">Отправить Алиной</button>':'<span class="mut">главный чат не назначен: добавь Алину в группу, напиши там, затем «Начать игру».</span>')+'<p class="mut" style="font-size:12px">Остальным персонажам отвечай прямо из колонки диалога во вкладке «Игра».</p></div>'+
-   '<div class="card"><h3>Чаты</h3>'+chats+'<p class="mut" style="font-size:12px">Добавь Алину в группу, напиши там — группа появится. Затем «Начать игру».</p></div>'+
+   '<div class="card"><h3>Улики и финал</h3>'+evlist+(extra.length?'<div class="mut" style="font-size:11.5px;margin-top:6px">прочее: '+extra.map(esc).join(', ')+'</div>':'')+'<hr><div class="ready">'+ready+'</div><div style="margin-top:8px">Открыта: <span class="pill '+unlocked+'">'+({bad:'Плохая',good:'Хорошая',best:'Лучшая'}[unlocked])+'</span></div>'+fbtn('bad')+fbtn('good')+fbtn('best')+'</div>'+
+   '<div class="card"><h3>Утечки Виктору <small>темная механика</small></h3>'+leaks+'</div>'+
+   '<div class="card"><h3>Этап</h3><div>'+[1,2,3,4,5].map(n=>'<button class="'+(n==S.stage?'':'sec')+'" data-act="stage" data-v="'+n+'">'+n+'</button>').join('')+'</div><p class="mut" style="font-size:12px">Этап переключается сам, когда Алина (или Костя на 4) получает ключевую находку. Кнопки для ручного вмешательства.</p></div>'+
+   '<div class="card"><h3>Алина -> главный чат</h3>'+(S.main?'<textarea id="stx" rows="3" placeholder="сообщение от Алины в общий чат"></textarea><button data-act="sayalina">Отправить Алиной</button>':'<span class="mut">главный чат не назначен: добавь Алину в группу, напиши там, затем «Начать игру».</span>')+'<p class="mut" style="font-size:12px">Остальным персонажам пиши через раздел «Чаты» выше.</p></div>'+
+   '<div class="card"><h3>Группы и старт</h3>'+chats+'<p class="mut" style="font-size:12px">Добавь Алину в группу, напиши там, группа появится. Затем «Начать игру».</p></div>'+
    '<div class="card"><h3>Модели <small>без пересборки</small></h3><label><small>Порядок (gemini, groq, mistral, claude)</small><input id="c1" placeholder="groq"></label><label><small>Модели Groq через запятую</small><input id="c2" placeholder="openai/gpt-oss-120b,openai/gpt-oss-20b"></label><button data-act="cfg">Сохранить</button> <small id="cenv" class="mut"></small></div>'+
    '<div class="card"><h3>Опасная зона</h3><p class="mut" style="font-size:12px">Перед реальной игрой нажми сброс: обнулит этап, доверие, историю, утечки.</p><button class="red" data-act="reset">Сбросить игру</button></div>'+
   '</div>'+
-  '<div class="card wide"><h3>Доверие <small>по игрокам, только активные линии</small></h3><div class="tedit">'+te+'</div><hr><button class="mini" data-act="unblockall">🔓 Снять ВСЕ блокировки</button>'+(anyBlock?' '+anyBlock:'')+'</div>';
- if(!cfgInit&&S.cfg){el('c1').value=S.cfg.llm_order||'';el('c2').value=S.cfg.groq_model||'';cfgInit=true}
- else{if(el('c1'))el('c1').value=S.cfg.llm_order||'';if(el('c2'))el('c2').value=S.cfg.groq_model||''}
+  '<div class="card wide"><h3>Доверие <small>по игрокам, только активные линии</small></h3><div class="tedit">'+te+'</div><hr><button class="mini" data-act="unblockall">🔓 Снять ВСЕ блокировки</button>'+(anyBlock?' '+anyBlock:'')+'</div>'+
+  renderBots()+
+  '<div class="card wide"><h3>События</h3><div class="chips" id="chips"></div><div id="evlist"></div></div>';
+
+ el('main')._events=events;renderChips();renderEvents();
+ if(!cfgInit&&S.cfg){if(el('c1'))el('c1').value=S.cfg.llm_order||'';if(el('c2'))el('c2').value=S.cfg.groq_model||'';cfgInit=true;}
+ else{if(el('c1'))el('c1').value=S.cfg.llm_order||'';if(el('c2'))el('c2').value=S.cfg.groq_model||'';}
  if(el('cenv'))el('cenv').textContent='в Vercel: '+(S.env.llm_order||'-')+' / '+(S.env.groq_model||'-');
+ if(OPEN&&el('cvb')){const b=el('cvb');b.scrollTop=b.scrollHeight;const key=OPEN.bot+'|'+OPEN.chat;if(el('cdraft')){el('cdraft').value=DRAFT[key]||'';if(JUSTOPENED){el('cdraft').focus();JUSTOPENED=false;}}}
+ if(el('psearch')){el('psearch').value=PQ;applyPQ();}
 }
 
 // делегирование событий
 document.addEventListener('click',e=>{
+ const nd=e.target.closest('[data-node]');if(nd){SELNODE=(SELNODE===nd.dataset.node?null:nd.dataset.node);render();return}
  const a=e.target.closest('[data-act]');if(!a)return;const d=a.dataset;
- if(d.act==='tab'){TAB=d.v;render();return}
- if(d.act==='scenario'){CUR_SC=d.v;renderStory();return}
+ if(d.act==='tab'){TAB=d.v;SELNODE=null;render();return}
+ if(d.act==='scenario'){CUR_SC=d.v;SELNODE=null;renderStory();return}
+ if(d.act==='openchat'){OPEN={bot:d.bot,chat:d.chat};JUSTOPENED=true;renderPult();return}
+ if(d.act==='closechat'){OPEN=null;renderPult();return}
  if(d.act==='ef'){EF=d.v;renderChips();renderEvents();return}
  if(d.act==='pause'){paused=!paused;renderTop();return}
  if(d.act==='refresh'){pull().then(render);return}
@@ -569,14 +619,19 @@ document.addEventListener('click',e=>{
  if(d.act==='ending'){if(confirm('Отправить концовку в общий чат?'))post('ending',{which:d.v});return}
  if(d.act==='cfg'){post('cfg',{llm_order:el('c1').value,groq_model:el('c2').value});return}
  if(d.act==='sayalina'){const t=el('stx');if(!t.value.trim()||!S.main)return;const v=t.value;post('say',{bot:'alina',chat:S.main,text:v}).then(()=>{t.value=''});return}
- if(d.act==='sayrep'){const inp=a.closest('.th').querySelector('.reply');if(!inp.value.trim())return;const v=inp.value;inp.value='';post('say',{bot:d.bot,chat:d.chat,text:v});return}
+ if(d.act==='sayrep'){const inp=el('cdraft');if(!inp||!inp.value.trim())return;const v=inp.value;const key=d.bot+'|'+d.chat;DRAFT[key]='';inp.value='';post('say',{bot:d.bot,chat:d.chat,text:v});return}
 });
 document.addEventListener('change',e=>{
  const t=e.target.closest('[data-trust]');if(t){post('trust',{bot:t.dataset.bot,chat:t.dataset.chat,value:t.value});return}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('reply')){const b=e.target.closest('.th').querySelector('[data-act=sayrep]');if(b)b.click()}});
+document.addEventListener('input',e=>{
+ const a=e.target.closest('[data-act]');if(!a)return;
+ if(a.dataset.act==='draftin'&&OPEN){DRAFT[OPEN.bot+'|'+OPEN.chat]=a.value;return}
+ if(a.dataset.act==='psearch'){PQ=a.value.trim().toLowerCase();applyPQ();return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='cdraft'){e.preventDefault();const b=document.querySelector('[data-act=sayrep]');if(b)b.click()}});
 
 async function boot(){await pull();render()}
 boot();
-setInterval(()=>{if(paused)return;fetch(api('tick')).then(()=>pull()).then(()=>{if(TAB==='game')render();else renderTop()})},6000);
+setInterval(()=>{if(paused)return;fetch(api('tick')).then(()=>pull()).then(()=>{const ae=document.activeElement,typing=ae&&(ae.id==='cdraft'||ae.id==='psearch');if(typing)return;if(TAB==='pult')render();else renderTop()})},6000);
 </script></body></html>`;
