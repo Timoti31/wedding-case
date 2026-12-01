@@ -191,7 +191,7 @@ view.addEventListener('pointerdown',e=>{
   const grip=e.target.closest('.tape,.pin')||(e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA'?e.target.closest('.photo'):null);
   if(grip){const card=grip.closest('.card');const it=find(card.dataset.id);if(!it)return;drag={id:e.pointerId,it,card,sx:e.clientX,sy:e.clientY,ox:it.x,oy:it.y};view.setPointerCapture(e.pointerId);e.preventDefault();return;}
   if(e.target.closest('.card'))return;
-  pan={id:e.pointerId,sx:e.clientX,sy:e.clientY,px:panX,py:panY};view.classList.add('panning');view.setPointerCapture(e.pointerId);
+  pan={id:e.pointerId,sx:e.clientX,sy:e.clientY,px:panX,py:panY};view.classList.add('panning');view.setPointerCapture(e.pointerId);e.preventDefault();
 });
 view.addEventListener('pointermove',e=>{
   if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -208,6 +208,9 @@ view.addEventListener('pointermove',e=>{
 });
 function up(e){pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(drag&&drag.id===e.pointerId){save();drag=null}if(pan&&pan.id===e.pointerId){pan=null;view.classList.remove('panning')}}
 view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
+/* не даём браузеру выделять фото/текст при пане и таскать выделенное фото как файл */
+view.addEventListener('selectstart',e=>{if(pan||drag||pinch)e.preventDefault();});
+view.addEventListener('dragstart',e=>e.preventDefault());
 
 /* зум колесом */
 view.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1.1:0.9)},{passive:false});
