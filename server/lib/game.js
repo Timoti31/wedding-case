@@ -8,6 +8,70 @@ export const BASE = () => process.env.PUBLIC_URL || `https://${process.env.VERCE
 const LEAK_DELAY_MS = Number(process.env.LEAK_DELAY_MIN || 20) * 60000;
 const DF = () => Number(process.env.DELAY_FACTOR || 1);
 
+// ---------- финал: таймер-дедлайн + авто-выдача концовки ----------
+const FINALE_MS = Number(process.env.FINALE_MS || 15 * 60000); // 15 минут от нахождения Димы
+const PROOF_KEYS = ['dima_2310', 'dima_0740', 'ira_chat', 'ira_archive', 'ira_table', 'gergeti', 'viktor_voice'];
+const GAZETA = '/f/c3f9a71e22b4.html';
+export const ENDINGS = {
+  bad: `📖 ФИНАЛ. Плохая концовка.
+
+Вы отправили адрес Алине. Она обещала поехать одна и «просто поговорить». Через час к гостевому дому в Степанцминде подъехала черная машина: за рулем Гела. Диму больше никто не видел. Алина говорит, что он «решил уехать и начать сначала» и что так будет лучше для всех. Схему Виктора так и не раскрыли.
+
+Вы нашли Диму. Но отдали его тем, от кого он прятался.`,
+  good: `📖 ФИНАЛ. Хорошая концовка.
+
+Вы собрали доказательства и передали их через Леру журналистке Эке Чхеидзе. Через неделю выходит расследование про Supra Events, фиктивные свадьбы и «водителя» Гелу. Виктором заинтересовалась налоговая. Дима дал показания и остался в безопасности, но с Алиной они расстались: простить звонок отцу он не смог.
+
+Правда вышла наружу. Дима спасен. Но свадьбы уже не будет.`,
+  best: `📖 ФИНАЛ. Лучшая концовка.
+
+Вы добились правды мягко. Алина призналась сама, вы показали ей, что натворил отец, и она впервые пошла против него. Доказательства ушли Эке, Дима согласился выйти из тени и поговорить с Алиной. Расследование вышло, Виктор под следствием. Что будет у Алины с Димой дальше, непонятно, но они говорят. Честно, впервые за все время.
+
+Вы не просто нашли Диму. Вы вытащили правду и дали им шанс.`,
+};
+
+async function proofCount() {
+  const given = (await r('SMEMBERS', 'g:given')) || [];
+  return PROOF_KEYS.filter((k) => given.includes(k)).length;
+}
+
+// Отправка концовки в общий чат (используется и авто-резолвером, и ручной кнопкой в панели)
+export async function sendEnding(which, who = 'panel') {
+  const main = await r('GET', 'g:chat:main');
+  const text = ENDINGS[which];
+  if (!main || !text) return false;
+  await tg('alina', 'sendMessage', { chat_id: main, text });
+  if (which === 'good' || which === 'best') {
+    await tg('alina', 'sendMessage', { chat_id: main, text: `🗞 Расследование Эки вышло:\n${BASE()}${GAZETA}` });
+  }
+  await r('SET', 'g:ended', which);
+  await log('stage', who, `финал: ${which}`);
+  return true;
+}
+
+// Авто-резолвер: решает исход по состоянию. Лучшую отдаёт сразу (ничего лучше уже не будет),
+// хорошую/плохую - по истечении дедлайна (сохраняем напряжение таймера).
+export async function maybeResolveFinale(now = Date.now()) {
+  if ((await r('GET', 'g:finale')) !== 'armed') return false;
+  const [eka, confessed] = await r('MGET', 'g:eka_sent', 'g:confessed');
+  const enough = (await proofCount()) >= 3;
+  const J = !!eka, C = !!confessed;
+  const dl = Number((await r('GET', 'g:deadline')) || 0);
+  let which = null;
+  if (J && C && enough) which = 'best';          // зафиксировано, отдаём досрочно
+  else if (now >= dl) which = (J && enough) ? 'good' : 'bad'; // время вышло
+  if (!which) return false;
+  // атомарный захват: только один вызов переведёт armed -> done и отправит
+  if ((await r('GETSET', 'g:finale', 'done')) !== 'armed') return false;
+  await sendEnding(which, 'auto');
+  const main = await r('GET', 'g:chat:main');
+  if (main) {
+    const summary = `📋 Итог: улик собрано ${await proofCount()}; признание Алины: ${C ? 'да' : 'нет'}; правда опубликована: ${J ? 'да' : 'нет'}. Были и другие исходы - зависело от того, что успели собрать и кому доверились.`;
+    await tg('alina', 'sendMessage', { chat_id: main, text: summary }).catch(() => {});
+  }
+  return true;
+}
+
 // ---------- состояние ----------
 export async function getStage() {
   return Number((await r('GET', 'g:stage')) || 1);
@@ -111,6 +175,7 @@ export async function tick() {
     }
   }
   try { await maybeHint(); } catch (e) { await log('error', 'alina', 'подсказка: ' + e.message); }
+  try { await maybeResolveFinale(now); } catch (e) { await log('error', 'alina', 'финал: ' + e.message); }
   return sent;
 }
 
@@ -593,6 +658,18 @@ export async function handleUpdate(bot, u) {
       const dimaName = names.dima ? '@' + names.dima : '(бот Димы еще не создан)';
       await schedule(14000 * DF(), { bot: 'zurab', chat: chat.id, parts: ['все, проверил. свои так свои', 'пишите сюда, это наш тихий мальчик', dimaName, 'если вы ему плохо сделаете, я вас найду. а потом накормлю, чтобы стыдно было'] });
       await log('flag', bot, 'кодовые слова приняты: Зураб даст контакт Димы через ~14с');
+      // ФИНАЛ: нашли Диму -> армим таймер-дедлайн и предупреждаем про Гелу. Дальше движок сам выдаст концовку.
+      if ((await r('GET', 'g:finale')) == null && (await r('GET', 'g:ended')) == null) {
+        await r('SET', 'g:finale', 'armed');
+        await r('SET', 'g:deadline', Date.now() + FINALE_MS);
+        const fmain = (await r('GET', 'g:chat:main')) || chat.id;
+        const annBot = names.dima ? 'dima' : 'zurab';
+        const warn = names.dima
+          ? ['это я. коротко, времени почти нет', 'гела как-то вычислил этот адрес. он уже едет, у меня минут 15', 'решайте прямо сейчас, что делать - потом будет поздно']
+          : ['плохо дело. гела пробил, где мальчик', 'едет туда, минут 15 у вас, не больше', 'решайте быстро, что делаем'];
+        await schedule(22000 * DF(), { bot: annBot, chat: fmain, parts: warn });
+        await log('flag', bot, `финал армлен: дедлайн ${Math.round(FINALE_MS / 60000)} мин`);
+      }
     } else if (t.k === 'alarm' && bot === 'zurab') {
       await r('SET', 'g:dima_moved', 1);
       await r('SET', `g:block:${bot}`, 1, 'EX', 6 * 3600);
@@ -659,6 +736,7 @@ export async function handleUpdate(bot, u) {
     await r('RPUSH', hKey, JSON.stringify({ role: 'assistant', content: script.join('\n\n') + '\n\n[отправила голосовое папы от 12 ноября]' }));
   }
   if (newStage) await setStage(newStage, bot);
+  try { await maybeResolveFinale(); } catch (e) { await log('error', bot, 'финал: ' + e.message); }
 }
 
 export async function resetGame() {

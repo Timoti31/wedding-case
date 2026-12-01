@@ -2,9 +2,7 @@
 import { chars } from '../lib/characters.js';
 import { r } from '../lib/redis.js';
 import { tg } from '../lib/tg.js';
-import { getStage, getTrust, setTrust, setStage, startGame, resetGame, tick, toObj, log, schedule, BASE } from '../lib/game.js';
-
-const GAZETA = '/f/c3f9a71e22b4.html';
+import { getStage, getTrust, setTrust, setStage, startGame, resetGame, tick, toObj, log, schedule, BASE, sendEnding } from '../lib/game.js';
 
 async function state() {
   const [stage, given, flags, leaks, logRaw, chatsRaw, main, guests, outN, botsRaw] = await Promise.all([
@@ -13,7 +11,7 @@ async function state() {
     r('ZCARD', 'g:out'), r('HGETALL', 'g:bots'),
   ]);
   const cfg = toObj(await r('HGETALL', 'g:cfg'));
-  const [confessed, dimaOpen, phished] = await r('MGET', 'g:confessed', 'g:dima_open', 'g:phished');
+  const [confessed, dimaOpen, phished, finaleState, deadline, ended] = await r('MGET', 'g:confessed', 'g:dima_open', 'g:phished', 'g:finale', 'g:deadline', 'g:ended');
   const trustRaw = toObj(await r('HGETALL', 'g:trust'));
   const trust = {}, blocked = {};
   for (const b of Object.keys(chars)) {
@@ -32,29 +30,12 @@ async function state() {
     stage, trust, blocked, given, flags, main, guests, outbox: outN, bots: toObj(botsRaw), chats, botChats, cfg,
     phished: !!phished,
     final: { confessed: !!confessed, dimaOpen: !!dimaOpen, proofs: (given || []).filter((k) => ['dima_2310', 'dima_0740', 'ira_chat', 'ira_archive', 'ira_table', 'gergeti', 'viktor_voice'].includes(k)).length, flags: flags || [] },
+    finale: { state: finaleState || null, deadline: Number(deadline || 0), ended: ended || null },
     env: { llm_order: process.env.LLM_ORDER || '', groq_model: process.env.GROQ_MODEL || '' },
     leaks: (leaks || []).map((x) => JSON.parse(x)),
     log: (logRaw || []).map((x) => JSON.parse(x)),
   };
 }
-
-const ENDINGS = {
-  bad: `📖 ФИНАЛ. Плохая концовка.
-
-Вы отправили адрес Алине. Она обещала поехать одна и «просто поговорить». Через час к гостевому дому в Степанцминде подъехала черная машина: за рулем Гела. Диму больше никто не видел. Алина говорит, что он «решил уехать и начать сначала» и что так будет лучше для всех. Схему Виктора так и не раскрыли.
-
-Вы нашли Диму. Но отдали его тем, от кого он прятался.`,
-  good: `📖 ФИНАЛ. Хорошая концовка.
-
-Вы собрали доказательства и передали их через Леру журналистке Эке Чхеидзе. Через неделю выходит расследование про Supra Events, фиктивные свадьбы и «водителя» Гелу. Виктором заинтересовалась налоговая. Дима дал показания и остался в безопасности, но с Алиной они расстались: простить звонок отцу он не смог.
-
-Правда вышла наружу. Дима спасен. Но свадьбы уже не будет.`,
-  best: `📖 ФИНАЛ. Лучшая концовка.
-
-Вы добились правды мягко. Алина призналась сама, вы показали ей, что натворил отец, и она впервые пошла против него. Доказательства ушли Эке, Дима согласился выйти из тени и поговорить с Алиной. Расследование вышло, Виктор под следствием. Что будет у Алины с Димой дальше, непонятно, но они говорят. Честно, впервые за все время.
-
-Вы не просто нашли Диму. Вы вытащили правду и дали им шанс.`,
-};
 
 export default async function handler(req, res) {
   if (req.query.key !== process.env.ADMIN_KEY) return res.status(401).send('нужен ключ');
@@ -91,15 +72,8 @@ export default async function handler(req, res) {
       if (op === 'reset') await resetGame();
       if (op === 'cfg') { for (const k of ['llm_order', 'groq_model']) { if (b[k]) await r('HSET', 'g:cfg', k, String(b[k]).trim()); else await r('HDEL', 'g:cfg', k); } }
       if (op === 'ending') {
-        const main = await r('GET', 'g:chat:main');
-        const text = ENDINGS[b.which];
-        if (main && text) {
-          await tg('alina', 'sendMessage', { chat_id: main, text });
-          if (b.which === 'good' || b.which === 'best') {
-            await tg('alina', 'sendMessage', { chat_id: main, text: `🗞 Расследование Эки вышло:\n${BASE()}${GAZETA}` });
-          }
-          await log('stage', 'panel', `финал: ${b.which}`);
-        }
+        await r('SET', 'g:finale', 'done'); // ручная выдача отключает авто-резолвер
+        await sendEnding(b.which, 'panel');
       }
       if (op === 'say') {
         await tg(b.bot, 'sendMessage', { chat_id: b.chat, text: b.text });
@@ -249,6 +223,7 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
  <span class="kpi">игроки: <b id="kp">0</b></span>
  <span class="kpi" id="kq"></span>
  <span class="kpi" id="knew"></span>
+ <span class="kpi" id="kfin"></span>
  <span class="spacer"></span>
  <span class="kpi" id="kupd"></span>
  <button class="tbtn" data-act="pause" id="pausebtn">авто</button>
@@ -366,6 +341,10 @@ function renderTop(){
  el('kupd').textContent='обновлено '+new Date().toLocaleTimeString();
  el('pausebtn').textContent=paused?'▶ возобновить':'⏸ пауза';el('pausebtn').title='Авто-обновление панели каждые 15 сек. Пауза останавливает, чтобы читать не дергаясь.';el('pausebtn').classList.toggle('on',paused);
  el('tabp').classList.toggle('on',TAB==='pult');el('tabs').classList.toggle('on',TAB==='story');
+ const f=S.finale||{};
+ if(f.ended)el('kfin').innerHTML='<b style="color:var(--grn)">концовка: '+esc(f.ended)+'</b>';
+ else if(f.state==='armed'){const left=Math.max(0,f.deadline-Date.now()),m=Math.floor(left/60000),s=Math.floor((left%60000)/1000);el('kfin').innerHTML='<b style="color:var(--red)">ФИНАЛ '+m+':'+String(s).padStart(2,'0')+'</b>';}
+ else el('kfin').textContent='';
 }
 
 function render(){renderTop();if(TAB==='pult')renderPult();else renderStory()}
