@@ -227,7 +227,7 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
  <span class="kpi" id="kupd"></span>
  <button class="tbtn" data-act="pause" id="pausebtn">авто</button>
  <button class="tbtn" data-act="refresh">обновить</button>
- <span class="tabsw"><button class="tbtn on" data-act="tab" data-v="game" id="tabg">Игра</button><button class="tbtn" data-act="tab" data-v="pult" id="tabp">Пульт</button></span>
+ <span class="tabsw"><button class="tbtn on" data-act="tab" data-v="game" id="tabg">Игра</button><button class="tbtn" data-act="tab" data-v="pult" id="tabp">Пульт</button><button class="tbtn" data-act="tab" data-v="story" id="tabs">Сюжеты</button></span>
 </div>
 <main id="main"></main>
 <script>
@@ -312,7 +312,7 @@ const TEDGES=[['start','alina'],
  ['iratable','viktor'],['viktor','confess'],['tamvoice','confess'],
  ['lera','eka'],['eka','ekapub'],['confess','ekapub'],['dima','ekapub'],['gelaok','ekapub'],['iratable','ekapub'],
  ['ekapub','final'],['dima','final'],['confess','final']];
-let S=null,TAB='game',EF='all',paused=false,prevIn={},cfgInit=false;
+let S=null,TAB='game',EF='all',paused=false,prevIn={},cfgInit=false,CUR_SC='chameleon';
 function esc(s){return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 function el(id){return document.getElementById(id)}
 function hm(t){return new Date(t).toLocaleTimeString().slice(0,5)}
@@ -338,10 +338,10 @@ function renderTop(){
  el('kq').innerHTML=S.outbox?('очередь: <b>'+S.outbox+'</b>'):'';
  el('kupd').textContent='обновлено '+new Date().toLocaleTimeString();
  el('pausebtn').textContent=paused?'▶ возобновить':'⏸ пауза';el('pausebtn').title='Авто-обновление панели каждые 15 сек. Пауза останавливает, чтобы читать не дергаясь.';el('pausebtn').classList.toggle('on',paused);
- el('tabg').classList.toggle('on',TAB==='game');el('tabp').classList.toggle('on',TAB==='pult');
+ el('tabg').classList.toggle('on',TAB==='game');el('tabp').classList.toggle('on',TAB==='pult');el('tabs').classList.toggle('on',TAB==='story');
 }
 
-function render(){renderTop();if(TAB==='game')renderGame();else renderPult()}
+function render(){renderTop();if(TAB==='game')renderGame();else if(TAB==='pult')renderPult();else renderStory()}
 
 function renderGame(){
  const P=persons();
@@ -397,6 +397,80 @@ function renderBots(){
  const rows=Object.keys(NAMES).filter(r=>r!=='panel').map(r=>{const u=S.bots&&S.bots[r],slot=SLOTMAP[r]||'—';
   return '<div style="display:flex;gap:12px;align-items:center;padding:5px 2px;border-bottom:1px solid #1c2733;font-size:13px"><b style="min-width:84px">'+esc(nm(r))+'</b><span class="mut" style="min-width:64px">'+slot+'</span><span>'+(u?'@'+esc(u):'<span style="color:#d9534f">не настроен</span>')+'</span></div>'}).join('');
  return '<div class="card wide"><h3>Боты <small>персонаж · слот char_N · @username — карта для настройки</small></h3>'+rows+'</div>';
+}
+// ---- Сюжеты: дизайн-деревья других дел (статические карты) ----
+const SCENARIOS={
+ chameleon:{title:'Хамелеон (оправдать невиновного)',sub:'дизайн-карта, 5 линий; живые данные появятся после сборки дела',
+  lanes:[{y:16,h:120,lane:'time',t:'ВРЕМЯ - когда умер'},{y:150,h:86,lane:'imp',t:'ИМПЕРСОНАЦИЯ'},{y:250,h:86,lane:'ali',t:'АЛИБИ ЙОНАША'},{y:350,h:100,lane:'frame',t:'ПОДСТАВА (улики полиции)'},{y:462,h:100,lane:'cham',t:'ХАМЕЛЕОН'}],
+  nodes:[
+   {id:'start',x:40,y:280,lane:'start',label:'Йонаш арестован',d:'Премиса: вас нанял адвокат, дело закрыли слишком быстро.'},
+   {id:'t_watch',x:260,y:40,lane:'time',label:'Часы: пульс 21:03',d:'Смарт-часы Радека: жёсткий якорь реального времени.'},
+   {id:'t_cctv',x:260,y:80,lane:'time',label:'CCTV: часы 21:02 в кадре',d:'Таймкод 22:30, но настенные часы в кадре 21:02.'},
+   {id:'t_tv',x:480,y:40,lane:'time',label:'ТВ-матч: гол 20:50',d:'Гол на трансляции в кадре был в 20:50.'},
+   {id:'t_home',x:480,y:80,lane:'time',label:'Умный дом: 20:58',d:'Последняя команда Радека в 20:58.'},
+   {id:'t_call',x:700,y:60,lane:'time',label:'Биллинг: чужая вышка',d:'Звонок 22:25 шёл не из дома.'},
+   {id:'A',x:920,y:60,lane:'time',label:'Смерть ~21:00',d:'Вывод линии времени.'},
+   {id:'i_voice',x:260,y:175,lane:'imp',label:'Голос не Радека',d:'Ева: имитация/монтаж.'},
+   {id:'i_sil',x:480,y:175,lane:'imp',label:'Силуэт чужого роста',d:'В халате Радека другой человек.'},
+   {id:'i_sms',x:700,y:175,lane:'imp',label:'СМС не его стилем',d:'Язык/подпись не как у Радека.'},
+   {id:'B',x:920,y:175,lane:'imp',label:'Радека изображали',d:'Кто-то намеренно имитировал живого Радека.'},
+   {id:'c_taxi',x:260,y:268,lane:'ali',label:'Такси: 20:55',d:'Павел увёз Йонаша.'},
+   {id:'c_lucia',x:260,y:304,lane:'ali',label:'Люция: 21:00-21:40',d:'Была с ним.'},
+   {id:'c_cafe',x:480,y:268,lane:'ali',label:'Чек кафе',d:'Подтверждает время.'},
+   {id:'c_ping',x:480,y:304,lane:'ali',label:'Пинг у кафе',d:'Телефон весь час у кафе.'},
+   {id:'C',x:920,y:286,lane:'ali',label:'Алиби на 21:00',d:'Твёрдо, когда доказано реальное время.'},
+   {id:'d_print',x:260,y:372,lane:'frame',label:'Отпечатки с 20:50',d:'Радек сам давал подержать (Клара).'},
+   {id:'d_tip',x:260,y:408,lane:'frame',label:'Анонимка подозрительна',d:'Слишком точная, подпись Хамелеона.'},
+   {id:'d_mot',x:480,y:390,lane:'frame',label:'Мотив != присутствие',d:'Ссора есть у многих.'},
+   {id:'D',x:920,y:390,lane:'frame',label:'Подстава разобрана',d:'Улики против Йонаша рушатся.'},
+   {id:'e_guest',x:260,y:490,lane:'cham',label:'Гость Х фальшивый',d:'Рекомендации и фото поддельные.'},
+   {id:'e_dis',x:480,y:490,lane:'cham',label:'Разные образы на камерах',d:'Официант и гость - один человек.'},
+   {id:'e_acc',x:700,y:490,lane:'cham',label:'Доступ к халату/камере',d:'Только он мог всё подделать.'},
+   {id:'E',x:920,y:490,lane:'cham',label:'Это Хамелеон',d:'Ускользает - задел на серию.'},
+   {id:'fin',x:1090,y:280,lane:'fin',label:'ФИНАЛ: оправдан + вскрыт',d:'Лучшая концовка.'}],
+  edges:[['start','t_watch'],['start','t_cctv'],['t_watch','A'],['t_cctv','A'],['t_tv','A'],['t_home','A'],['t_call','A'],['start','i_voice'],['i_voice','B'],['i_sil','B'],['i_sms','B'],['start','c_taxi'],['c_taxi','C'],['c_lucia','C'],['c_cafe','C'],['c_ping','C'],['start','d_print'],['d_print','D'],['d_tip','D'],['d_mot','D'],['e_guest','E'],['e_dis','E'],['e_acc','E'],['A','fin'],['C','fin'],['E','fin']],
+  cross:[['A','B'],['A','C'],['B','E'],['D','E'],['A','D']]},
+ driver:{title:'Водитель грузовика (черновик)',sub:'черновик дела для PL: восстановление маршрута по цифровым следам',
+  lanes:[{y:16,h:120,lane:'route',t:'МАРШРУТ'},{y:150,h:86,lane:'cargo',t:'ГРУЗ'},{y:250,h:86,lane:'people',t:'ЛЮДИ'},{y:350,h:100,lane:'stage2',t:'ИНСЦЕНИРОВКА'}],
+  nodes:[
+   {id:'start',x:40,y:260,lane:'start',label:'Марек пропал (версия: сбежал)',d:'Фура брошена, часть груза исчезла, версия перевозчика: сам украл и сбежал.'},
+   {id:'r_tacho',x:280,y:40,lane:'route',label:'Тахограф: лишний съезд',d:'Незапланированный съезд с трассы.'},
+   {id:'r_gps',x:280,y:80,lane:'route',label:'GPS: стоянка не по маршруту',d:'Остановка там, где её быть не должно.'},
+   {id:'r_toll',x:520,y:40,lane:'route',label:'Платные: пропуск участка',d:'Шлагбаум не отметил проезд.'},
+   {id:'r_fuel',x:520,y:80,lane:'route',label:'Чек АЗС в чужом районе',d:'Заправка в стороне от маршрута.'},
+   {id:'r_cam',x:760,y:60,lane:'route',label:'Камера: фура без Марека',d:'На стоянке фура есть, Марека нет.'},
+   {id:'R',x:980,y:60,lane:'route',label:'Реальное место и время',d:'Где и когда всё случилось.'},
+   {id:'g_doc',x:280,y:175,lane:'cargo',label:'Накладные не бьются',d:'Вес/опись не сходятся.'},
+   {id:'g_dbl',x:520,y:175,lane:'cargo',label:'Двойное дно',d:'Скрытый отсек в грузе.'},
+   {id:'g_smug',x:760,y:175,lane:'cargo',label:'Контрабанда = мотив',d:'Марек случайно узнал.'},
+   {id:'G',x:980,y:175,lane:'cargo',label:'Мотив: груз',d:'Вывод линии груза.'},
+   {id:'p_disp',x:280,y:268,lane:'people',label:'Диспетчер знал маршрут',d:'Кто ставил рейс.'},
+   {id:'p_acc',x:280,y:304,lane:'people',label:'Доступ к фуре',d:'Напарник/СТО.'},
+   {id:'P',x:980,y:286,lane:'people',label:'У кого был доступ',d:'Пересечение: знал маршрут и груз.'},
+   {id:'s_msg',x:280,y:390,lane:'stage2',label:'«Уезжаю» чужой рукой',d:'Сообщения отправлены не Мареком.'},
+   {id:'s_mon',x:520,y:390,lane:'stage2',label:'Снятые деньги - подстава',d:'Фальшивый мотив кражи.'},
+   {id:'S',x:980,y:390,lane:'stage2',label:'Инсценировка «сбежал»',d:'Версия побега разобрана.'},
+   {id:'fin',x:1120,y:260,lane:'fin',label:'ФИНАЛ: организатор + где Марек',d:'Кто стоит за контрабандой и где Марек.'}],
+  edges:[['start','r_tacho'],['start','r_gps'],['r_tacho','R'],['r_gps','R'],['r_toll','R'],['r_fuel','R'],['r_cam','R'],['start','g_doc'],['g_doc','G'],['g_dbl','G'],['g_smug','G'],['start','p_disp'],['p_disp','P'],['p_acc','P'],['start','s_msg'],['s_msg','S'],['s_mon','S'],['R','fin'],['G','fin'],['P','fin'],['S','fin']],
+  cross:[['R','P'],['G','P'],['R','S'],['G','S']]}
+};
+const LANECOL={time:'#4f9cf0',imp:'#b06cf0',ali:'#2bb8a3',frame:'#e5603a',cham:'#d7263d',route:'#4f9cf0',cargo:'#b06cf0',people:'#2bb8a3',stage2:'#e5603a',fin:'#2fbf71',start:'#c9a227'};
+function designTreeSVG(sc){
+ const pos={};sc.nodes.forEach(n=>pos[n.id]=n);
+ const W=l=>Math.max(96,l.length*6.7+20);
+ const lanes=(sc.lanes||[]).map(L=>'<rect x="0" y="'+L.y+'" width="1240" height="'+L.h+'" fill="'+(LANECOL[L.lane]||'#888')+'" opacity="0.06" rx="10"/><text x="10" y="'+(L.y+17)+'" font-size="11" fill="'+(LANECOL[L.lane]||'#4a586d')+'" font-weight="700" letter-spacing="1" opacity="0.85">'+esc(L.t)+'</text>').join('');
+ const edge=(a,b,dash)=>{const A=pos[a],B=pos[b];if(!A||!B)return'';const x1=A.x+W(A.label),y1=A.y+15,x2=B.x,y2=B.y+15,mx=(x1+x2)/2;return '<path d="M '+x1+' '+y1+' C '+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'" fill="none" stroke="'+(dash?'#5a6678':'#2b3444')+'" stroke-width="'+(dash?1.3:1.7)+'"'+(dash?' stroke-dasharray="4 6"':'')+'/>'};
+ const edges=(sc.edges||[]).map(e=>edge(e[0],e[1],false)).join('')+(sc.cross||[]).map(e=>edge(e[0],e[1],true)).join('');
+ const nodes=sc.nodes.map(n=>{const w=W(n.label),c=LANECOL[n.lane]||'#3a4559';return '<g><title>'+esc(n.d||n.label)+'</title><rect x="'+n.x+'" y="'+n.y+'" width="'+w+'" height="30" rx="8" fill="#171c26" stroke="'+c+'" stroke-width="2"/><rect x="'+n.x+'" y="'+n.y+'" width="5" height="30" rx="2" fill="'+c+'"/><text x="'+(n.x+14)+'" y="'+(n.y+19)+'" font-size="12.5" fill="#dfe6f0" font-family="sans-serif">'+esc(n.label)+'</text></g>'}).join('');
+ return '<div style="overflow-x:auto"><svg viewBox="0 0 1260 580" style="width:100%;min-width:1100px;height:auto">'+lanes+edges+nodes+'</svg></div>';
+}
+function renderStory(){
+ const list=[['wedding','Свадьба (живое)'],['chameleon','Хамелеон (дизайн)'],['driver','Водитель (черновик)']];
+ const sel=list.map(a=>'<button class="tbtn'+(CUR_SC===a[0]?' on':'')+'" data-act="scenario" data-v="'+a[0]+'">'+a[1]+'</button>').join(' ');
+ let tree;
+ if(CUR_SC==='wedding'){tree=renderTree();}
+ else{const sc=SCENARIOS[CUR_SC];tree='<div class="card wide"><h3>'+esc(sc.title)+' <small>'+esc(sc.sub||'')+' · наведи на узел для деталей</small></h3>'+designTreeSVG(sc)+'</div>';}
+ el('main').innerHTML='<div class="card wide"><h3>Сюжеты <small>выбери дело</small></h3><div class="tabsw">'+sel+'</div></div>'+tree;
 }
 function renderTree(){
  const s=S,h=k=>(s.given||[]).includes(k),fl=re=>(s.flags||[]).some(x=>re.test(x)),e=b=>!!(s.trust&&s.trust[b]&&Object.keys(s.trust[b].chats||{}).length);
@@ -460,6 +534,7 @@ function renderPult(){
 document.addEventListener('click',e=>{
  const a=e.target.closest('[data-act]');if(!a)return;const d=a.dataset;
  if(d.act==='tab'){TAB=d.v;render();return}
+ if(d.act==='scenario'){CUR_SC=d.v;renderStory();return}
  if(d.act==='ef'){EF=d.v;renderChips();renderEvents();return}
  if(d.act==='pause'){paused=!paused;renderTop();return}
  if(d.act==='refresh'){pull().then(render);return}
