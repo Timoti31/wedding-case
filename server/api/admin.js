@@ -119,10 +119,10 @@ export default async function handler(req, res) {
 const PAGE = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Панель ведущего</title>
 <style>
-:root{--bg:#0e1420;--pan:#151d2c;--pan2:#0f1826;--line:#263247;--fg:#e6edf5;--mut:#8696ab;--blue:#4a9eff;--grn:#35c46b;--amb:#f1b24a;--red:#ff5d6c;--pur:#b98bff;--cy:#36d6ff}
+:root{--bg:#15120d;--pan:#201b14;--pan2:#19150f;--line:#352c20;--fg:#ece4d6;--mut:#9a8f7d;--blue:#d9a441;--grn:#5fae6a;--amb:#e0a94a;--red:#d7352f;--pur:#b07fb0;--cy:#e0564e}
 *{box-sizing:border-box}
 body{font:14px/1.45 ui-sans-serif,system-ui,Segoe UI,Roboto,sans-serif;margin:0;background:var(--bg);color:var(--fg)}
-.top{position:sticky;top:0;z-index:10;background:#0b1019;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:9px 14px}
+.top{position:sticky;top:0;z-index:10;background:#120f0a;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:9px 14px}
 .top .ttl{font-weight:700;letter-spacing:.3px}
 .dots{display:flex;gap:5px;align-items:center}
 .dot{width:20px;height:20px;border-radius:6px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut);background:var(--pan2)}
@@ -160,7 +160,7 @@ label small,.mut{color:var(--mut)}
 .ev .bx{width:16px;height:16px;border-radius:5px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
 .ev.has .bx{background:var(--grn);color:#06101d;border-color:var(--grn)}
 .ev.has{color:var(--fg)}.ev.no{color:var(--mut)}
-.leak{font-size:12.5px;padding:5px 8px;border-left:2px solid var(--pur);background:#1a1430;border-radius:0 7px 7px 0;margin:5px 0;color:#dcd2f5}
+.leak{font-size:12.5px;padding:5px 8px;border-left:2px solid var(--pur);background:#241a2a;border-radius:0 7px 7px 0;margin:5px 0;color:#dcd2f5}
 .leak small{color:var(--mut)}
 .ready{font-size:12.5px;line-height:1.8}
 .ready b{color:var(--fg)}
@@ -170,27 +170,27 @@ label small,.mut{color:var(--mut)}
 #threads{display:flex;gap:11px;overflow-x:auto;padding-bottom:6px}
 .th{flex:0 0 272px;max-width:300px;border:1px solid var(--line);border-radius:11px;display:flex;flex-direction:column;max-height:58vh;background:var(--pan2)}
 .th.new{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy),0 0 16px rgba(54,214,255,.25)}
-.thh{background:#101a29;padding:7px 9px;font-weight:600;font-size:12.5px;border-bottom:1px solid var(--line);border-radius:11px 11px 0 0;display:flex;justify-content:space-between;align-items:center}
+.thh{background:#17120b;padding:7px 9px;font-weight:600;font-size:12.5px;border-bottom:1px solid var(--line);border-radius:11px 11px 0 0;display:flex;justify-content:space-between;align-items:center}
 .thh small{font-weight:400;color:var(--mut)}
 .thh .nb{color:var(--cy)}
 .thb{overflow:auto;padding:8px;display:flex;flex-direction:column;gap:5px;flex:1}
 .m{font-size:12.5px;padding:5px 8px;border-radius:9px;max-width:94%;white-space:pre-wrap;word-break:break-word;line-height:1.35}
 .m small{opacity:.55;font-size:10.5px;margin-right:4px}
-.mi{background:#132a3d;align-self:flex-start}
-.mo{background:#20283a;align-self:flex-end}
+.mi{background:#2a2117;align-self:flex-start}
+.mo{background:#342a1a;align-self:flex-end}
 .ms{background:#3a3016;align-self:center;font-style:italic;color:#ffe4a3}
 .rep{display:flex;gap:5px;padding:7px;border-top:1px solid var(--line)}
 .rep input{margin:0}
 /* telegram-style chat nav */
 .nav{display:flex;flex-direction:column;gap:12px;max-height:62vh;overflow:auto}
 .plg{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--pan2)}
-.plh{display:flex;align-items:center;gap:8px;padding:8px 11px;background:#101a29;border-bottom:1px solid var(--line)}
+.plh{display:flex;align-items:center;gap:8px;padding:8px 11px;background:#17120b;border-bottom:1px solid var(--line)}
 .plh .pnm{font-weight:700}
 .plh .pseen{margin-left:auto;font-size:11px;color:var(--mut)}
 .ubadge{background:var(--cy);color:#06101d;font-size:11px;font-weight:700;border-radius:999px;padding:0 7px;line-height:17px;min-width:17px;text-align:center}
-.crow{display:flex;align-items:center;gap:10px;padding:8px 11px;cursor:pointer;border-top:1px solid #1b2436}
-.crow:hover{background:#17212f}
-.crow.new{background:#0f2330}
+.crow{display:flex;align-items:center;gap:10px;padding:8px 11px;cursor:pointer;border-top:1px solid #2a2318}
+.crow:hover{background:#231c13}
+.crow.new{background:#2a2213}
 .cav{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;color:#06101d;font-size:13px}
 .cmid{display:flex;flex-direction:column;min-width:0;flex:1}
 .cnm{font-weight:600;font-size:13px}
@@ -205,12 +205,14 @@ label small,.mut{color:var(--mut)}
 .cvr{display:flex;gap:7px;margin-top:10px}
 .cvr textarea{margin:0;resize:vertical}
 .ndet{margin-top:10px;padding:9px 12px;background:var(--pan2);border:1px solid var(--line);border-radius:10px;font-size:12.5px}
+svg g[data-node]{transition:opacity .12s}svg g[data-node]:hover{opacity:.78}
+*::-webkit-scrollbar{width:10px;height:10px}*::-webkit-scrollbar-thumb{background:#3a3020;border-radius:6px}*::-webkit-scrollbar-track{background:transparent}
 /* events */
 .chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
 .chip{background:var(--pan2);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:4px 11px;cursor:pointer;font-size:12.5px}
 .chip.on{background:var(--blue);color:#06101d;border-color:var(--blue);font-weight:600}
 #evlist{max-height:60vh;overflow:auto;font-size:12.5px}
-.l{padding:4px 0;border-bottom:1px solid #1b2436;display:flex;gap:7px}
+.l{padding:4px 0;border-bottom:1px solid #2a2318;display:flex;gap:7px}
 .l small{color:var(--mut);flex-shrink:0}
 .l b{flex-shrink:0}
 .k-in b{color:var(--mut)}.k-out b{color:var(--blue)}.k-say b{color:var(--amb)}
@@ -369,8 +371,8 @@ function renderTop(){
 function render(){renderTop();if(TAB==='pult')renderPult();else renderStory()}
 
 // ---------- общие помощники ----------
-function avcol(b){const c={alina:'#4a9eff',viktor:'#ff5d6c',kostya:'#f1b24a',gosha:'#36d6ff',lera:'#b98bff',nino:'#35c46b',ira:'#e5603a',tamara:'#2bb8a3',natalya:'#d7263d',zurab:'#7a86ff',dima:'#4f9cf0',gela:'#c9a227',detective:'#9aa7bd',eka:'#ff8fab'};return c[b]||'#3a4559'}
-function liveLane(y){return y<170?'#4f9cf0':y<250?'#b98bff':y<330?'#ff5d6c':y<470?'#2bb8a3':'#f1b24a'}
+function avcol(b){const c={alina:'#d1a23e',viktor:'#c1483f',kostya:'#cf7b3a',gosha:'#5fa08a',lera:'#8a6fae',nino:'#5fae6a',ira:'#c96a3a',tamara:'#5f9e9e',natalya:'#c14b7a',zurab:'#9a8f5a',dima:'#5f87b0',gela:'#b08a3a',detective:'#9a8f7d',eka:'#c77fa0'};return c[b]||'#6b5e48'}
+function liveLane(y){return y<170?'#d1a23e':y<250?'#8a6fae':y<330?'#c1483f':y<470?'#5fa08a':'#cf7b3a'}
 
 // единый рендер дерева (плашки, подсветка, раскрытие по клику)
 function drawTree(cfg){
@@ -378,24 +380,29 @@ function drawTree(cfg){
  const WD=l=>Math.max(96,String(l).length*6.7+22);
  const N={};
  cfg.nodes.forEach(n=>{const w=WD(n.label);const cx=coord==='center'?n.x:n.x+w/2;const cy=coord==='center'?n.y:n.y+15;N[n.id]={id:n.id,label:n.label,d:n.d||'',lane:n.lane,w,cx,cy};NODEMAP[n.id]={label:n.label,d:n.d||''}});
+ // авто-размер холста, чтобы ничего не обрезалось и долистывалось до конца
+ let maxX=600,maxY=340;
+ Object.values(N).forEach(o=>{if(o.cx+o.w/2>maxX)maxX=o.cx+o.w/2;if(o.cy+15>maxY)maxY=o.cy+15;});
+ (cfg.bands||[]).forEach(B=>{if(cfg.bandStyle==='rect'&&(B.y+(B.h||0))>maxY)maxY=B.y+(B.h||0);});
+ const CW=Math.ceil(maxX+36),CH=Math.ceil(maxY+24);
  let bands='';
  (cfg.bands||[]).forEach(B=>{
-  if(cfg.bandStyle==='rect'){const c=B.color||'#888';bands+='<rect x="0" y="'+B.y+'" width="'+(cfg.w||1260)+'" height="'+B.h+'" fill="'+c+'" opacity="0.06" rx="10"/><text x="10" y="'+(B.y+17)+'" font-size="11" fill="'+c+'" font-weight="700" letter-spacing="1" opacity="0.85">'+esc(B.label)+'</text>';}
-  else{bands+='<text x="6" y="'+(B.y-14)+'" font-size="11" fill="#4a586d" letter-spacing="1.5">'+esc(B.label)+'</text><line x1="0" y1="'+(B.y-4)+'" x2="'+(cfg.w||1240)+'" y2="'+(B.y-4)+'" stroke="#1c2430" stroke-width="1" stroke-dasharray="3 7"/>';}
+  if(cfg.bandStyle==='rect'){const c=B.color||'#888';bands+='<rect x="0" y="'+B.y+'" width="'+CW+'" height="'+B.h+'" fill="'+c+'" opacity="0.07" rx="10"/><text x="12" y="'+(B.y+17)+'" font-size="11" fill="'+c+'" font-weight="700" letter-spacing="1" opacity="0.9">'+esc(B.label)+'</text>';}
+  else{bands+='<text x="6" y="'+(B.y-14)+'" font-size="11" fill="#8a7f6d" letter-spacing="1.5">'+esc(B.label)+'</text><line x1="0" y1="'+(B.y-4)+'" x2="'+CW+'" y2="'+(B.y-4)+'" stroke="#2a2318" stroke-width="1" stroke-dasharray="3 7"/>';}
  });
  const lit=cfg.lit;
- const edge=(a,b,dash)=>{const A=N[a],Bn=N[b];if(!A||!Bn)return'';const x1=A.cx+A.w/2,y1=A.cy,x2=Bn.cx-Bn.w/2,y2=Bn.cy,mx=(x1+x2)/2;const on=lit&&lit(a)&&lit(b);return '<path d="M '+x1+' '+y1+' C '+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'" fill="none" stroke="'+(on?'#35c46b':(dash?'#5a6678':'#2b3444'))+'" stroke-width="'+(on?2.4:(dash?1.3:1.6))+'"'+(dash?' stroke-dasharray="4 6"':'')+'/>';};
+ const edge=(a,b,dash)=>{const A=N[a],Bn=N[b];if(!A||!Bn)return'';const x1=A.cx+A.w/2,y1=A.cy,x2=Bn.cx-Bn.w/2,y2=Bn.cy,mx=(x1+x2)/2;const on=lit&&lit(a)&&lit(b);return '<path d="M '+x1+' '+y1+' C '+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'" fill="none" stroke="'+(on?'#35c46b':(dash?'#5a4c38':'#473c2c'))+'" stroke-width="'+(on?2.4:(dash?1.3:1.6))+'"'+(dash?' stroke-dasharray="4 6"':'')+'/>';};
  const edges=(cfg.edges||[]).map(e=>edge(e[0],e[1],false)).join('')+(cfg.cross||[]).map(e=>edge(e[0],e[1],true)).join('');
- const nodes=cfg.nodes.map(n=>{const o=N[n.id],on=lit?lit(n.id):null,c=cfg.accent?cfg.accent(n):'#3a4559';
-  const brd=lit?(on?'#35c46b':'#2b3444'):c;const txt=lit?(on?'#e8eff7':'#6b7a90'):'#dfe6f0';const sel=SELNODE===n.id;
+ const nodes=cfg.nodes.map(n=>{const o=N[n.id],on=lit?lit(n.id):null,c=cfg.accent?cfg.accent(n):'#6b5e48';
+  const brd=lit?(on?'#5fae6a':'#473c2c'):c;const txt=lit?(on?'#f3ead9':'#9a8f7d'):'#ece4d6';const sel=SELNODE===n.id;
   return '<g data-node="'+esc(n.id)+'" style="cursor:pointer">'+
-   '<rect x="'+(o.cx-o.w/2)+'" y="'+(o.cy-15)+'" width="'+o.w+'" height="30" rx="8" fill="#171c26" stroke="'+(sel?'#36d6ff':brd)+'" stroke-width="'+(sel?2.8:(on?2.4:1.7))+'"'+(on?' filter="url(#glw)"':'')+'/>'+
+   '<rect x="'+(o.cx-o.w/2)+'" y="'+(o.cy-15)+'" width="'+o.w+'" height="30" rx="8" fill="'+(on?'#1f2a1c':'#241e16')+'" stroke="'+(sel?'#e0a94a':brd)+'" stroke-width="'+(sel?2.8:(on?2.4:1.7))+'"'+(on?' filter="url(#glw)"':'')+'/>'+
    '<rect x="'+(o.cx-o.w/2)+'" y="'+(o.cy-15)+'" width="5" height="30" rx="2" fill="'+c+'"/>'+
    '<text x="'+(o.cx-o.w/2+14)+'" y="'+(o.cy+4)+'" font-size="12.5" fill="'+txt+'" font-family="sans-serif">'+esc(n.label)+'</text></g>';}).join('');
  const sn=SELNODE&&NODEMAP[SELNODE];
  const det=sn?('<b>'+esc(NODEMAP[SELNODE].label)+'</b>'+(NODEMAP[SELNODE].d?' - '+esc(NODEMAP[SELNODE].d):'')):'<span class="mut">нажми на узел, чтобы раскрыть детали</span>';
  return '<div class="card wide"><h3>'+esc(cfg.title)+(cfg.sub?' <small>'+esc(cfg.sub)+'</small>':'')+'</h3>'+
-  '<div style="overflow-x:auto;overflow-y:hidden"><svg viewBox="0 0 '+(cfg.vb||'1260 600')+'" style="width:100%;min-width:'+(cfg.minw||1040)+'px;height:auto">'+
+  '<div style="overflow:auto;max-height:66vh;border:1px solid var(--line);border-radius:10px;background:var(--pan2);padding:6px"><svg viewBox="0 0 '+CW+' '+CH+'" style="width:'+CW+'px;max-width:none;height:auto;display:block">'+
   '<defs><filter id="glw" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
   bands+edges+nodes+'</svg></div><div id="ndet" class="ndet">'+det+'</div></div>';
 }
@@ -448,7 +455,7 @@ function applyPQ(){document.querySelectorAll('.plg').forEach(g=>{g.style.display
 
 function renderBots(){
  const rows=Object.keys(NAMES).filter(r=>r!=='panel').map(r=>{const u=S.bots&&S.bots[r],slot=SLOTMAP[r]||'—';
-  return '<div style="display:flex;gap:12px;align-items:center;padding:5px 2px;border-bottom:1px solid #1c2733;font-size:13px"><b style="min-width:84px">'+esc(nm(r))+'</b><span class="mut" style="min-width:64px">'+slot+'</span><span>'+(u?'@'+esc(u):'<span style="color:#d9534f">не настроен</span>')+'</span></div>'}).join('');
+  return '<div style="display:flex;gap:12px;align-items:center;padding:5px 2px;border-bottom:1px solid #2a2318;font-size:13px"><b style="min-width:84px">'+esc(nm(r))+'</b><span class="mut" style="min-width:64px">'+slot+'</span><span>'+(u?'@'+esc(u):'<span style="color:#d7352f">не настроен</span>')+'</span></div>'}).join('');
  return '<div class="card wide"><h3>Боты <small>персонаж · слот char_N · @username — карта для настройки</small></h3>'+rows+'</div>';
 }
 // ---- Сюжеты: дизайн-деревья других дел (статические карты) ----
@@ -490,18 +497,18 @@ const SCENARIOS={
    {id:'start',x:40,y:250,lane:'start',label:'Павел пропал (версия: сбежал)',d:'Снаружи выглядит иначе; игроки распутывают настоящую схему.'},
    {id:'i1',x:270,y:40,lane:'insur',label:'Груз застрахован выше нормы',d:'Страховка завышена перед рейсом.'},
    {id:'i2',x:510,y:40,lane:'insur',label:'Выплата по «ограблению»',d:'Инсценированное ограбление дало выплату.'},
-   {id:'I',x:990,y:40,lane:'insur',label:'Афёра со страховкой',d:'Вывод линии страховки.'},
+   {id:'I',x:950,y:40,lane:'insur',label:'Афёра со страховкой',d:'Вывод линии страховки.'},
    {id:'m1',x:270,y:165,lane:'marseille',label:'Ограбление в Марселе',d:'Где «украли» груз.'},
    {id:'m2',x:510,y:165,lane:'marseille',label:'Грабителей наняли',d:'Исполнители по заказу.'},
    {id:'m3',x:750,y:165,lane:'marseille',label:'Требуют ещё',d:'Вышли из-под контроля, вымогают.'},
-   {id:'M',x:990,y:165,lane:'marseille',label:'Наёмники вне контроля',d:'Держат заказчика на крючке.'},
+   {id:'M',x:950,y:165,lane:'marseille',label:'Наёмники вне контроля',d:'Держат заказчика на крючке.'},
    {id:'p1',x:270,y:262,lane:'witness',label:'Павел заметил неладное',d:'Увидел, что коллега замешан.'},
    {id:'p2',x:510,y:262,lane:'witness',label:'Коллега в деле',d:'Работник Павла участвует в схеме.'},
-   {id:'P',x:990,y:262,lane:'witness',label:'Павла убрали как свидетеля',d:'Он стал опасен.'},
+   {id:'P',x:950,y:262,lane:'witness',label:'Павла убрали как свидетеля',d:'Он стал опасен.'},
    {id:'o1',x:270,y:366,lane:'owner',label:'Владелец напуган',d:'Его же наёмники давят на него.'},
    {id:'o2',x:510,y:366,lane:'owner',label:'Он всё организовал',d:'Заказчик афёры.'},
-   {id:'O',x:990,y:366,lane:'owner',label:'Виновен владелец фирмы',d:'Организатор.'},
-   {id:'fin',x:1120,y:250,lane:'fin',label:'ФИНАЛ: владелец + судьба Павла',d:'Кто организовал и что с Павлом.'}],
+   {id:'O',x:950,y:366,lane:'owner',label:'Виновен владелец фирмы',d:'Организатор.'},
+   {id:'fin',x:1180,y:200,lane:'fin',label:'ФИНАЛ: владелец + судьба Павла',d:'Кто организовал и что с Павлом.'}],
   edges:[['start','i1'],['i1','i2'],['i2','I'],['start','m1'],['m1','m2'],['m2','m3'],['m3','M'],['start','p1'],['p1','p2'],['p2','P'],['start','o1'],['o1','o2'],['o2','O'],['I','fin'],['M','fin'],['P','fin'],['O','fin']],
   cross:[['I','M'],['M','O'],['P','O'],['I','O']]},
  cham2:{title:'Камуфляж (Хамелеон, акт 2)',sub:'идея зафиксирована, детальная карта не построена',
@@ -519,7 +526,7 @@ const SCENARIOS={
    {id:'next',x:760,y:60,lane:'cham',label:'Дальше: расписать линии',d:'Нужно: место, механика ловушки на подпись, 4-5 линий, двойной финал.'}],
   edges:[['start','mech'],['mech','next']],cross:[]}
 };
-const LANECOL={time:'#4f9cf0',imp:'#b06cf0',ali:'#2bb8a3',frame:'#e5603a',cham:'#d7263d',route:'#4f9cf0',cargo:'#b06cf0',people:'#2bb8a3',stage2:'#e5603a',insur:'#b06cf0',marseille:'#e5603a',witness:'#2bb8a3',owner:'#4f9cf0',fin:'#2fbf71',start:'#c9a227'};
+const LANECOL={time:'#5f87b0',imp:'#8a6fae',ali:'#5fa08a',frame:'#c1483f',cham:'#d7352f',route:'#5f87b0',cargo:'#8a6fae',people:'#5fa08a',stage2:'#c1483f',insur:'#8a6fae',marseille:'#cf7b3a',witness:'#5fa08a',owner:'#5f87b0',fin:'#5fae6a',start:'#d1a23e'};
 function renderStory(){
  const btn=(k,lbl,tag)=>'<button class="tbtn'+(CUR_SC===k?' on':'')+'" data-act="scenario" data-v="'+k+'">'+esc(lbl)+(tag?' <small style="opacity:.6">'+esc(tag)+'</small>':'')+'</button>';
  const group=(title,inner)=>'<div style="margin-bottom:12px"><div style="font-size:11px;letter-spacing:1.5px;color:var(--mut);font-weight:700;margin-bottom:7px">'+esc(title)+'</div><div style="display:flex;gap:7px;flex-wrap:wrap">'+inner+'</div></div>';
