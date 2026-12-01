@@ -400,7 +400,7 @@ function renderBots(){
 }
 // ---- Сюжеты: дизайн-деревья других дел (статические карты) ----
 const SCENARIOS={
- chameleon:{title:'Хамелеон (оправдать невиновного)',sub:'дизайн-карта, 5 линий; живые данные появятся после сборки дела',
+ chameleon:{title:'Безупречное дело (Хамелеон, акт 1)',sub:'дизайн-карта, 5 линий; живые данные появятся после сборки дела',
   lanes:[{y:16,h:120,lane:'time',t:'ВРЕМЯ - когда умер'},{y:150,h:86,lane:'imp',t:'ИМПЕРСОНАЦИЯ'},{y:250,h:86,lane:'ali',t:'АЛИБИ ЙОНАША'},{y:350,h:100,lane:'frame',t:'ПОДСТАВА (улики полиции)'},{y:462,h:100,lane:'cham',t:'ХАМЕЛЕОН'}],
   nodes:[
    {id:'start',x:40,y:280,lane:'start',label:'Йонаш арестован',d:'Премиса: вас нанял адвокат, дело закрыли слишком быстро.'},
@@ -424,7 +424,7 @@ const SCENARIOS={
    {id:'d_mot',x:480,y:390,lane:'frame',label:'Мотив != присутствие',d:'Ссора есть у многих.'},
    {id:'D',x:920,y:390,lane:'frame',label:'Подстава разобрана',d:'Улики против Йонаша рушатся.'},
    {id:'e_guest',x:260,y:490,lane:'cham',label:'Гость Х фальшивый',d:'Рекомендации и фото поддельные.'},
-   {id:'e_dis',x:480,y:490,lane:'cham',label:'Разные образы на камерах',d:'Официант и гость - один человек.'},
+   {id:'e_dis',x:480,y:490,lane:'cham',label:'Свидетели видят разных людей',d:'Он был несколькими за вечер (официант, гость, курьер) - потому описания расходятся.'},
    {id:'e_acc',x:700,y:490,lane:'cham',label:'Доступ к халату/камере',d:'Только он мог всё подделать.'},
    {id:'E',x:920,y:490,lane:'cham',label:'Это Хамелеон',d:'Ускользает - задел на серию.'},
    {id:'fin',x:1090,y:280,lane:'fin',label:'ФИНАЛ: оправдан + вскрыт',d:'Лучшая концовка.'}],
@@ -465,7 +465,7 @@ function designTreeSVG(sc){
  return '<div style="overflow-x:auto"><svg viewBox="0 0 1260 580" style="width:100%;min-width:1100px;height:auto">'+lanes+edges+nodes+'</svg></div>';
 }
 function renderStory(){
- const list=[['wedding','Свадьба (живое)'],['chameleon','Хамелеон (дизайн)'],['driver','Водитель (черновик)']];
+ const list=[['wedding','Семейное дело (живое)'],['chameleon','Безупречное дело (дизайн)'],['driver','Водитель (черновик)']];
  const sel=list.map(a=>'<button class="tbtn'+(CUR_SC===a[0]?' on':'')+'" data-act="scenario" data-v="'+a[0]+'">'+a[1]+'</button>').join(' ');
  let tree;
  if(CUR_SC==='wedding'){tree=renderTree();}
