@@ -1,6 +1,6 @@
 // Панель ведущего: /api/admin?key=ADMIN_KEY. Движок v2: состояние активного дела (g:<дело>:*).
 import { io } from '../engine/io.js';
-import { activeCase } from '../engine/cases.js';
+import { activeCase, allCases } from '../engine/cases.js';
 import * as E from '../engine/core.js';
 import { PIECES } from '../cases/family/chars.js';
 
@@ -26,9 +26,16 @@ async function state(C) {
   const bots = {};
   for (const [role, u] of Object.entries(names)) if (u) bots[role] = u;
   const factList = Object.entries(C.facts).map(([id, f]) => ({ id, label: f.label, branch: f.branch, terminal: !!f.terminal, open: v.facts.has(id) }));
-  const pieces = (C.id === 'family' ? PIECES : []).map(([id, label]) => ({ id, label, open: v.facts.has(id) }));
+  const pieces = (C.finale?.checklist || (C.id === 'family' ? PIECES : [])).map(([id, label]) => ({ id, label, open: v.facts.has(id) }));
+  const host = C.finale?.from || Object.keys(C.chars).find((x) => C.chars[x].relayToMain) || Object.keys(C.chars)[0];
+  const roleNames = { panel: 'Ведущий' };
+  for (const [x, ch] of Object.entries(C.chars)) roleNames[x] = (ch.short || ch.name || x).split(' ')[0];
+  let unlocked = null;
+  try { unlocked = C.finale?.decide ? C.finale.decide(v, true) : null; } catch { unlocked = null; }
+  const readyLine = C.finale?.panelLine ? C.finale.panelLine(v) : null;
   return {
     caseId: C.id, caseTitle: C.title, factList, pieces, endings: Object.keys(C.finale?.endings || {}),
+    cases: allCases().map((x) => ({ id: x.id, title: x.title })), host, roleNames, unlocked, readyLine, endingLabels: C.finale?.labels || {},
     trust, blocked, given: [...v.given], flags: [...v.flags], main, guests, outbox: outN, bots, botChats,
     chats: Object.entries(E.toObj(chatsRaw)).map(([id, x]) => ({ id, ...JSON.parse(x) })), cfg: E.toObj(cfgRaw),
     final: { confessed: v.facts.has('confessed'), dimaOpen: v.facts.has('dima_found'), published: v.facts.has('published'), leak: v.facts.has('leak') },
@@ -67,6 +74,7 @@ export default async function handler(req, res) {
       }
       if (op === 'guests') await r('SET', k('chat:guests'), b.chat);
       if (op === 'reset') await E.resetGame(C);
+      if (op === 'case' && allCases().some((x) => x.id === b.id)) await r('SET', 'g:active', b.id);
       if (op === 'cfg') { for (const x of ['llm_order', 'groq_model']) { if (b[x]) await r('HSET', 'g:cfg', x, String(b[x]).trim()); else await r('HDEL', 'g:cfg', x); } }
       if (op === 'fact') {
         if (b.on) await E.addFact(C, b.id, 'panel'); else { await r('SREM', k('facts'), b.id); await E.log(C, 'fact', 'panel', `закрыт вручную: ${b.id}`); }
@@ -319,7 +327,8 @@ let OPEN=null,DRAFT={},PQ='',NODEMAP={},SELNODE=null,JUSTOPENED=false;
 function esc(s){return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
 function el(id){return document.getElementById(id)}
 function hm(t){return new Date(t).toLocaleTimeString().slice(0,5)}
-function nm(b){return NAMES[b]||b}
+function H2(){return (S&&S.host)||'alina'}
+function nm(b){return (S&&S.roleNames&&S.roleNames[b])||NAMES[b]||b}
 function cname(id){const c=(S.chats||[]).find(x=>String(x.id)===String(id));return c?(c.title||'').replace('личка: ',''):id}
 function tlev(v){return v>=7?'tl2':(v>=4?'tl1':'tl0')}
 function ago(t){if(!t)return'';const m=Math.round((Date.now()-t)/60000);return m<1?'только что':(m+' мин назад')}
@@ -550,15 +559,16 @@ function renderPult(){
  const has=k=>(S.given||[]).includes(k);
  const evlist=(S.pieces||[]).map(p=>'<div class="ev '+(p.open?'has':'no')+'"><span class="bx">'+(p.open?'✓':'')+'</span>'+esc(p.label)+'</div>').join('');
  const extra=S.given||[];
- const F=S.final||{};const EN={bad:'Плохая (утечка)',bad_time:'Плохая (не успели)',good:'Хорошая',best:'Лучшая'};
- let unlocked=F.leak?'bad':(F.published&&F.confessed?'best':(F.published?'good':'bad_time'));
- const ready='Кусков у Эки: <b>'+(S.pieces||[]).filter(p=>p.open).length+'</b>/4 · опубликовано: <b>'+(F.published?'да':'нет')+'</b><br>признание Алины: <b>'+(F.confessed?'да':'нет')+'</b> · Дима найден: <b>'+(F.dimaOpen?'да':'нет')+'</b> · утечка места: <b>'+(F.leak?'ДА':'нет')+'</b>';
+ const F=S.final||{};const EN=Object.assign({bad:'Плохая (утечка)',bad_time:'Плохая (не успели)',good:'Хорошая',best:'Лучшая'},S.endingLabels||{});
+ let unlocked=S.unlocked||(F.leak?'bad':(F.published&&F.confessed?'best':(F.published?'good':'bad_time')));
+ const H=S.host||'alina',HN=nm(H);
+ const ready=S.readyLine||'Кусков у Эки: <b>'+(S.pieces||[]).filter(p=>p.open).length+'</b>/4 · опубликовано: <b>'+(F.published?'да':'нет')+'</b><br>признание Алины: <b>'+(F.confessed?'да':'нет')+'</b> · Дима найден: <b>'+(F.dimaOpen?'да':'нет')+'</b> · утечка места: <b>'+(F.leak?'ДА':'нет')+'</b>';
  const leaks=(S.leaks||[]).length?S.leaks.map(l=>'<div class="leak"><small>'+hm(l.t)+'</small> '+esc(l.text)+'</div>').join(''):'<span class="mut">пока нет</span>';
  const fbtn=w=>'<button class="'+(w===unlocked?'':'sec')+'" data-act="ending" data-v="'+w+'">'+(EN[w]||w)+'</button>';
 
  // чаты-группы
- const alinaIn=(S.botChats.alina||[]).map(String);
- const chats=S.chats.filter(c=>c.type!=='private').map(c=>{const here=alinaIn.includes(String(c.id));return '<div style="margin:8px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+esc(c.title||c.id)+' <small class="mut">#'+esc(c.id)+'</small> <small style="color:'+(here?'var(--grn)':'var(--red)')+'">'+(here?'Алина в чате':'Алины тут нет')+'</small> <button class="sec mini" data-act="forget" data-chat="'+c.id+'">×</button> '+(c.id==S.main?'<span class="pill good">основной</span>':'<button class="mini" data-act="start" data-chat="'+c.id+'">Начать игру</button>')+(c.id==S.guests?' <span class="pill best">гости</span>':' <button class="sec mini" data-act="guests" data-chat="'+c.id+'">чат гостей</button>')+'</div>';}).join('')||'<span class="mut">пока нет</span>';
+ const alinaIn=(S.botChats[H]||[]).map(String);
+ const chats=S.chats.filter(c=>c.type!=='private').map(c=>{const here=alinaIn.includes(String(c.id));return '<div style="margin:8px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+esc(c.title||c.id)+' <small class="mut">#'+esc(c.id)+'</small> <small style="color:'+(here?'var(--grn)':'var(--red)')+'">'+(here?HN+' в чате':HN+' нет в чате')+'</small> <button class="sec mini" data-act="forget" data-chat="'+c.id+'">×</button> '+(c.id==S.main?'<span class="pill good">основной</span>':'<button class="mini" data-act="start" data-chat="'+c.id+'">Начать игру</button>')+(c.id==S.guests?' <span class="pill best">гости</span>':' <button class="sec mini" data-act="guests" data-chat="'+c.id+'">чат гостей</button>')+'</div>';}).join('')||'<span class="mut">пока нет</span>';
 
  el('main').innerHTML=
   drawTree(liveTreeCfg())+
@@ -567,8 +577,8 @@ function renderPult(){
    '<div class="card"><h3>Улики и финал</h3>'+evlist+(extra.length?'<div class="mut" style="font-size:11.5px;margin-top:6px">выдано: '+extra.map(esc).join(', ')+'</div>':'')+'<hr><div class="ready">'+ready+'</div><div style="margin-top:8px">Сейчас выходит: <span class="pill '+unlocked+'">'+(EN[unlocked]||unlocked)+'</span></div>'+(S.endings||[]).map(fbtn).join('')+'</div>'+
    '<div class="card"><h3>Утечки Виктору <small>темная механика</small></h3>'+leaks+'</div>'+
    '<div class="card"><h3>Факты <small>ручное вмешательство</small></h3><div style="max-height:260px;overflow:auto">'+(S.factList||[]).map(f=>'<div style="margin:3px 0"><button class="mini '+(f.open?'':'sec')+'" data-act="fact" data-id="'+f.id+'" data-on="'+(f.open?0:1)+'">'+(f.open?'✓':'+')+'</button> <small>'+esc(f.branch)+'</small> '+esc(f.label)+'</div>').join('')+'</div><p class="mut" style="font-size:12px">Факты открываются сами по ходу игры. Кнопки: открыть или закрыть вручную.</p></div>'+
-   '<div class="card"><h3>Алина -> главный чат</h3>'+(S.main?'<textarea id="stx" rows="3" placeholder="сообщение от Алины в общий чат"></textarea><button data-act="sayalina">Отправить Алиной</button>':'<span class="mut">главный чат не назначен: добавь Алину в группу, напиши там, затем «Начать игру».</span>')+'<p class="mut" style="font-size:12px">Остальным персонажам пиши через раздел «Чаты» выше.</p></div>'+
-   '<div class="card"><h3>Группы и старт</h3>'+chats+'<p class="mut" style="font-size:12px">Добавь Алину в группу, напиши там, группа появится. Затем «Начать игру».</p></div>'+
+   '<div class="card"><h3>'+esc(HN)+' -> главный чат</h3>'+(S.main?'<textarea id="stx" rows="3" placeholder="сообщение в общий чат"></textarea><button data-act="sayalina">Отправить: '+esc(HN)+'</button>':'<span class="mut">главный чат не назначен: добавь бота '+esc(HN)+' в группу, напиши там, затем «Начать игру».</span>')+'<p class="mut" style="font-size:12px">Остальным персонажам пиши через раздел «Чаты» выше.</p></div>'+
+   '<div class="card"><h3>Группы и старт</h3><div style="margin-bottom:8px">Дело: '+(S.cases||[]).map(c=>'<button class="mini '+(c.id===S.caseId?'':'sec')+'" data-act="setcase" data-id="'+c.id+'">'+esc(c.title)+'</button>').join(' ')+'</div>'+chats+'<p class="mut" style="font-size:12px">Добавь бота '+esc(HN)+' в группу, напиши там, группа появится. Затем «Начать игру». Смена дела не трогает состояние другого дела.</p></div>'+
    '<div class="card"><h3>Модели <small>без пересборки</small></h3><label><small>Порядок (gemini, groq, mistral, claude)</small><input id="c1" placeholder="groq"></label><label><small>Модели Groq через запятую</small><input id="c2" placeholder="openai/gpt-oss-120b,openai/gpt-oss-20b"></label><button data-act="cfg">Сохранить</button> <small id="cenv" class="mut"></small></div>'+
    '<div class="card"><h3>Опасная зона</h3><p class="mut" style="font-size:12px">Перед реальной игрой нажми сброс: обнулит факты, доверие, историю, утечки.</p><button class="red" data-act="reset">Сбросить игру</button></div>'+
   '</div>'+
@@ -598,6 +608,7 @@ document.addEventListener('click',e=>{
  if(d.act==='fact'){post('fact',{id:d.id,on:d.on==='1'});return}
  if(d.act==='unblock'){post('unblock',{bot:d.bot,chat:d.chat||''});return}
  if(d.act==='unblockall'){post('unblockall',{});return}
+ if(d.act==='setcase'){if(confirm('Переключить активное дело? Боты начнут играть за другое дело.'))post('case',{id:d.id});return}
  if(d.act==='start'){if(confirm('Начать игру в этом чате?'))post('start',{chat:d.chat});return}
  if(d.act==='forget'){if(confirm('Убрать чат из списка?'))post('forget',{chat:d.chat});return}
  if(d.act==='delplayer'){if(confirm('Удалить игрока '+(cname(d.chat)||d.chat)+'? Доверие, история и статус будут стерты.'))post('delplayer',{chat:d.chat});return}
@@ -605,7 +616,7 @@ document.addEventListener('click',e=>{
  if(d.act==='reset'){if(confirm('Сбросить игру? Факты, доверие, история, утечки удалятся.'))post('reset',{});return}
  if(d.act==='ending'){if(confirm('Отправить концовку в общий чат?'))post('ending',{which:d.v});return}
  if(d.act==='cfg'){post('cfg',{llm_order:el('c1').value,groq_model:el('c2').value});return}
- if(d.act==='sayalina'){const t=el('stx');if(!t.value.trim()||!S.main)return;const v=t.value;post('say',{bot:'alina',chat:S.main,text:v}).then(()=>{t.value=''});return}
+ if(d.act==='sayalina'){const t=el('stx');if(!t.value.trim()||!S.main)return;const v=t.value;post('say',{bot:H2(),chat:S.main,text:v}).then(()=>{t.value=''});return}
  if(d.act==='sayrep'){const inp=el('cdraft');if(!inp||!inp.value.trim())return;const v=inp.value;const key=d.bot+'|'+d.chat;DRAFT[key]='';inp.value='';post('say',{bot:d.bot,chat:d.chat,text:v});return}
 });
 document.addEventListener('change',e=>{

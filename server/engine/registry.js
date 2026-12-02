@@ -2,7 +2,12 @@
 import { io } from './io.js';
 
 const CASES = {};
-export function register(C) { CASES[C.id] = C; }
+// slot -> роли этого слота во всех делах: токен бота можно положить под именем роли любого дела (TG_ALINA для char_1)
+export const SLOT_ROLES = {};
+export function register(C) {
+  CASES[C.id] = C;
+  for (const [slot, role] of Object.entries(C.slots || {})) (SLOT_ROLES[slot] ||= new Set()).add(role);
+}
 export function allCases() { return Object.values(CASES); }
 export function caseById(id) { return CASES[id] || null; }
 

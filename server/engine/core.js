@@ -1,6 +1,7 @@
 // Ядро движка Red Thread v2: общее для всех дел. Дело (cases/<id>/case.js) даёт персонажей, факты,
 // предметы, события, финал и серверные правила; ядро ведёт состояние, переписку, модель, очередь и финал.
 import { io } from './io.js';
+import { SLOT_ROLES } from './registry.js';
 import { ok } from './cond.js';
 import { sanitize, parse, hasCJK, stripCJK, inboundText } from './text.js';
 
@@ -23,8 +24,13 @@ export function slotOf(C, role) {
 }
 export function tokenOf(C, role) {
   const slot = slotOf(C, role);
-  // токен слота (TG_CHAR_N), иначе по имени роли (TG_ALINA) - так Тим кладёт токены
-  return (slot && io.env['TG_' + slot.toUpperCase()]) || io.env['TG_' + role.toUpperCase()] || null;
+  // токен слота (TG_CHAR_N), иначе по имени роли (TG_ALINA) - так Тим кладёт токены;
+  // для следующих дел тот же бот: роль этого слота в любом другом деле (char_1 у «Дублера» берет TG_ALINA)
+  const env = (k) => io.env['TG_' + k.toUpperCase()];
+  if (slot && env(slot)) return env(slot);
+  if (env(role)) return env(role);
+  for (const other of SLOT_ROLES[slot] || []) if (env(other)) return env(other);
+  return null;
 }
 export async function tg(C, role, method, body = {}) {
   const t = tokenOf(C, role);

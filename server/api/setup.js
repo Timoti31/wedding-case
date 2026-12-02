@@ -1,4 +1,5 @@
 // Разовая настройка: /api/setup?key=ADMIN_KEY. Для активного дела узнаёт ники ботов по слотам и подключает вебхуки.
+// &names=1: еще и переименовывает ботов под персонажей активного дела (setMyName), при смене дела.
 import { activeCase } from '../engine/cases.js';
 import { tg, tokenOf, BASE } from '../engine/core.js';
 import { io } from '../engine/io.js';
@@ -19,7 +20,11 @@ export default async function handler(req, res) {
         allowed_updates: ['message', 'my_chat_member'],
         drop_pending_updates: true,
       });
-      out.push(`${slot} ${role}: ok @${me.username}${me.can_read_all_group_messages ? '' : ' (privacy не выключен, в группах ответит только на @)'}`);
+      let renamed = '';
+      if (req.query.names && C.chars[role]?.name) {
+        try { await tg(C, role, 'setMyName', { name: C.chars[role].name }); renamed = ` -> «${C.chars[role].name}»`; } catch (e) { renamed = ` (имя не сменилось: ${e.message})`; }
+      }
+      out.push(`${slot} ${role}: ok @${me.username}${renamed}${me.can_read_all_group_messages ? '' : ' (privacy не выключен, в группах ответит только на @)'}`);
     } catch (e) {
       out.push(`${slot} ${role}: ошибка: ${e.message}`);
     }
