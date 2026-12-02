@@ -64,11 +64,13 @@ test('полный кооп-прогон до лучшей концовки', as
   // Костя: голос 23:10 за обещание, второе голосовое за имя
   await say(S, 'kostya', 'обещаю, Алине не покажу');
   assert.ok((await facts()).has('voice_2310'));
+  // фото Гергети пришло само после документов Иры, без «кто сдал»
+  await E.tick(C);
+  assert.ok(S.take().some((x) => x.bot === 'kostya' && x.method === 'sendPhoto'), 'фото Гергети пришло');
+  // бонус: назвали Алину - второе голосовое
   await say(S, 'kostya', 'его сдала Алина, позвонила отцу');
   f = await facts();
   assert.ok(f.has('betrayer') && f.has('voice_0740'));
-  await E.tick(C);
-  assert.ok(S.take().some((x) => x.bot === 'kostya' && x.method === 'sendPhoto'), 'фото Гергети пришло');
 
   await say(S, 'gosha', 'на фото церковь на горе, снег');
   assert.ok((await facts()).has('place'));
@@ -85,9 +87,8 @@ test('полный кооп-прогон до лучшей концовки', as
   assert.ok(sent.some((x) => x.bot === 'zurab' && x.text.includes('@dima_bot')), 'Зураб дал контакт');
   assert.ok(sent.some((x) => x.bot === 'dima' && x.chat === 'MAIN'), 'Дима предупредил про Гелу');
 
-  await say(S, 'dima', 'алина позвонила отцу и сдала тебя');
-  assert.equal(await E.getTrust(C, 'dima', 'P1'), 6);
-  await say(S, 'dima', 'к дому приезжал гела по приказу виктора, машина у дома');
+  // у игроков скрин и признание Гелы: Диме достаточно любого сообщения
+  await say(S, 'dima', 'привет, мы от Зураба');
   assert.ok((await facts()).has('testimony'));
 
   // Лера -> Эка

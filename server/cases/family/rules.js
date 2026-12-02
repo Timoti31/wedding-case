@@ -2,6 +2,7 @@
 // признания ставит код. before: до модели (может открыть факт, чтобы персонаж уже знал; может ответить сам),
 // after: после модели (заменить ответ, выдать предмет), tag: служебные метки персонажей.
 import { PIECES } from './chars.js';
+import { sendKostyaPhoto } from './case.js';
 
 const TRAP = '/d/k7q2m';
 const TRAP_PANEL = '/x/k7q2m';
@@ -91,9 +92,10 @@ const before = async (ctx) => {
   }
 
   if (bot === 'dima') {
-    if (v.trust < 6 && /алин/.test(low) && /(отц|оте?ц|папе|папу|папа|виктор)/.test(low + ' ') && ALINA_BETRAYAL.test(low)) v.trust = 6;
-    if (v.trust < 6 && /алин/.test(low) && ALINA_BETRAYAL.test(low)) v.trust = 6;
-    if (v.trust >= 6 && !v.facts.has('testimony') && v.facts.has('gela_confessed') && /гел|машин|угрож|припугн|20[:.]?30|водител/.test(low)) {
+    // Дима верит тем, у кого реально есть скрин Иры (сервер это видит), или кто сам назвал предательство Алины
+    if (v.trust < 6 && (v.facts.has('alina_sms') || (/алин/.test(low) && ALINA_BETRAYAL.test(low)))) v.trust = 6;
+    // показания: когда у игроков есть и скрин, и признание Гелы; пересказывать Диме не обязательно
+    if (v.trust >= 6 && !v.facts.has('testimony') && v.facts.has('gela_confessed') && v.facts.has('alina_sms')) {
       await h.fact('testimony');
       v.facts.add('testimony');
       v.trust = 9;
@@ -147,6 +149,7 @@ const after = async (ctx) => {
   const { bot, h, low, v } = ctx;
 
   if (bot === 'kostya') {
+    if (v.vars.photo_pending && !v.given.has('gergeti')) { await h.setVar('photo_pending', ''); await sendKostyaPhoto(h, ctx.chat, 20000); }
     if (v.facts.has('betrayer') && !v.given.has('dima_0740') && /алин/.test(low) && ALINA_BETRAYAL.test(low)) {
       await h.trust(9);
       h.say('...значит, все-таки она');

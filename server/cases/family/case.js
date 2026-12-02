@@ -88,6 +88,11 @@ const contacts = {
 
 const sched = (h, ms, job) => h.schedule(ms * h.DF(), job);
 
+export async function sendKostyaPhoto(h, chat, ms) {
+  await sched(h, ms, { bot: 'kostya', chat, parts: ['ребят, мне только что с незнакомого номера пришло фото и одна подпись: «я живой. никому»', 'скидываю вам'], items: ['gergeti'] });
+  await h.schedule(ms * h.DF() + 9000, { bot: 'kostya', chat, parts: ['это он, точно он. где снято - без понятия, скиньте Гоше, он по фото вычислит место'] });
+}
+
 const events = [
   {
     id: 'viktor_hello', when: { facts: ['invoice'] },
@@ -113,14 +118,15 @@ const events = [
       for (const p of await h.players('viktor')) await sched(h, 6 * 60000, { bot: 'viktor', chat: p, parts: ['Буду краток.', 'Кто первым сообщит мне, где Дмитрий, получит 5000 долларов. Без вопросов.'] });
     },
   },
-  // бывший переход на этап 5: игроки назвали, что Диму сдала Алина -> через минуту Косте приходит фото
+  // ключевое событие - документы Иры (скрин 00:52): через минуту Косте приходит фото Димы.
+  // Назвать предателя вслух игроки не обязаны (на плейтесте забыли), поэтому фото от этого не зависит.
   {
-    id: 'kostya_photo', when: { facts: ['betrayer'] },
+    id: 'kostya_photo', when: { facts: ['alina_sms'] },
     run: async (h) => {
-      for (const p of await h.players('kostya')) {
-        await sched(h, 60000, { bot: 'kostya', chat: p, parts: ['ребят, мне только что с незнакомого номера пришло фото и одна подпись: «я живой. никому»', 'скидываю вам'], items: ['gergeti'] });
-        await h.schedule(60000 * h.DF() + 9000, { bot: 'kostya', chat: p, parts: ['это он, точно он. где снято - без понятия, скиньте Гоше, он по фото вычислит место'] });
-      }
+      const ps = await h.players('kostya');
+      // никто ещё не писал Косте: фото придёт первому, кто напишет (правило Кости)
+      if (!ps.length) { await h.setVar('photo_pending', 1); return; }
+      for (const p of ps) await sendKostyaPhoto(h, p, 60000);
     },
   },
   {
