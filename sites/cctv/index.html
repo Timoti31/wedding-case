@@ -3,189 +3,243 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CCTV · ул. Нуцубидзе, 14</title>
+<title>NVR Web · Нуцубидзе 14</title>
 <!-- Red Thread -->
 <style>
-  :root{--bg:#0a0c10;--panel:#11151c;--line:#232a35;--txt:#c9d2de;--mut:#6b7686;--accent:#19c37d;--red:#e5484d}
+  :root{--bg:#121417;--panel:#1a1d22;--line:#2a2f37;--txt:#c8ced6;--mut:#737c88;--acc:#3d8bfd;--red:#e5484d;--grn:#2fbf71}
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  .wrap{max-width:760px;margin:0 auto;padding:16px}
-  .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
-  .head b{font-size:13px;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
-  .rec{display:flex;align-items:center;gap:6px;color:var(--red);font-size:12px;letter-spacing:.1em}
-  .rec i{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block;animation:bl 1.4s infinite}
-  @keyframes bl{50%{opacity:.25}}
-  .screen{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000;aspect-ratio:16/10}
-  .screen svg{display:block;width:100%;height:100%}
-  .frame{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .18s linear}
-  .osd{position:absolute;left:10px;top:8px;font-size:12px;color:#d7e6ef;text-shadow:0 1px 2px #000;letter-spacing:.06em}
-  .osd2{position:absolute;right:10px;bottom:8px;font-size:12px;color:#d7e6ef;text-shadow:0 1px 2px #000}
-  .osd3{position:absolute;left:10px;bottom:8px;font-size:11px;color:#9fb0bd;text-shadow:0 1px 2px #000}
-  .noise{position:absolute;inset:0;pointer-events:none;opacity:.06;mix-blend-mode:screen;
-    background-image:repeating-linear-gradient(0deg,#fff 0,#fff 1px,transparent 1px,transparent 3px)}
-  .scan{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(255,255,255,.05) 50%,transparent);animation:sc 6s linear infinite}
-  @keyframes sc{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
-  .ctl{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
-  .timeline{display:flex;align-items:center;gap:12px}
-  .timeline input{flex:1;accent-color:var(--accent)}
-  .tval{font-size:20px;font-weight:700;min-width:62px;text-align:center;color:#eef4fa}
-  .ticks{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;margin-top:6px;padding:0 2px}
-  .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center}
-  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#1b212b;color:var(--txt);border-radius:8px;padding:8px 14px}
-  button:hover{border-color:#3a4553}
-  button.en{border-color:#2b6b50;color:#8ff0c4}
-  .hint{color:var(--mut);font-size:12px;margin-top:10px}
-  .plate{position:absolute;border:2px solid var(--accent);border-radius:3px;display:none;pointer-events:none}
-  .zoom{position:absolute;right:10px;top:34px;width:150px;border:1px solid var(--accent);border-radius:6px;background:#000;display:none;overflow:hidden}
-  .zoom .lbl{font-size:10px;color:var(--accent);padding:2px 6px;letter-spacing:.1em;border-bottom:1px solid #1d3b2e}
-  .zoom .pl{font-size:22px;font-weight:800;letter-spacing:.12em;text-align:center;padding:12px 4px;color:#eafff5;background:#0c1510}
-  @media(max-width:520px){.zoom{width:120px}.zoom .pl{font-size:18px}}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font:13px/1.4 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .bar{display:flex;align-items:center;gap:14px;padding:8px 14px;background:#0d0f12;border-bottom:1px solid var(--line);font-size:12px;color:var(--mut)}
+  .bar b{color:#e3e8ee;font-size:13px;letter-spacing:.04em}
+  .bar .r{margin-left:auto;display:flex;gap:14px;align-items:center}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--grn);margin-right:5px}
+  .main{display:grid;grid-template-columns:170px 1fr;gap:12px;max-width:1040px;margin:12px auto;padding:0 12px}
+  .side{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 0;align-self:start}
+  .side h4{margin:4px 12px 8px;font-size:11px;color:var(--mut);letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+  .ch{display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;font-size:12.5px}
+  .ch:hover{background:#22262d}.ch.on{background:#23324a;color:#fff}
+  .ch i{width:8px;height:8px;border-radius:50%;background:var(--grn);flex:none}.ch.off i{background:#555}
+  .ch small{margin-left:auto;color:var(--mut);font-size:10.5px}
+  .side .info{border-top:1px solid var(--line);margin-top:8px;padding:8px 12px;font-size:11px;color:var(--mut);line-height:1.6}
+  .screen{position:relative;background:#000;aspect-ratio:16/10;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+  .screen svg{position:absolute;inset:0;width:100%;height:100%}
+  #scene{position:absolute;inset:0;transition:filter .3s}
+  .osd{position:absolute;font:12px/1 "Courier New",monospace;color:#f2f2f2;text-shadow:1px 1px 0 #000,-1px -1px 0 #000;letter-spacing:.04em;pointer-events:none}
+  .grain{position:absolute;inset:-50%;pointer-events:none;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");animation:gr .4s steps(3) infinite}
+  @keyframes gr{0%{transform:translate(0,0)}33%{transform:translate(-4%,3%)}66%{transform:translate(3%,-2%)}100%{transform:translate(0,0)}}
+  .vign{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+  .nosig{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;background:#0a0a0a;color:#8a8f96;font:14px "Courier New",monospace}
+  .box{position:absolute;border:1px solid #ffd400;display:none;pointer-events:none}
+  .box span{position:absolute;top:-15px;left:-1px;background:#ffd400;color:#000;font:10px/13px "Courier New",monospace;padding:0 3px;white-space:nowrap}
+  .zoom{position:absolute;right:10px;top:30px;width:210px;border:1px solid #ffd400;background:#000;display:none}
+  .zoom canvas,.zoom .img{display:block;width:100%}
+  .zoom .cap{font:10.5px "Courier New",monospace;color:#ffd400;padding:4px 6px;border-top:1px solid #3a3400}
+  .ctl{background:var(--panel);border:1px solid var(--line);border-radius:6px;margin-top:10px;padding:10px 12px}
+  .tl{position:relative;height:30px;margin:2px 0 4px}
+  .tl input{position:absolute;inset:0;width:100%;margin:0;accent-color:var(--acc);z-index:2;background:transparent}
+  .ev{position:absolute;top:21px;height:6px;background:#e0a03d;border-radius:1px;z-index:1;opacity:.9}
+  .ticks{display:flex;justify-content:space-between;color:var(--mut);font-size:10.5px;font-family:"Courier New",monospace}
+  .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+  button{font:inherit;font-size:12.5px;cursor:pointer;border:1px solid var(--line);background:#23272e;color:var(--txt);border-radius:4px;padding:6px 11px}
+  button:hover{border-color:#47505c}
+  .tv{margin-left:auto;font:15px "Courier New",monospace;color:#fff}
+  .log{margin-top:10px;font:11.5px "Courier New",monospace;color:var(--mut);max-height:92px;overflow:auto;border-top:1px solid var(--line);padding-top:8px}
+  .log div{cursor:pointer;padding:1px 0}.log div:hover{color:#fff}
+  .msg{margin-top:8px;font-size:12px;color:#ffd400;min-height:16px;font-family:"Courier New",monospace}
+  @media(max-width:700px){.main{grid-template-columns:1fr}.side{display:flex;overflow-x:auto;padding:4px}.side h4,.side .info{display:none}.ch{white-space:nowrap}.zoom{width:150px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="head">
-    <b>CCTV · ул. Нуцубидзе 14 · подъезд / двор</b>
-    <span class="rec"><i></i>REC · CAM 02</span>
+<div class="bar"><b>NVR Web</b><span>ТСЖ «Нуцубидзе 14»</span><span>Воспроизведение</span><div class="r"><span><span class="dot"></span>4/4 онлайн · запись 30 дн.</span><span>admin</span></div></div>
+<div class="main">
+  <div class="side">
+    <h4>Камеры</h4>
+    <div class="ch" data-c="1"><i></i>CH01 Вход<small>подъезд 1</small></div>
+    <div class="ch on" data-c="2"><i></i>CH02 Двор<small>парковка</small></div>
+    <div class="ch" data-c="3"><i></i>CH03 Лифт<small>1 этаж</small></div>
+    <div class="ch off" data-c="4"><i></i>CH04 Арка<small>нет сигн.</small></div>
+    <div class="info">Дата: 12.11.2026<br>Поток: основной 2 Мп<br>Детектор движения: вкл.<br>ИК-подсветка: авто</div>
   </div>
-
-  <div class="screen" id="screen">
-    <img class="frame" id="fa" alt=""><img class="frame" id="fb" alt="">
-    <div class="osd" id="osd">12.11.2026</div>
-    <div class="osd2" id="clock">18:00:00</div>
-    <div class="osd3">CAM 02 · 1920x1200 · подъезд 1</div>
-    <div class="noise"></div>
-    <div class="scan"></div>
-    <div class="plate" id="plate"></div>
-    <div class="zoom" id="zoom"><div class="lbl">ENHANCE · plate</div><div class="pl">GG-147-GG</div></div>
-  </div>
-
-  <div class="ctl">
-    <div class="timeline">
-      <input type="range" id="t" min="1080" max="1320" step="1" value="1080">
-      <span class="tval" id="tv">18:00</span>
+  <div>
+    <div class="screen" id="screen">
+      <div id="scene"></div>
+      <div class="grain"></div><div class="vign"></div>
+      <div class="nosig" id="nosig">NO SIGNAL<small style="font-size:11px">CH04 · потеря видеосигнала 03.11.2026 14:22</small></div>
+      <div class="osd" style="left:10px;top:9px" id="osdDate">2026-11-12 Чт 18:00:00</div>
+      <div class="osd" style="right:10px;bottom:9px" id="osdName">CH02 ДВОР</div>
+      <div class="osd" style="left:10px;bottom:9px;font-size:10.5px;color:#cfcfcf" id="osdIr"></div>
+      <div class="box" id="box"><span>ДВИЖЕНИЕ</span></div>
+      <div class="zoom" id="zoom"><canvas id="zc" width="420" height="160"></canvas><div class="cap" id="zcap"></div></div>
     </div>
-    <div class="ticks"><span>18:00</span><span>19:00</span><span>20:00</span><span>21:00</span><span>22:00</span></div>
-    <div class="row">
-      <button id="back">◀ -5 мин</button>
-      <button id="fwd">+5 мин ▶</button>
-      <button class="en" id="enh">⛶ ENHANCE</button>
+    <div class="ctl">
+      <div class="tl" id="tl"><input type="range" id="t" min="1080" max="1320" step="1" value="1080"></div>
+      <div class="ticks"><span>18:00</span><span>19:00</span><span>20:00</span><span>21:00</span><span>22:00</span></div>
+      <div class="row">
+        <button id="b5">◀◀ 5 мин</button><button id="b1">◀ 1 мин</button><button id="f1">1 мин ▶</button><button id="f5">5 мин ▶▶</button>
+        <button id="zm">🔍 Цифровой зум</button>
+        <span class="tv" id="tv">18:00</span>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="log" id="log"></div>
     </div>
-    <div class="hint" id="hint">Двигай ползунок по времени. Запись за вечер 12 ноября. Если что-то заметишь во дворе - наведи ENHANCE.</div>
   </div>
 </div>
 
 <script>
-const SVGNS="http://www.w3.org/2000/svg";
-const screen=document.getElementById('screen');
-// рисуем сцену как SVG, перерисовываем при смене времени
-function scene(mins){
-  // день->сумерки->ночь по времени (закат ~ 18:40 в ноябре)
-  const night=Math.min(1,Math.max(0,(mins-1120)/120)); // 0 днём, 1 к ночи
-  const sky1=mix([120,160,200],[8,12,24],night), sky2=mix([200,180,150],[16,18,34],Math.min(1,night*1.3));
-  const ground=mix([90,96,104],[18,20,26],night);
-  const lampOn=mins>=1135; // фонарь загорается в сумерках
-  const car=mins>=1225&&mins<=1240; // машина у подъезда 20:25-20:40
-  const warm=lampOn?.9:0;
-  return `<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="rgb(${sky1})"/><stop offset="1" stop-color="rgb(${sky2})"/>
-      </linearGradient>
-      <radialGradient id="lamp" cx="50%" cy="20%" r="70%">
-        <stop offset="0" stop-color="rgba(255,214,140,${warm})"/><stop offset="1" stop-color="rgba(255,214,140,0)"/>
-      </radialGradient>
-    </defs>
-    <rect width="640" height="250" fill="url(#sky)"/>
-    <rect y="250" width="640" height="150" fill="rgb(${ground})"/>
-    <!-- дом слева -->
-    <rect x="0" y="70" width="250" height="190" fill="rgb(${mix([70,74,82],[14,15,20],night)})"/>
-    ${windows(night)}
-    <!-- подъезд -->
-    <rect x="70" y="170" width="46" height="90" fill="rgb(${mix([40,42,48],[10,10,14],night)})"/>
-    <rect x="86" y="150" width="60" height="22" rx="3" fill="rgba(0,0,0,.35)"/>
-    <!-- фонарь -->
-    <rect x="300" y="120" width="6" height="140" fill="rgb(60,64,70)"/>
-    <circle cx="303" cy="118" r="8" fill="${lampOn?'#ffd98c':'#3a3f46'}"/>
-    <ellipse cx="303" cy="150" rx="150" ry="120" fill="url(#lamp)"/>
-    <!-- бордюр/дорога -->
-    <rect y="258" width="640" height="8" fill="rgba(255,255,255,.08)"/>
-    <!-- дерево справа -->
-    <rect x="560" y="150" width="10" height="110" fill="rgb(50,44,40)"/>
-    <circle cx="565" cy="140" r="44" fill="rgb(${mix([54,80,52],[14,22,16],night)})"/>
-    ${car?carSVG(lampOn):''}
-  </svg>`;
-}
-function windows(night){
-  let s='';const lit=night>0.5;
-  for(let r=0;r<3;r++)for(let c=0;c<4;c++){
-    const on=lit&&((r*4+c)%3!==0);
-    s+=`<rect x="${20+c*55}" y="${90+r*52}" width="34" height="34" fill="${on?'#ffe9a8':'rgba(20,24,30,.9)'}" opacity="${on?.92:1}"/>`;
+// Сцены рисуются кодом. Камера CH02 смотрит со второго этажа на двор и проезд.
+// Машина GG-147-GG: заезжает 20:25, стоит до 20:40 (окно, на которое опираются боты и подсказки).
+const CAR_IN=1225, CAR_OUT=1240;
+const EVENTS={
+  1:[[1092,1094,'человек, вход'],[1146,1147,'человек, выход'],[1201,1203,'человек с пакетами, вход'],[1302,1303,'человек, вход']],
+  2:[[1091,1094,'человек'],[1143,1148,'человек с собакой'],[1188,1190,'автомобиль, проезд'],[CAR_IN,CAR_OUT,'автомобиль'],[1273,1276,'человек']],
+  3:[[1093,1094,'движение'],[1202,1204,'движение'],[1303,1304,'движение']],
+  4:[]
+};
+let CH=2;
+const $=id=>document.getElementById(id);
+const t=$('t');
+const hhmm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',');
+function rnd(seed){let x=Math.sin(seed*9301+49297)*233280;return x-Math.floor(x)}
+const inEv=(m,ch)=>EVENTS[ch].find(e=>m>=e[0]&&m<=e[1]);
+
+function yard(m){
+  const n=Math.min(1,Math.max(0,(m-1105)/45)); // темнеет 18:25-19:10
+  const ir=n>.7;
+  const sky=mix([150,160,172],[38,40,46],n), wall=mix([128,124,118],[52,52,54],n), road=mix([92,94,98],[40,41,44],n), side=mix([118,118,116],[50,50,52],n);
+  let s=`<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">`;
+  s+=`<rect width="800" height="500" fill="rgb(${road})"/>`;
+  // дальний дом (панелька) и небо
+  s+=`<rect width="800" height="70" fill="rgb(${sky})"/><rect x="0" y="40" width="800" height="150" fill="rgb(${wall})"/>`;
+  for(let r=0;r<5;r++)for(let c=0;c<20;c++){
+    const lit=n>.3&&rnd(r*31+c+Math.floor(m/20))>.55;
+    s+=`<rect x="${12+c*40}" y="${52+r*27}" width="22" height="15" fill="${lit?(ir?'#dcdcdc':'#f1d48a'):'rgb('+mix([70,76,84],[22,23,26],n)+')'}"/>`;
+    if(c%4===3&&r===4)s+=`<rect x="${12+c*40}" y="${52+r*27+18}" width="22" height="4" fill="rgba(0,0,0,.25)"/>`;
   }
+  // тротуар и бордюр дальней стороны
+  s+=`<polygon points="0,190 800,190 800,214 0,222" fill="rgb(${side})"/><polygon points="0,222 800,214 800,218 0,227" fill="rgba(255,255,255,.12)"/>`;
+  // разметка парковки на ближней стороне
+  for(let i=0;i<6;i++)s+=`<line x1="${120+i*120}" y1="350" x2="${80+i*130}" y2="500" stroke="rgba(255,255,255,${.22-.1*n})" stroke-width="3"/>`;
+  // припаркованные машины у дальнего тротуара
+  const parked=[[40,'#5d6b78'],[190,'#8c8c8c'],[520,'#2f3640'],[660,'#7a2f2f']];
+  for(const [x,c] of parked)s+=car(x,226,.62,ir?'#777':c,false,'');
+  // фонарь
+  s+=`<rect x="438" y="120" width="5" height="105" fill="#2c2f33"/><rect x="430" y="114" width="22" height="7" rx="2" fill="${n>.35?'#fff6d8':'#3a3d42'}"/>`;
+  if(n>.35)s+=`<ellipse cx="440" cy="235" rx="150" ry="60" fill="rgba(255,240,200,${ir?.10:.16})"/>`;
+  // голое дерево справа впереди
+  s+=`<g stroke="rgb(${mix([60,52,44],[20,20,20],n)})" stroke-linecap="round" fill="none"><path d="M735 500 L728 330" stroke-width="12"/><path d="M729 360 L690 300 M730 345 L770 285 M705 322 L680 290 M752 306 L760 265 M728 330 L724 270" stroke-width="5"/><path d="M690 300 L672 278 M770 285 L790 270 M680 290 L668 300 M724 270 L712 248 M724 270 L736 246" stroke-width="2.5"/></g>`;
+  // ближний край: козырек подъезда снизу слева и урны
+  s+=`<polygon points="0,420 170,455 170,500 0,500" fill="rgb(${mix([84,84,86],[30,30,32],n)})"/><rect x="190" y="440" width="26" height="36" rx="3" fill="rgb(${mix([46,82,60],[28,30,30],n)})"/><rect x="224" y="440" width="26" height="36" rx="3" fill="rgb(${mix([46,82,60],[28,30,30],n)})"/>`;
+  // события
+  const e=inEv(m,2);
+  if(e&&e[2]==='человек')s+=person(300+(m-e[0])*90,250,.9,'#3a3a44');
+  if(e&&e[2]==='человек с собакой'){const x=120+(m-e[0])*110;s+=person(x,260,.85,'#2f3b4f')+`<ellipse cx="${x+30}" cy="${292}" rx="14" ry="7" fill="#2a2420"/>`}
+  if(e&&e[2]==='автомобиль, проезд')s+=car(80+(m-e[0])*260,300,.9,ir?'#bbb':'#e2e2e2',n>.35,'');
+  let plate=null;
+  if(m>=CAR_IN&&m<=CAR_OUT){
+    if(m===CAR_IN){s+=car(260,300,1.25,ir?'#8b8b8b':'#3c4148',true,'')}
+    else{
+      const x=520,y=320;
+      s+=rearCar(x,y,1.3,ir?'#8b8b8b':'#3c4148');
+      plate={x:x+56,y:y+64,w:52,h:15};
+    }
+    if(m>=CAR_IN+3&&m<=CAR_IN+11)s+=person(470,330,1.25,'#1c1d20')+`<circle cx="482" cy="336" r="2.5" fill="#ffb070"/>`;
+  }
+  if(e&&e[2]==='человек'&&m>1270)s+=person(150,330,1.1,'#2c2c30');
+  s+=`</svg>`;
+  return {svg:s,ir,plate};
+}
+function car(x,y,k,col,lights,plate){
+  const w=180*k,h=48*k;
+  let s=`<g transform="translate(${x},${y}) scale(${k})">`;
+  s+=`<ellipse cx="90" cy="54" rx="98" ry="10" fill="rgba(0,0,0,.35)"/>`;
+  s+=`<path d="M8 40 Q6 22 22 20 L48 18 Q66 2 96 2 Q130 2 146 18 L166 22 Q180 26 178 40 L176 48 L10 48 Z" fill="${col}"/>`;
+  s+=`<path d="M56 18 Q72 7 96 7 Q124 7 138 18 Z" fill="rgba(20,24,30,.75)"/>`;
+  s+=`<rect x="8" y="30" width="170" height="3" fill="rgba(255,255,255,.08)"/>`;
+  s+=`<circle cx="40" cy="48" r="11" fill="#111"/><circle cx="146" cy="48" r="11" fill="#111"/>`;
+  s+=`<rect x="160" y="28" width="16" height="7" rx="2" fill="${lights?'#ff4b3a':'#5a2522'}"/><rect x="10" y="28" width="14" height="7" rx="2" fill="${lights?'#fffbe8':'#8a8a80'}"/>`;
+  if(plate)s+=`<rect x="70" y="34" width="46" height="12" rx="1.5" fill="#e8e8e4"/><text x="93" y="43" text-anchor="middle" font-family="Arial" font-weight="700" font-size="7.5" fill="#222" filter="url(#bl)">${plate}</text>`;
+  s+=`</g>`;
+  if(plate)s=`<defs><filter id="bl"><feGaussianBlur stdDeviation=".9"/></filter></defs>`+s;
+  if(lights&&plate)s+=`<polygon points="${x+12},${y+40} ${x-140},${y+10} ${x-140},${y+110}" fill="rgba(255,250,220,.18)"/>`;
   return s;
 }
-function carSVG(lamp){
-  // тёмная машина у подъезда, номер GG-147-GG на заднем бампере
-  return `<g>
-    <ellipse cx="400" cy="300" rx="120" ry="16" fill="rgba(0,0,0,.35)"/>
-    <rect x="312" y="250" width="186" height="42" rx="12" fill="#14181f"/>
-    <path d="M335 250 q20 -34 70 -34 q55 0 78 34 Z" fill="#191e26"/>
-    <rect x="352" y="224" width="98" height="26" rx="6" fill="#2a3340" opacity=".85"/>
-    <circle cx="345" cy="296" r="18" fill="#0a0c0f"/><circle cx="345" cy="296" r="7" fill="#2b323c"/>
-    <circle cx="465" cy="296" r="18" fill="#0a0c0f"/><circle cx="465" cy="296" r="7" fill="#2b323c"/>
-    <rect x="486" y="262" width="12" height="9" rx="2" fill="${lamp?'#ff6a5a':'#5a2320'}"/>
-    <!-- номерной знак -->
-    <rect x="392" y="270" width="54" height="15" rx="2" fill="#e9edf2" stroke="#0a0c0f"/>
-    <text x="419" y="281" text-anchor="middle" font-family="monospace" font-weight="700" font-size="10" fill="#10131a">GG-147-GG</text>
-  </g>`;
+function rearCar(x,y,k,col){
+  let s=`<defs><filter id="bl2"><feGaussianBlur stdDeviation=".8"/></filter></defs><g transform="translate(${x},${y}) scale(${k})">`;
+  s+=`<ellipse cx="80" cy="96" rx="92" ry="10" fill="rgba(0,0,0,.4)"/>`;
+  s+=`<path d="M30 30 Q36 6 80 6 Q124 6 130 30 Z" fill="${col}"/><path d="M38 30 Q44 12 80 12 Q116 12 122 30 Z" fill="rgba(25,28,34,.85)"/>`;
+  s+=`<path d="M6 44 Q8 30 30 30 L130 30 Q152 30 154 44 L156 86 Q156 92 148 92 L12 92 Q4 92 4 86 Z" fill="${col}"/>`;
+  s+=`<rect x="10" y="44" width="34" height="12" rx="3" fill="#e0423a" opacity=".9"/><rect x="116" y="44" width="34" height="12" rx="3" fill="#e0423a" opacity=".9"/>`;
+  s+=`<rect x="56" y="62" width="48" height="14" rx="1.5" fill="#e8e8e4"/><text x="80" y="72.5" text-anchor="middle" font-family="Arial" font-weight="700" font-size="7" fill="#222" filter="url(#bl2)">GG-147-GG</text>`;
+  s+=`<rect x="14" y="92" width="22" height="8" fill="#111"/><rect x="124" y="92" width="22" height="8" fill="#111"/></g>`;
+  return s;
 }
-function mix(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')}
+function person(x,y,k,col){return `<g transform="translate(${x},${y}) scale(${k})"><circle cx="10" cy="4" r="6" fill="${col}"/><rect x="3" y="11" width="14" height="24" rx="5" fill="${col}"/><rect x="4" y="34" width="5" height="18" fill="${col}"/><rect x="11" y="34" width="5" height="18" fill="${col}"/></g>`}
 
-const t=document.getElementById('t'),tv=document.getElementById('tv'),clock=document.getElementById('clock');
-const plate=document.getElementById('plate'),zoom=document.getElementById('zoom'),hint=document.getElementById('hint');
-function hhmm(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
-// === РЕАЛЬНЫЕ КАДРЫ ===
-// Положи сгенерированные картинки в sites/cctv/img/ и перечисли их тут ПО ВОЗРАСТАНИЮ времени.
-// m - время кадра в минутах от полуночи (18:00=1080, 20:30=1230, 22:00=1320). Ползунок плавно смешивает соседние кадры.
-// Пусто [] = рисуется схема (как сейчас).
-const FRAMES=[];
-// пример: const FRAMES=[{m:1080,src:'img/1800.jpg'},{m:1110,src:'img/1830.jpg'},{m:1230,src:'img/2030.jpg'},{m:1320,src:'img/2200.jpg'}];
-const CAR_FROM=1225,CAR_TO=1240; // окно, когда машина с номером в кадре (20:25-20:40) - подгони под свои кадры
-const fa=document.getElementById('fa'),fb=document.getElementById('fb');
-let svgHost=document.createElement('div');svgHost.style.position='absolute';svgHost.style.inset='0';screen.prepend(svgHost);
-function pickFrames(m){
-  if(m<=FRAMES[0].m)return[0,0,0];
-  if(m>=FRAMES[FRAMES.length-1].m)return[FRAMES.length-1,FRAMES.length-1,0];
-  for(let i=0;i<FRAMES.length-1;i++){if(m>=FRAMES[i].m&&m<=FRAMES[i+1].m)return[i,i+1,(m-FRAMES[i].m)/(FRAMES[i+1].m-FRAMES[i].m)]}
-  return[0,0,0];
+function entrance(m){
+  const e=inEv(m,1), ir=m>1135;
+  let s=`<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><rect width="800" height="500" fill="${ir?'#2b2b2b':'#6d6a66'}"/>`;
+  s+=`<rect x="0" y="380" width="800" height="120" fill="${ir?'#3a3a3a':'#7d7a76'}"/><rect x="300" y="90" width="200" height="300" fill="${ir?'#1d1d1d':'#4b4640'}"/><rect x="310" y="100" width="85" height="285" fill="${ir?'#242424':'#5a544c'}"/><rect x="405" y="100" width="85" height="285" fill="${ir?'#242424':'#5a544c'}"/>`;
+  s+=`<rect x="250" y="60" width="300" height="28" fill="${ir?'#444':'#8a8580'}"/><rect x="380" y="40" width="40" height="14" fill="${ir?'#ddd':'#f4e7c0'}"/><rect x="520" y="200" width="40" height="60" rx="3" fill="${ir?'#333':'#5f5f5f'}"/><text x="540" y="235" text-anchor="middle" font-size="12" fill="#999" font-family="Arial">1-40</text>`;
+  if(e)s+=person(330+(m-e[0])*25,280,3.2,ir?'#111':'#262626');
+  return {svg:s+`</svg>`,ir,plate:null};
 }
+function lift(m){
+  const e=inEv(m,3);
+  let s=`<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><rect width="800" height="500" fill="#4a4740"/><rect x="0" y="400" width="800" height="100" fill="#5a564e"/><rect x="250" y="70" width="300" height="340" fill="#7c7b77"/><line x1="400" y1="70" x2="400" y2="410" stroke="#555" stroke-width="3"/><rect x="580" y="200" width="22" height="40" fill="#333"/><circle cx="591" cy="212" r="4" fill="${e?'#ff9b3d':'#666'}"/><circle cx="591" cy="228" r="4" fill="#666"/>`;
+  if(e)s+=person(560,300,3,'#2a2a2a');
+  return {svg:s+`</svg>`,ir:false,plate:null};
+}
+
+const NAMES={1:'CH01 ВХОД',2:'CH02 ДВОР',3:'CH03 ЛИФТ',4:'CH04 АРКА'};
+let last=null;
 function draw(){
   const m=+t.value;
-  if(FRAMES.length){
-    svgHost.style.display='none';
-    const [i,j,b]=pickFrames(m);
-    if(!fa.src.endsWith(FRAMES[i].src))fa.src=FRAMES[i].src;
-    if(!fb.src.endsWith(FRAMES[j].src))fb.src=FRAMES[j].src;
-    fa.style.opacity=1-b;fb.style.opacity=b;
-  }else{
-    svgHost.style.display='';svgHost.innerHTML=scene(m);
-  }
-  tv.textContent=hhmm(m);
-  clock.textContent=hhmm(m)+':'+String(Math.floor((m*37)%60)).padStart(2,'0');
-  const car=m>=CAR_FROM&&m<=CAR_TO;
-  // рамка вокруг машины/номера, когда она в кадре
-  if(car){plate.style.display='block';plate.style.left='58%';plate.style.top='62%';plate.style.width='16%';plate.style.height='9%'}
-  else{plate.style.display='none';zoom.style.display='none'}
+  $('tv').textContent=hhmm(m);
+  $('osdDate').textContent='2026-11-12 Чт '+hhmm(m)+':'+String(Math.floor(rnd(m)*60)).padStart(2,'0');
+  $('osdName').textContent=NAMES[CH];
+  $('nosig').style.display=CH===4?'flex':'none';
+  if(CH===4){$('scene').innerHTML='';$('box').style.display='none';$('zoom').style.display='none';$('osdIr').textContent='';return}
+  const r=CH===2?yard(m):CH===1?entrance(m):lift(m);
+  last=r;
+  $('scene').innerHTML=r.svg;
+  $('scene').style.filter=r.ir?'grayscale(1) contrast(1.15) brightness(1.05)':'saturate(.75) contrast(.95)';
+  $('osdIr').textContent=r.ir?'IR':'';
+  const e=inEv(m,CH);
+  const box=$('box');
+  if(e&&CH===2&&r.plate){Object.assign(box.style,{display:'block',left:'64%',top:'62%',width:'28%',height:'27%'})}
+  else if(e&&CH===2){Object.assign(box.style,{display:'block',left:'12%',top:'45%',width:'40%',height:'25%'})}
+  else if(e){Object.assign(box.style,{display:'block',left:'38%',top:'25%',width:'30%',height:'60%'})}
+  else box.style.display='none';
+  if(!r.plate)$('zoom').style.display='none';
+  $('msg').textContent='';
 }
-document.getElementById('enh').onclick=()=>{
-  const car=+t.value>=CAR_FROM&&+t.value<=CAR_TO;
-  if(car){zoom.style.display='block';hint.textContent='Номер: GG-147-GG. Сверь его с публикациями в Пульсе.';}
-  else{hint.textContent='В кадре сейчас ничего. Поищи по времени - во дворе кое-что было ближе к 20:30.';}
-};
-document.getElementById('back').onclick=()=>{t.value=Math.max(+t.min,+t.value-5);draw()};
-document.getElementById('fwd').onclick=()=>{t.value=Math.min(+t.max,+t.value+5);draw()};
-t.oninput=draw;
-draw();
+function zoom(){
+  const m=+t.value;
+  if(CH===4){$('msg').textContent='Нет сигнала';return}
+  if(!last||!last.plate){$('msg').textContent='Цифровой зум ×4: в выделенной области нечего разобрать';$('zoom').style.display='none';return}
+  const c=$('zc'),g=c.getContext('2d');
+  g.fillStyle='#1b1b1b';g.fillRect(0,0,420,160);
+  g.fillStyle=last.ir?'#cfcfcf':'#e4e4df';g.fillRect(70,40,280,80);
+  g.strokeStyle='#333';g.lineWidth=4;g.strokeRect(70,40,280,80);
+  g.fillStyle='#1a1a1a';g.font='bold 46px Arial';g.textAlign='center';g.textBaseline='middle';
+  g.filter='blur(1.2px)';g.fillText('GG-147-GG',210,82);g.filter='none';
+  for(let i=0;i<900;i++){g.fillStyle=`rgba(${Math.random()<.5?0:255},${Math.random()<.5?0:255},${Math.random()<.5?0:255},.08)`;g.fillRect(Math.random()*420,Math.random()*160,2,2)}
+  $('zcap').textContent='ZOOM ×4 · CH02 · '+hhmm(m);
+  $('zoom').style.display='block';
+}
+function buildTl(){
+  const tl=$('tl');tl.querySelectorAll('.ev').forEach(x=>x.remove());
+  const span=+t.max-+t.min;
+  for(const e of EVENTS[CH]){const d=document.createElement('div');d.className='ev';d.style.left=((e[0]-t.min)/span*100)+'%';d.style.width=Math.max(.6,(e[1]-e[0]+1)/span*100)+'%';tl.appendChild(d)}
+  $('log').innerHTML=EVENTS[CH].length?EVENTS[CH].map(e=>`<div data-m="${e[0]}">${hhmm(e[0])} · ${NAMES[CH].split(' ')[0]} · движение (${e[2]})</div>`).join(''):'<div>событий нет</div>';
+  $('log').querySelectorAll('[data-m]').forEach(d=>d.onclick=()=>{t.value=d.dataset.m;draw()});
+}
+document.querySelectorAll('.ch').forEach(el=>el.onclick=()=>{document.querySelectorAll('.ch').forEach(x=>x.classList.remove('on'));el.classList.add('on');CH=+el.dataset.c;buildTl();draw()});
+const step=d=>{t.value=Math.min(+t.max,Math.max(+t.min,+t.value+d));draw()};
+$('b5').onclick=()=>step(-5);$('b1').onclick=()=>step(-1);$('f1').onclick=()=>step(1);$('f5').onclick=()=>step(5);
+$('zm').onclick=zoom;t.oninput=draw;
+buildTl();draw();
 </script>
 </body>
 </html>

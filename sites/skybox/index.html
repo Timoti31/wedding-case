@@ -28,6 +28,12 @@
   .row{display:flex;align-items:center;gap:10px;background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:14px}
   .row .ic{width:28px;height:28px;border-radius:6px;background:#e8f0fc;display:grid;place-items:center}
   .row small{margin-left:auto;color:#8a97a6;font-size:12px}
+  .drop{background:#fff;border:2px dashed #c8d8f2;border-radius:12px;padding:26px 14px;text-align:center;font-size:30px;margin-bottom:12px}
+  .drop b{display:block;font-size:15px;margin-top:6px}.drop span{font-size:13px;color:#8a97a6}
+  .dev{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.dev span{background:#fff;border-radius:16px;padding:5px 12px;font-size:13px}
+  .sync{font-size:13px;color:#2e7d4f;margin-bottom:10px}
+  .quota .qb{height:8px;background:#e1e8f1;border-radius:4px;overflow:hidden}.quota .qb i{display:block;width:1%;height:100%;background:#2b6fd6}
+  .quota small{font-size:12px;color:#8a97a6}
   .stat{background:#f7f9fc;border-top:1px solid #eef2f6;border-bottom:1px solid #eef2f6;padding:26px 28px}
   .stat .in{max-width:1100px;margin:0 auto;display:flex;justify-content:space-around;flex-wrap:wrap;gap:20px;text-align:center}
   .stat b{display:block;font-size:28px;color:#2b6fd6}
@@ -82,11 +88,10 @@
   </div>
   <div class="mock">
     <div class="bar"><i></i><i></i><i></i></div>
-    <div class="row"><div class="ic">📁</div>Работа<small>изменено вчера</small></div>
-    <div class="row"><div class="ic">📁</div>Фото с отпуска<small>132 файла</small></div>
-    <div class="row"><div class="ic">📊</div>Бюджет_2026.xlsx<small>48 КБ</small></div>
-    <div class="row"><div class="ic">📄</div>Договор_аренды.pdf<small>1,2 МБ</small></div>
-    <div class="row"><div class="ic">🖼️</div>IMG_4471.jpg<small>3,8 МБ</small></div>
+    <div class="drop">☁️<b>Перетащите файлы сюда</b><span>или нажмите, чтобы выбрать</span></div>
+    <div class="dev"><span>💻 Ноутбук</span><span>📱 Телефон</span><span>🖥️ Рабочий ПК</span></div>
+    <div class="sync">🔄 Синхронизировано на всех устройствах</div>
+    <div class="quota"><div class="qb"><i></i></div><small>Использовано 0 ГБ из 15 ГБ</small></div>
   </div>
 </div>
 
@@ -144,9 +149,14 @@
 
 <footer><div class="in">
   <div><b>SkyBox</b><a href="#features">Возможности</a><a href="#plans">Тарифы</a><a href="/login">Вход</a></div>
-  <div><b>Приложения</b><a href="#">iOS</a><a href="#">Android</a><a href="#">Windows</a><a href="#">macOS</a></div>
-  <div><b>Компания</b><a href="#">О нас</a><a href="#">Вакансии</a><a href="#">Блог</a><a href="#">Пресса</a></div>
-  <div><b>Помощь</b><a href="#faq">Вопросы</a><a href="#">Поддержка</a><a href="#">Статус сервиса</a><a href="#">Безопасность</a></div>
+  <div><b>Приложения</b><a href="#" data-i="iOS">iOS</a><a href="#" data-i="Android">Android</a><a href="#" data-i="Windows">Windows</a><a href="#" data-i="macOS">macOS</a></div>
+  <div><b>Компания</b><a href="#" data-i="О нас">О нас</a><a href="#" data-i="Вакансии">Вакансии</a><a href="#" data-i="Блог">Блог</a><a href="#" data-i="Пресса">Пресса</a></div>
+  <div><b>Помощь</b><a href="#faq">Вопросы</a><a href="#" data-i="Поддержка">Поддержка</a><a href="#" data-i="Статус сервиса">Статус сервиса</a><a href="#" data-i="Безопасность">Безопасность</a></div>
 </div><div class="copy"><span>© 2014-2026 SkyBox Ltd.</span><span>Условия · Конфиденциальность · Русский ▾</span></div></footer>
+<div id="md" style="display:none;position:fixed;inset:0;background:rgba(15,25,40,.45);z-index:20;align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)this.style.display='none'"><div style="background:#fff;border-radius:12px;max-width:440px;padding:22px 24px;position:relative"><button onclick="md.style.display='none'" style="position:absolute;right:12px;top:10px;border:0;background:none;font-size:20px;cursor:pointer">×</button><h3 id="mdt" style="margin-bottom:10px"></h3><p id="mdb" style="color:#4a5b6d;font-size:15px;white-space:pre-line"></p></div></div>
+<script>
+const INFO={"iOS": "Приложение SkyBox для iPhone и iPad есть в App Store. Войдите тем же логином и паролем, что и в браузере.", "Android": "Приложение SkyBox для Android есть в Google Play. Войдите тем же логином и паролем, что и в браузере.", "Windows": "SkyBox для Windows 10 и 11 создаёт на компьютере папку, которая синхронизируется с облаком. Скачать установщик можно после входа в аккаунт.", "macOS": "SkyBox для macOS 12 и новее. Скачать установщик можно после входа в аккаунт.", "О нас": "SkyBox основан в 2014 году. Команда 140 человек, офисы в Таллине и Варшаве. Храним больше 3 петабайт пользовательских файлов.", "Вакансии": "Сейчас открыты вакансии: backend-разработчик (Go), инженер по безопасности, специалист поддержки с русским и грузинским. Резюме: jobs@skybox.cloud", "Блог": "Последние записи: «Как мы перевели шифрование на AES-256-GCM» · «Семейный тариф: ответы на частые вопросы» · «Почему мы не храним ваши пароли».", "Пресса": "Для журналистов: press@skybox.cloud. Логотипы и скриншоты высылаем по запросу.", "Поддержка": "Поддержка отвечает по почте support@skybox.cloud в течение суток. Помните: мы не видим ваши файлы и не можем сбросить пароль, восстановить доступ можно только через привязанную почту.", "Статус сервиса": "● Все системы работают нормально.\\nВеб-версия, синхронизация, мобильные приложения: без сбоев за последние 30 дней.", "Безопасность": "Файлы шифруются на вашем устройстве ключом из вашего пароля. После 5 неверных попыток вход блокируется на 15 минут."};
+document.querySelectorAll('a[data-i]').forEach(a=>a.onclick=e=>{e.preventDefault();mdt.textContent=a.dataset.i;mdb.textContent=INFO[a.dataset.i].replace(/\\n/g,'\n');md.style.display='flex'});
+</script>
 </body>
 </html>

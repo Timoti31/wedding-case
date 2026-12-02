@@ -46,54 +46,65 @@
 </head>
 <body>
 <div class="top">
-  <a href="/login">Почта</a><a class="hide" href="#news">Новости</a><a class="hide" href="#w">Погода</a><a class="hide" href="#">Карты</a><a class="hide" href="#">Диск</a>
-  <div class="r"><a href="#">ქართ</a><a href="#">Рус</a><a href="#">Eng</a><a class="btn" href="/login">Войти</a></div>
+  <a href="/login" data-t="mail">Почта</a><a class="hide" href="#news" data-t="news">Новости</a><a class="hide" href="#w" data-t="weather">Погода</a><a class="hide" href="#" data-svc="maps" data-t="maps">Карты</a><a class="hide" href="#" data-svc="disk" data-t="disk">Диск</a>
+  <div class="r"><a href="#" data-lang="ka">ქართ</a><a href="#" data-lang="ru">Рус</a><a href="#" data-lang="en">Eng</a><a class="btn" href="/login" data-t="signin">Войти</a></div>
 </div>
 
 <div class="hero">
   <div class="logo">kvali<span>mail</span></div>
-  <div class="tag">Почта, новости и погода Грузии в одном месте</div>
-  <form class="search" onsubmit="event.preventDefault();document.getElementById('sr').textContent='Поиск по сети временно недоступен. Попробуйте позже.'">
-    <input placeholder="Найти в интернете" aria-label="Поиск"><button>Найти</button>
+  <div class="tag" data-t="tag">Почта, новости и погода Грузии в одном месте</div>
+  <form class="search" onsubmit="event.preventDefault();document.getElementById('sr').textContent=T('nosearch')">
+    <input id="qi" placeholder="Найти в интернете" aria-label="Поиск"><button data-t="find">Найти</button>
   </form>
   <div id="sr"></div>
   <div class="quick">
-    <a href="/login"><b>✉️</b>Почта</a><a href="#"><b>🗂️</b>Диск</a><a href="#"><b>📅</b>Календарь</a><a href="#"><b>🗺️</b>Карты</a><a href="#"><b>🎵</b>Музыка</a>
+    <a href="/login"><b>✉️</b><span data-t="mail">Почта</span></a><a href="#" data-svc="disk"><b>🗂️</b><span data-t="disk">Диск</span></a><a href="#" data-svc="cal"><b>📅</b><span data-t="cal">Календарь</span></a><a href="#" data-svc="maps"><b>🗺️</b><span data-t="maps">Карты</span></a><a href="#" data-svc="music"><b>🎵</b><span data-t="music">Музыка</span></a>
   </div>
 </div>
 
 <div class="grid">
   <div class="card" id="news">
-    <h3>НОВОСТИ · ТБИЛИСИ</h3>
+    <h3 data-t="h_news">НОВОСТИ · ТБИЛИСИ</h3>
     <ul class="news">
-      <li><small>09:40</small>На проспекте Руставели к праздникам начали монтировать иллюминацию</li>
-      <li><small>09:12</small>Канатная дорога на Нарикалу закрыта на плановый ремонт до пятницы</li>
-      <li><small>08:55</small>В Казбеги выпал первый снег: дорогу через Джвари открыли после расчистки</li>
-      <li><small>08:20</small>Метро Тбилиси продлевает работу в выходные до часа ночи</li>
-      <li><small>07:48</small>Винодельни Кахетии подвели итоги ртвели: урожай саперави выше прошлогоднего</li>
-      <li><small>вчера</small>В Ваке открылся новый крытый каток</li>
-      <li><small>вчера</small>Свадебный сезон 2027: организаторы фиксируют рост бронирований на весну</li>
+      <li><small>09:40</small><span data-t="n0">На проспекте Руставели к праздникам начали монтировать иллюминацию</span></li>
+      <li><small>09:12</small><span data-t="n1">Канатная дорога на Нарикалу закрыта на плановый ремонт до пятницы</span></li>
+      <li><small>08:55</small><span data-t="n2">В Казбеги выпал первый снег: дорогу через Джвари открыли после расчистки</span></li>
+      <li><small>08:20</small><span data-t="n3">Метро Тбилиси продлевает работу в выходные до часа ночи</span></li>
+      <li><small>07:48</small><span data-t="n4">Винодельни Кахетии подвели итоги ртвели: урожай саперави выше прошлогоднего</span></li>
+      <li><small data-t="yest">вчера</small><span data-t="n5">В Ваке открылся новый крытый каток</span></li>
+      <li><small data-t="yest">вчера</small><span data-t="n6">Свадебный сезон 2027: организаторы фиксируют рост бронирований на весну</span></li>
     </ul>
   </div>
   <div>
     <div class="card" id="w" style="margin-bottom:18px">
-      <h3>ПОГОДА · ТБИЛИСИ</h3>
-      <div class="w"><b>+9°</b><div>облачно<small>ветер 3 м/с · 16 ноября</small></div></div>
-      <div class="days"><div>пн<br>+11°</div><div>вт<br>+8°</div><div>ср<br>+7°</div><div>чт<br>+10°</div><div>пт<br>+12°</div></div>
+      <h3 data-t="h_weather">ПОГОДА · ТБИЛИСИ</h3>
+      <div class="w"><b>+9°</b><div><span data-t="cloudy">облачно</span><small data-t="wind">ветер 3 м/с · 16 ноября</small></div></div>
+      <div class="days"><div><span data-t="d1">пн</span><br>+11°</div><div><span data-t="d2">вт</span><br>+8°</div><div><span data-t="d3">ср</span><br>+7°</div><div><span data-t="d4">чт</span><br>+10°</div><div><span data-t="d5">пт</span><br>+12°</div></div>
     </div>
     <div class="card rates" style="margin-bottom:18px">
-      <h3>КУРСЫ ВАЛЮТ</h3>
+      <h3 data-t="h_rates">КУРСЫ ВАЛЮТ</h3>
       <div><span>USD</span><span>2,71 ₾</span></div>
       <div><span>EUR</span><span>2,94 ₾</span></div>
       <div><span>TRY</span><span>0,08 ₾</span></div>
     </div>
     <div class="card mailpromo">
       <h3>KVALIMAIL PLUS</h3>
-      <p>Ящик без рекламы, 100 ГБ на диске и свой домен для бизнеса.</p>
-      <a class="btn" href="/login">Войти в почту</a>
+      <p data-t="promo">Ящик без рекламы, 100 ГБ на диске и свой домен для бизнеса.</p>
+      <a class="btn" href="/login" data-t="tomail">Войти в почту</a>
     </div>
   </div>
 </div>
-<footer>© 2009-2026 KvaliMail · О компании · Реклама · Помощь · Конфиденциальность</footer>
+<footer data-t="footer">© 2009-2026 KvaliMail · О компании · Реклама · Помощь · Конфиденциальность</footer>
+<div id="md" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20;align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)this.style.display='none'"><div style="background:#fff;border-radius:14px;max-width:380px;width:100%;padding:24px;text-align:center"><div id="mdi" style="font-size:40px"></div><h3 id="mdt" style="margin:8px 0;color:#c2452d"></h3><p id="mdb" style="color:#555;font-size:15px;margin-bottom:16px"></p><a class="btn" href="/login" id="mdgo"></a> <a href="#" id="mdx" style="margin-left:10px;color:#888;font-size:14px" onclick="md.style.display='none';return false"></a></div></div>
+<script>
+const L={"ru": {"mail": "Почта", "news": "Новости", "weather": "Погода", "maps": "Карты", "disk": "Диск", "cal": "Календарь", "music": "Музыка", "signin": "Войти", "tag": "Почта, новости и погода Грузии в одном месте", "find": "Найти", "ph": "Найти в интернете", "nosearch": "Поиск по сети временно недоступен. Попробуйте позже.", "h_news": "НОВОСТИ · ТБИЛИСИ", "h_weather": "ПОГОДА · ТБИЛИСИ", "h_rates": "КУРСЫ ВАЛЮТ", "promo": "Ящик без рекламы, 100 ГБ на диске и свой домен для бизнеса.", "tomail": "Войти в почту", "cloudy": "облачно", "wind": "ветер 3 м/с · 16 ноября", "d1": "пн", "d2": "вт", "d3": "ср", "d4": "чт", "d5": "пт", "yest": "вчера", "footer": "© 2009-2026 KvaliMail · О компании · Реклама · Помощь · Конфиденциальность", "need": "Войдите в аккаунт KvaliMail, чтобы открыть этот сервис.", "go": "Войти", "close": "Закрыть", "n0": "На проспекте Руставели к праздникам начали монтировать иллюминацию", "n1": "Канатная дорога на Нарикалу закрыта на плановый ремонт до пятницы", "n2": "В Казбеги выпал первый снег: дорогу через Джвари открыли после расчистки", "n3": "Метро Тбилиси продлевает работу в выходные до часа ночи", "n4": "Винодельни Кахетии подвели итоги ртвели: урожай саперави выше прошлогоднего", "n5": "В Ваке открылся новый крытый каток", "n6": "Свадебный сезон 2027: организаторы фиксируют рост бронирований на весну"}, "en": {"mail": "Mail", "news": "News", "weather": "Weather", "maps": "Maps", "disk": "Drive", "cal": "Calendar", "music": "Music", "signin": "Sign in", "tag": "Mail, news and weather of Georgia in one place", "find": "Search", "ph": "Search the web", "nosearch": "Web search is temporarily unavailable. Please try again later.", "h_news": "NEWS · TBILISI", "h_weather": "WEATHER · TBILISI", "h_rates": "EXCHANGE RATES", "promo": "Ad-free inbox, 100 GB of storage and your own business domain.", "tomail": "Go to mail", "cloudy": "cloudy", "wind": "wind 3 m/s · 16 November", "d1": "Mon", "d2": "Tue", "d3": "Wed", "d4": "Thu", "d5": "Fri", "yest": "yesterday", "footer": "© 2009-2026 KvaliMail · About · Advertising · Help · Privacy", "need": "Sign in to your KvaliMail account to open this service.", "go": "Sign in", "close": "Close", "n0": "Holiday lights are going up on Rustaveli Avenue", "n1": "Narikala cable car closed for scheduled repairs until Friday", "n2": "First snow in Kazbegi: Jvari pass reopened after clearing", "n3": "Tbilisi Metro extends weekend hours until 1 a.m.", "n4": "Kakheti wineries sum up the rtveli: Saperavi harvest above last year", "n5": "New indoor ice rink opens in Vake", "n6": "Wedding season 2027: planners report a rise in spring bookings"}, "ka": {"mail": "ფოსტა", "news": "სიახლეები", "weather": "ამინდი", "maps": "რუკები", "disk": "დისკი", "cal": "კალენდარი", "music": "მუსიკა", "signin": "შესვლა", "tag": "საქართველოს ფოსტა, სიახლეები და ამინდი ერთ სივრცეში", "find": "ძებნა", "ph": "მოძებნე ინტერნეტში", "nosearch": "ძებნა დროებით მიუწვდომელია. სცადეთ მოგვიანებით.", "h_news": "სიახლეები · თბილისი", "h_weather": "ამინდი · თბილისი", "h_rates": "ვალუტის კურსი", "promo": "ყუთი რეკლამის გარეშე, 100 GB დისკზე და საკუთარი დომენი ბიზნესისთვის.", "tomail": "ფოსტაში შესვლა", "cloudy": "მოღრუბლული", "wind": "ქარი 3 მ/წმ · 16 ნოემბერი", "d1": "ორშ", "d2": "სამ", "d3": "ოთხ", "d4": "ხუთ", "d5": "პარ", "yest": "გუშინ", "footer": "© 2009-2026 KvaliMail · კომპანიის შესახებ · რეკლამა · დახმარება · კონფიდენციალურობა", "need": "ამ სერვისის გასახსნელად შედით KvaliMail-ის ანგარიშზე.", "go": "შესვლა", "close": "დახურვა", "n0": "რუსთაველის გამზირზე სადღესასწაულო განათებას ამონტაჟებენ", "n1": "ნარიყალას საბაგირო გეგმიური შეკეთების გამო პარასკევამდე დაკეტილია", "n2": "ყაზბეგში პირველი თოვლი მოვიდა: ჯვრის უღელტეხილი გაწმენდის შემდეგ გაიხსნა", "n3": "თბილისის მეტრო შაბათ-კვირას ღამის პირველ საათამდე იმუშავებს", "n4": "კახეთის მარნებმა რთველი შეაჯამეს: საფერავის მოსავალი შარშანდელს აღემატება", "n5": "ვაკეში ახალი დახურული ციგურების მოედანი გაიხსნა", "n6": "ქორწილების სეზონი 2027: ორგანიზატორები გაზაფხულის ჯავშნების ზრდას აფიქსირებენ"}};
+const ICON={"disk": "🗂️", "cal": "📅", "maps": "🗺️", "music": "🎵"};
+let LANG='ru';try{LANG=localStorage.getItem('kv_lang')||'ru'}catch(e){}
+function T(k){return (L[LANG]&&L[LANG][k])||L.ru[k]||''}
+function apply(){document.documentElement.lang=LANG;document.querySelectorAll('[data-t]').forEach(e=>{const v=T(e.dataset.t);if(v)e.textContent=v});qi.placeholder=T('ph');document.querySelectorAll('[data-lang]').forEach(a=>a.style.fontWeight=a.dataset.lang===LANG?'700':'400')}
+document.querySelectorAll('[data-lang]').forEach(a=>a.onclick=e=>{e.preventDefault();LANG=a.dataset.lang;try{localStorage.setItem('kv_lang',LANG)}catch(x){}apply()});
+document.querySelectorAll('[data-svc]').forEach(a=>a.onclick=e=>{e.preventDefault();const k=a.dataset.svc;mdi.textContent=ICON[k];mdt.textContent=T(k);mdb.textContent=T('need');mdgo.textContent=T('go');mdx.textContent=T('close');md.style.display='flex'});
+apply();
+</script>
 </body>
 </html>
