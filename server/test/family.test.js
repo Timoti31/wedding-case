@@ -151,9 +151,12 @@ test('утечки детектива доходят до Виктора', async
   assert.ok(sys.includes('нашли счёт на 180 тысяч'));
 });
 
-test('Зураб закрывается на «мы от Алины», код потом не работает', async () => {
+test('Зураб на «мы от Алины» 10 минут не верит коду, потом дает Диму', async () => {
   const S = await setup();
   await say(S, 'zurab', 'здравствуйте, мы от алины');
   await say(S, 'zurab', 'белый медведь');
-  assert.ok(!(await facts()).has('dima_found'));
+  assert.ok(!(await facts()).has('dima_found'), 'сразу код не работает');
+  S.advance(11 * 60000);
+  await say(S, 'zurab', 'белый медведь');
+  assert.ok((await facts()).has('dima_found'), 'через 10 минут работает');
 });

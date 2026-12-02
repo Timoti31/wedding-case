@@ -72,19 +72,27 @@ const before = async (ctx) => {
 
   if (bot === 'zurab') {
     const fromEnemy = /(мы|я)\s+(от|из)\s+(алин|виктор|миронов|отца|папы)/.test(low) || /(алина|виктор)\s+(нас\s+)?(прислал|послал)/.test(low);
+    // «мы от Алины/Виктора»: Зураб не закрывается насовсем, а 10 минут не верит даже коду (решение 02.12: тупика быть не должно)
+    const WARY_MS = Number(h.io.env.ZURAB_WARY_MIN || 10) * 60000;
+    const waryLeft = v.vars.zurab_wary ? Number(v.vars.zurab_wary) + WARY_MS - h.io.now() : 0;
     if (fromEnemy && !v.facts.has('dima_found')) {
-      await h.setVar('dima_moved', 1);
-      await h.block(6 * 3600, 'zurab', null);
-      await h.log('flag', 'игроки назвались людьми Алины/Виктора: Зураб закрылся, Дима предупрежден');
-      h.say('не знаю таких, генацвале', 'у меня гостей нет, ноябрь же. до свидания');
+      await h.setVar('zurab_wary', h.io.now());
+      await h.setVar('dima_warned', 1);
+      await h.log('flag', 'игроки назвались людьми Алины/Виктора: Зураб 10 мин не верит коду, Дима предупрежден');
+      h.say('не знаю таких, генацвале', 'у меня гостей нет, ноябрь же. приезжайте летом');
       return 'skip-llm';
     }
-    if (/белы[йм]\s+медвед/.test(low) && !v.facts.has('dima_found') && !v.vars.dima_moved) {
+    if (/белы[йм]\s+медвед/.test(low) && !v.facts.has('dima_found') && waryLeft > 0) {
+      await h.log('flag', `код Зурабу, но он еще настороже (${Math.ceil(waryLeft / 60000)} мин)`);
+      h.say('ара, генацвале. то вы от невесты, то медведи какие-то', 'сначала сами разберитесь, кто вы такие. потом поговорим');
+      return 'skip-llm';
+    }
+    if (/белы[йм]\s+медвед/.test(low) && !v.facts.has('dima_found')) {
       await h.fact('dima_found');
       v.facts.add('dima_found');
       await h.block(20);
       const dimaName = ctx.names.dima ? '@' + ctx.names.dima : '(бот Димы еще не создан)';
-      await h.schedule(14000 * h.DF(), { bot: 'zurab', chat: ctx.chat, parts: ['все, проверил. свои так свои', 'пишите сюда, это наш тихий мальчик', dimaName, 'если вы ему плохо сделаете, я вас найду. а потом накормлю, чтобы стыдно было'] });
+      await h.schedule(14000 * h.DF(), { bot: 'zurab', chat: ctx.chat, parts: [...(v.vars.dima_warned ? ['я у мальчика спросил. говорит, медведя только свои знают, а невеста не знает. ладно'] : []), 'все, проверил. свои так свои', 'пишите сюда, это наш тихий мальчик', dimaName, 'если вы ему плохо сделаете, я вас найду. а потом накормлю, чтобы стыдно было'] });
       await h.log('flag', 'кодовые слова приняты: Зураб даст контакт Димы через ~14с');
       h.say('подождите');
       return 'skip-llm';
