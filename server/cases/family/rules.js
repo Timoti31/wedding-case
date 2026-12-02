@@ -113,7 +113,8 @@ const before = async (ctx) => {
     const saysTamara = /тамар|слышал|ночн|ночью|звонок|звонил/.test(low);
     if (v.facts.has('alina_sms') && saysChat) await h.raw('SET', h.key(`aproof_chat:${ctx.chat}`), 1, 'EX', 86400);
     if (v.facts.has('night_call') && saysTamara) await h.raw('SET', h.key(`aproof_tam:${ctx.chat}`), 1, 'EX', 86400);
-    if ((await h.raw('GET', h.key(`aproof_chat:${ctx.chat}`))) && (await h.raw('GET', h.key(`aproof_tam:${ctx.chat}`)))) {
+    // хватает одного настоящего доказательства, которое реально есть у игроков (решение 02.12)
+    if ((await h.raw('GET', h.key(`aproof_chat:${ctx.chat}`))) || (await h.raw('GET', h.key(`aproof_tam:${ctx.chat}`)))) {
       await h.fact('confessed');
       v.facts.add('confessed');
       await h.flag('Алина: полное признание');

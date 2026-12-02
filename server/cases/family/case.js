@@ -40,9 +40,8 @@ const items = {
   dima_0740: { type: 'voice', url: '/m/e26a768de836.ogg', by: 'kostya', opens: 'voice_0740', before: 'ладно. есть еще одно, утром 13го прислал' },
   viktor_voice: { type: 'voice', url: '/m/37611e6168db.ogg', by: 'alina', before: 'это папа мне прислал 12го' },
   gergeti: { type: 'photo', url: '/m/3e1d0279f8de.jpg', by: 'kostya' },
-  gosha_weather: { type: 'link', url: 'https://www.weatherapi.com/history/q/signagi-851099', by: 'gosha', repeat: true },
   gosha_cctv: { type: 'link', url: 'https://redthread-cctv.vercel.app', by: 'gosha', repeat: true, before: 'выдернул запись с камеры у дома Димы за тот вечер, двигай ползунок по времени:' },
-  gosha_terminal: { type: 'link', url: 'https://skybox-cloud.vercel.app/?recover', by: 'gosha', repeat: true, before: 'вот брутфорс на его облаке, логин уже вбит. вводите слова из его жизни:' },
+  gosha_terminal: { type: 'link', url: 'https://skybox-cloud.vercel.app', by: 'gosha', repeat: true, before: 'короче, вот его облако. жми «войти», на странице входа допиши в конце адреса ?recover и обнови. там откроется мой брутфорс, логин димы уже вбит, вводите слова из его жизни:' },
   gosha_trap: { type: 'link', url: TRAP_PANEL, by: 'gosha', repeat: true, requires: { facts: ['invoice'] }, before: 'вот моя панель, сюда упадут логин и пароль, как она клюнет. письмо и ссылку я беру на себя, с вас повод:' },
   gosha_forum: { type: 'link', url: 'https://tbilisi-svoi.vercel.app', by: 'gosha', repeat: true, before: 'этот ник светится вот тут, на местном форуме:' },
   gosha_mtstay: { type: 'link', url: 'https://mtstay.vercel.app', by: 'gosha', repeat: true, opens: 'place', before: 'гестхаусы Казбеги вот тут:' },
@@ -50,7 +49,7 @@ const items = {
   ira_chat: { type: 'photo', url: '/m/2724caa98d91.jpg', by: 'ira', opens: 'alina_sms', before: 'Это скрин рабочего чата. Пожалуйста, не показывайте его никому из агентства.' },
   ira_archive: { type: 'link', url: '/f/4ad0c1cb3600.html', by: 'ira', opens: 'scheme_docs', before: 'Вот копия того, что удалили.' },
   ira_table: { type: 'link', url: '/f/b0c0978f7548.html', by: 'ira', opens: 'owner', before: 'И реестр всех счетов за год. Сравните сами.' },
-  tamara_voice: { type: 'voice', url: '/m/3808e3cc50c4.ogg', by: 'tamara', requires: { trust: 7, anyFacts: ['owner', 'alina_sms', 'scheme_docs'] }, opens: 'night_call', before: 'деточки, я лучше голосом, а то руки трясутся...' },
+  tamara_voice: { type: 'voice', url: '/m/3808e3cc50c4.ogg', by: 'tamara', requires: { trust: 7 }, opens: 'night_call', before: 'деточки, я лучше голосом, а то руки трясутся...' },
   mzia: { type: 'photo', url: '/m/f3233115e15c.jpg', by: 'zurab', caption: 'Мзия' },
   ztable: { type: 'photo', url: '/m/6eb17da1b7d6.jpg', by: 'zurab' },
   zhouse: { type: 'photo', url: '/m/f2e9b6c18887.jpg', by: 'zurab' },
@@ -102,6 +101,15 @@ const events = [
       for (const p of await h.players('viktor')) await sched(h, 3 * 60000, { bot: 'viktor', chat: p, parts: ['Добрый вечер. Алина сказала, что вы помогаете с поисками. Благодарю.', 'Я нанял частного детектива, он работает. Если что-то найдете, пишите сначала мне. Так будет быстрее.'] });
     },
   },
+  // наводка Алины на Тамару, пока никто не знает, кто сдал Диму: линия НОЧЬ идёт параллельно с линией Иры
+  {
+    id: 'alina_tamara', when: { anyFacts: ['invoice', 'office'] },
+    run: async (h) => {
+      const m = await h.main();
+      const t = (await usernames(h.C)).tamara;
+      if (m) await sched(h, 150000, { bot: 'alina', chat: m, parts: ['ребят я все думаю про ту ночь перед тем как он пропал', 'тетя тамара ночевала у нас с 11 на 12, помогала с платьем. она полуночница, все слышит', 'может она что-то заметила... я сама ничего не помню, я была никакая', 'поговорите с ней, только по-доброму, она обожает когда с ней болтают' + (t ? ': @' + t : '')] });
+    },
+  },
   {
     id: 'gosha_offer', when: { facts: ['invoice'] },
     run: async (h) => { for (const p of await h.players('gosha')) await sched(h, 2 * 60000, { bot: 'gosha', chat: p, parts: ['йо, Костя сказал вы там до агентства докопались', 'если нужно будет что-то вскрыть, пишите'] }); },
@@ -113,7 +121,6 @@ const events = [
       const m = await h.main();
       if (m) {
         await sched(h, 90000, { bot: 'alina', chat: m, parts: ['ребят', 'как только найдете его сразу скиньте адрес мне. только мне, никому больше', 'пожалуйста 🙏'] });
-        await sched(h, 150000, { bot: 'alina', chat: m, parts: ['и вот я думаю... кто вообще мог узнать, что дима что-то раскопал?', 'тетя тамара в ту ночь ночевала у нас. может она что-то видела или слышала', 'поговорите с ней, она вас всех любит. я скину контакт'] });
       }
       for (const p of await h.players('viktor')) await sched(h, 6 * 60000, { bot: 'viktor', chat: p, parts: ['Буду краток.', 'Кто первым сообщит мне, где Дмитрий, получит 5000 долларов. Без вопросов.'] });
     },

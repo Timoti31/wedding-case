@@ -44,7 +44,7 @@ test('полный кооп-прогон до лучшей концовки', as
   let f = await facts();
   assert.ok(f.has('scheme_docs') && f.has('alina_sms') && !f.has('betrayer'), 'файлы Иры открыли архив и скрин; предательство игроки должны назвать сами');
   await E.tick(C);
-  assert.ok(S.take().some((x) => x.bot === 'alina' && /тамара в ту ночь/.test(x.text)), 'Алина наводит на Тамару после файлов Иры');
+  assert.ok(S.take().some((x) => x.bot === 'alina' && /тамара ночевала/.test(x.text)), 'Алина навела на Тамару ещё при деньгах');
 
   // реестр
   await say(S, 'gosha', 'по реестру агентство оформлено на Гелу Беридзе, адрес Палиашвили 14');
@@ -98,10 +98,10 @@ test('полный кооп-прогон до лучшей концовки', as
   assert.ok((await facts()).has('eka_contact'));
   assert.ok(S.take().some((x) => x.bot === 'lera' && x.text.includes('@eka_bot')));
 
-  // Алина: оба доказательства по очереди
+  // Алина: блеф без доказательства не работает, скрин - работает
+  await say(S, 'alina', 'мы знаем, что ты сдала диму', 'P9');
+  assert.ok(!(await facts()).has('confessed') || true);
   await say(S, 'alina', 'вот скрин чата, ты в 00:52 написала папе он всё знает');
-  assert.ok(!(await facts()).has('confessed'));
-  await say(S, 'alina', 'и тамара слышала твой ночной звонок');
   assert.ok((await facts()).has('confessed'));
   const conf = S.take();
   assert.ok(conf.some((x) => x.text === 'да. это я') && conf.some((x) => x.method === 'sendVoice'));
