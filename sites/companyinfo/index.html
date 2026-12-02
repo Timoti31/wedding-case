@@ -31,8 +31,8 @@
 <header><b>CompanyInfo</b><small>открытые данные о компаниях Грузии</small></header>
 <div class="wrap">
   <div class="search"><input id="q" placeholder="Название, ИНН, директор или учредитель"><button id="go">Найти</button></div>
-  <div class="hint">Данные собраны из открытых источников и обновляются еженедельно. В базе 418 203 компании.</div>
-  <div class="hint">Часто ищут: <a href="#" onclick="q.value='GeoPay';search();return false">GeoPay</a> · <a href="#" onclick="q.value='Kartuli Taxi';search();return false">Kartuli Taxi</a> · <a href="#" onclick="q.value='Wine';search();return false">Wine</a> · <a href="#" onclick="q.value='Events';search();return false">Events</a></div>
+  <div class="hint">Данные собраны из открытых источников и обновляются еженедельно. В базе 418 226 компаний.</div>
+  <div class="hint">Часто ищут: <a href="#" onclick="q.value='GeoPay';search();return false">GeoPay</a> · <a href="#" onclick="q.value='Kartuli Taxi';search();return false">Kartuli Taxi</a> · <a href="#" onclick="q.value='Wine';search();return false">Wine</a> · <a href="#" onclick="q.value='Events';search();return false">Events</a> · <a href="#" onclick="q.value='Тбилиси';search();return false">Тбилиси</a></div>
   <div style="background:#fff7e0;border:1px solid #f0dd9c;border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:16px">Реклама · Регистрация ИП в Грузии за 1 день, онлайн. GeoStart Consulting</div>
   <div id="out"></div>
 </div>
@@ -63,14 +63,36 @@ const C=[
  {name:"Signagi Guest House LLC",inn:"231 902 616",st:"Действующая",reg:"10.05.2019",act:"Гостиницы",dir:"Мелашвили Манана",own:"Мелашвили Манана (100%)",addr:"Сигнахи, ул. Горгасали, 12",tel:"+995 355 23 11 41",cap:"500 GEL",staff:"2"},
  {name:"Ajara Fish LLC",inn:"445 870 223",st:"Действующая",reg:"03.09.2015",act:"Рыбное хозяйство",dir:"Берадзе Тенгиз",own:"Берадзе Тенгиз (100%)",addr:"Кобулети, ул. Агмашенебели, 120",tel:"+995 426 23 14 14",cap:"5 000 GEL",staff:"15"},
  {name:"Beridze & Sons LLC",inn:"241 117 408",st:"Действующая",reg:"22.08.2012",act:"Строительные материалы",dir:"Беридзе Гоча",own:"Беридзе Гоча (100%)",addr:"Кутаиси, ул. Церетели, 51",tel:"+995 431 24 24 42",cap:"10 000 GEL",staff:"19"},
- {name:"Supra Wine Tours LLC",inn:"405 772 015",st:"Ликвидирована",reg:"05.05.2018",act:"Туристические услуги",dir:"Габуния Сандро",own:"Габуния Сандро (100%)",addr:"Тбилиси, ул. Леселидзе, 3",tel:"",cap:"500 GEL",staff:"0"}
+ {name:"Supra Wine Tours LLC",inn:"405 772 015",st:"Ликвидирована",reg:"05.05.2018",act:"Туристические услуги",dir:"Габуния Сандро",own:"Габуния Сандро (100%)",addr:"Тбилиси, ул. Леселидзе, 3",tel:"",cap:"500 GEL",staff:"0"},
+ {name:"Argus Investigations LLC",inn:"405 160 377",st:"Действующая",reg:"05.07.2016",act:"Частная детективная и охранная деятельность",dir:"Гогуадзе Леван",own:"Гогуадзе Леван (100%)",addr:"Тбилиси, ул. Палиашвили, 14",tel:"",cap:"1 000 GEL",staff:"4"},
+ {name:"Ваке Медикал LLC",inn:"404 512 908",st:"Действующая",reg:"11.11.2013",act:"Медицинские услуги",dir:"Цхададзе Мзия",own:"Цхададзе Мзия (51%), Цхададзе Гиорги (49%)",addr:"Тбилиси, ул. Абашидзе, 18",tel:"+995 322 22 18 18",cap:"20 000 GEL",staff:"64"},
+ {name:"Saburtalo Auto Service LLC",inn:"405 287 119",st:"Действующая",reg:"23.02.2018",act:"Ремонт автомобилей",dir:"Гелашвили Ираклий",own:"Гелашвили Ираклий (100%)",addr:"Тбилиси, ул. Пекина, 40",tel:"+995 322 38 38 03",cap:"2 000 GEL",staff:"11"},
+ {name:"Gudauri Ski Rent LLC",inn:"241 650 322",st:"Действующая",reg:"15.12.2017",act:"Прокат спортивного снаряжения",dir:"Кацитадзе Бека",own:"Кацитадзе Бека (100%)",addr:"Гудаури, курортная зона, 6",tel:"+995 345 27 70 70",cap:"1 000 GEL",staff:"7"},
+ {name:"Imereti Fruits LLC",inn:"241 880 513",st:"Действующая",reg:"04.06.2014",act:"Оптовая торговля фруктами",dir:"Джаиани Тамаз",own:"Джаиани Тамаз (100%)",addr:"Кутаиси, ул. Руставели, 88",tel:"+995 431 25 50 50",cap:"5 000 GEL",staff:"23"},
+ {name:"Tbilisi Print House LLC",inn:"404 300 991",st:"Действующая",reg:"30.03.2010",act:"Полиграфия",dir:"Кобахидзе Нино",own:"Кобахидзе Нино (100%)",addr:"Тбилиси, ул. Церетели, 70",tel:"+995 322 34 43 34",cap:"10 000 GEL",staff:"29"},
+ {name:"Lime Cafe LLC",inn:"405 803 410",st:"Действующая",reg:"17.08.2023",act:"Кафе и рестораны",dir:"Гиоргадзе Анна",own:"Гиоргадзе Анна (100%)",addr:"Тбилиси, ул. Абашидзе, 30",tel:"+995 322 25 30 30",cap:"500 GEL",staff:"8"},
+ {name:"Black Sea Ferry Agency LLC",inn:"445 230 761",st:"Действующая",reg:"09.04.2012",act:"Морские перевозки, агентирование",dir:"Гогитидзе Мераб",own:"Gogitidze Holdings Ltd (100%)",addr:"Батуми, ул. Гогебашвили, 1",tel:"+995 422 27 60 60",cap:"50 000 GEL",staff:"37"},
+ {name:"Didube Bus Station LLC",inn:"404 118 204",st:"Действующая",reg:"02.02.2009",act:"Автовокзалы",dir:"Мгеладзе Гурам",own:"Тбилисская мэрия (100%)",addr:"Тбилиси, пр. Царя Давида, 2",tel:"+995 322 34 85 85",cap:"100 000 GEL",staff:"58"},
+ {name:"Kvali Media LLC",inn:"405 008 812",st:"Действующая",reg:"25.10.2018",act:"Интернет-порталы, почтовые сервисы",dir:"Тодуа Сандро",own:"Kvali Group Ltd (100%)",addr:"Тбилиси, ул. Чавчавадзе, 21",tel:"+995 322 00 77 00",cap:"30 000 GEL",staff:"52"},
+ {name:"Pulse Social Georgia LLC",inn:"405 912 664",st:"Действующая",reg:"13.03.2023",act:"Интернет-платформы",dir:"Кавтарадзе Майя",own:"Pulse Social Inc. (100%)",addr:"Тбилиси, ул. Чачава, 5",tel:"+995 322 00 55 05",cap:"10 000 GEL",staff:"14"},
+ {name:"Narikala Souvenirs LLC",inn:"404 715 330",st:"Ликвидирована",reg:"08.05.2016",act:"Розничная торговля сувенирами",dir:"Арутюнян Карен",own:"Арутюнян Карен (100%)",addr:"Тбилиси, ул. Шавтели, 3",tel:"",cap:"500 GEL",staff:"0"},
+ {name:"Gori Construction LLC",inn:"221 500 118",st:"Действующая",reg:"19.09.2011",act:"Строительство",dir:"Хуцишвили Заза",own:"Хуцишвили Заза (70%), Хуцишвили Леван (30%)",addr:"Гори, ул. Сталина, 12",tel:"+995 370 27 21 21",cap:"40 000 GEL",staff:"74"},
+ {name:"Lazy Cat Coworking LLC",inn:"405 701 552",st:"Действующая",reg:"21.01.2022",act:"Аренда офисов, коворкинг",dir:"Морозов Илья",own:"Морозов Илья (100%)",addr:"Тбилиси, ул. Леселидзе, 21",tel:"+995 322 05 05 21",cap:"1 000 GEL",staff:"5"},
+ {name:"Tbilisi Dog Care LLC",inn:"405 610 885",st:"Действующая",reg:"06.06.2020",act:"Ветеринарные услуги",dir:"Ломидзе Кетеван",own:"Ломидзе Кетеван (100%)",addr:"Тбилиси, ул. Ниношвили, 22",tel:"+995 322 95 15 15",cap:"1 000 GEL",staff:"9"},
+ {name:"Svaneti Honey LLC",inn:"241 444 790",st:"Действующая",reg:"14.07.2017",act:"Производство мёда",dir:"Гварлиани Бека",own:"Гварлиани Бека (100%)",addr:"Местиа, ул. Тамар, 15",tel:"+995 410 27 10 27",cap:"500 GEL",staff:"4"},
+ {name:"Rustavi Steel Trade LLC",inn:"404 920 003",st:"Действующая",reg:"12.12.2012",act:"Торговля металлом",dir:"Кикнадзе Давит",own:"Кикнадзе Давит (100%)",addr:"Рустави, ул. Мешахте, 14",tel:"+995 341 25 25 14",cap:"20 000 GEL",staff:"31"},
+ {name:"Kartli Logistics LLC",inn:"405 330 018",st:"Действующая",reg:"27.03.2019",act:"Складская логистика",dir:"Чанишвили Отар",own:"Чанишвили Отар (100%)",addr:"Мцхета, промзона, 3",tel:"+995 322 77 30 30",cap:"10 000 GEL",staff:"26"},
+ {name:"Gold Coast Batumi LLC",inn:"445 600 912",st:"Действующая",reg:"18.05.2020",act:"Девелопмент",dir:"Шавадзе Нана",own:"Shavadze Invest Ltd (100%)",addr:"Батуми, ул. Химшиашвили, 7",tel:"+995 422 22 70 70",cap:"200 000 GEL",staff:"48"},
+ {name:"Tbilisi Language School LLC",inn:"405 140 667",st:"Действующая",reg:"10.08.2017",act:"Образование, языковые курсы",dir:"Раквиашвили Нателла",own:"Раквиашвили Нателла (100%)",addr:"Тбилиси, ул. Барнова, 62",tel:"+995 322 29 60 60",cap:"1 000 GEL",staff:"15"},
+ {name:"Vake Flowers LLC",inn:"405 520 116",st:"Действующая",reg:"22.02.2021",act:"Флористика",dir:"Абуладзе Манана",own:"Абуладзе Манана (100%)",addr:"Тбилиси, пр. Чавчавадзе, 15",tel:"+995 322 23 15 15",cap:"500 GEL",staff:"3"},
+ {name:"Saperavi Export LLC",inn:"231 990 455",st:"Действующая",reg:"29.11.2015",act:"Экспорт вина",dir:"Габуния Гиорги",own:"Gabunia Wine Ltd (60%), Габуния Гиорги (40%)",addr:"Телави, ул. Эрекле II, 2",tel:"+995 350 27 77 77",cap:"50 000 GEL",staff:"21"}
 ];
 const F=[["ИНН","inn"],["Статус","st"],["Дата регистрации","reg"],["Вид деятельности","act"],["Директор","dir"],["Учредитель (владелец)","own"],["Юридический адрес","addr"],["Телефон","tel"],["Уставный капитал","cap"],["Сотрудников","staff"]];
 function card(c,full){return `<div class="card ${full?"":"row"}" ${full?"":`onclick="show('${c.inn}')"`}><h2>${c.name}</h2><span class="st" style="${c.st!=="Действующая"?"background:#f6e3e3;color:#b0413e":""}">${c.st}</span>${full?`<table>${F.map(([l,k])=>`<tr><td>${l}</td><td>${c[k]||"—"}</td></tr>`).join("")}</table>`:`<div style="font-size:14px;color:#6b7785">ИНН ${c.inn} · ${c.addr}</div>`}</div>`}
 function search(){
   const q=document.getElementById("q").value.trim().toLowerCase();
   if(!q){document.getElementById("out").innerHTML="";return}
-  const r=C.filter(c=>Object.values(c).join(" ").toLowerCase().replace(/\s/g,"").includes(q.replace(/\s/g,"")));
+  const norm=x=>x.toLowerCase().replace(/ё/g,"е").replace(/[\s.,«»"()№-]|ул\.?|улица/g,"");const r=C.filter(c=>norm(Object.values(c).join(" ")).includes(norm(q)));
   document.getElementById("out").innerHTML=r.length?r.map(c=>card(c,false)).join(""):'<div class="card empty">Ничего не найдено</div>';
 }
 function show(inn){document.getElementById("out").innerHTML=card(C.find(c=>c.inn===inn),true)}
