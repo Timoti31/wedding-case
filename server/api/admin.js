@@ -1,36 +1,38 @@
-// Панель ведущего: /api/admin?key=ADMIN_KEY
-import { chars } from '../lib/characters.js';
-import { r } from '../lib/redis.js';
-import { tg } from '../lib/tg.js';
-import { getStage, getTrust, setTrust, setStage, startGame, resetGame, tick, toObj, log, schedule, BASE, sendEnding } from '../lib/game.js';
+// Панель ведущего: /api/admin?key=ADMIN_KEY. Движок v2: состояние активного дела (g:<дело>:*).
+import { io } from '../engine/io.js';
+import { activeCase } from '../engine/cases.js';
+import * as E from '../engine/core.js';
+import { PIECES } from '../cases/family/chars.js';
 
-async function state() {
-  const [stage, given, flags, leaks, logRaw, chatsRaw, main, guests, outN, botsRaw] = await Promise.all([
-    getStage(), r('SMEMBERS', 'g:given'), r('SMEMBERS', 'g:flags'), r('LRANGE', 'g:leaks', 0, -1),
-    r('LRANGE', 'g:log', 0, 120), r('HGETALL', 'g:chats'), r('GET', 'g:chat:main'), r('GET', 'g:chat:guests'),
-    r('ZCARD', 'g:out'), r('HGETALL', 'g:bots'),
+const r = (...a) => io.r(...a);
+
+async function state(C) {
+  const k = E.K(C);
+  const [v, leaks, logRaw, chatsRaw, main, guests, outN, cfgRaw, trustRaw, names] = await Promise.all([
+    E.view(C), r('LRANGE', k('leaks'), 0, -1), r('LRANGE', k('log'), 0, 120), r('HGETALL', k('chats')),
+    r('GET', k('chat:main')), r('GET', k('chat:guests')), r('ZCARD', k('out')), r('HGETALL', 'g:cfg'), r('HGETALL', k('trust')), E.usernames(C),
   ]);
-  const cfg = toObj(await r('HGETALL', 'g:cfg'));
-  const [confessed, dimaOpen, phished, finaleState, deadline, ended] = await r('MGET', 'g:confessed', 'g:dima_open', 'g:phished', 'g:finale', 'g:deadline', 'g:ended');
-  const trustRaw = toObj(await r('HGETALL', 'g:trust'));
-  const trust = {}, blocked = {};
-  for (const b of Object.keys(chars)) {
-    trust[b] = { start: chars[b].startTrust, chats: {} };
-    blocked[b] = !!(await r('GET', `g:block:${b}`));
+  const trust = {}, blocked = {}, botChats = {};
+  for (const b of Object.keys(C.chars)) {
+    trust[b] = { start: C.chars[b].startTrust, chats: {} };
+    blocked[b] = !!(await r('GET', k(`block:${b}`)));
+    botChats[b] = (await r('SMEMBERS', k(`cb:${b}`))) || [];
   }
-  for (const [k, v] of Object.entries(trustRaw)) {
-    const i = k.indexOf(':'); const b = k.slice(0, i), c = k.slice(i + 1);
+  for (const [key, val] of Object.entries(E.toObj(trustRaw))) {
+    const i = key.indexOf(':'); const b = key.slice(0, i), c = key.slice(i + 1);
     if (!trust[b]) continue;
-    trust[b].chats[c] = { v: Number(v), blocked: !!(await r('GET', `g:block:${b}:${c}`)) };
+    trust[b].chats[c] = { v: Number(val), blocked: !!(await r('GET', k(`block:${b}:${c}`))) };
   }
-  const chats = Object.entries(toObj(chatsRaw)).map(([id, v]) => ({ id, ...JSON.parse(v) }));
-  const botChats = {};
-  for (const b of Object.keys(chars)) botChats[b] = (await r('SMEMBERS', `g:cb:${b}`)) || [];
+  const bots = {};
+  for (const [role, u] of Object.entries(names)) if (u) bots[role] = u;
+  const factList = Object.entries(C.facts).map(([id, f]) => ({ id, label: f.label, branch: f.branch, terminal: !!f.terminal, open: v.facts.has(id) }));
+  const pieces = (C.id === 'family' ? PIECES : []).map(([id, label]) => ({ id, label, open: v.facts.has(id) }));
   return {
-    stage, trust, blocked, given, flags, main, guests, outbox: outN, bots: toObj(botsRaw), chats, botChats, cfg,
-    phished: !!phished,
-    final: { confessed: !!confessed, dimaOpen: !!dimaOpen, proofs: (given || []).filter((k) => ['dima_2310', 'dima_0740', 'ira_chat', 'ira_archive', 'ira_table', 'gergeti', 'viktor_voice'].includes(k)).length, flags: flags || [] },
-    finale: { state: finaleState || null, deadline: Number(deadline || 0), ended: ended || null },
+    caseId: C.id, caseTitle: C.title, factList, pieces, endings: Object.keys(C.finale?.endings || {}),
+    trust, blocked, given: [...v.given], flags: [...v.flags], main, guests, outbox: outN, bots, botChats,
+    chats: Object.entries(E.toObj(chatsRaw)).map(([id, x]) => ({ id, ...JSON.parse(x) })), cfg: E.toObj(cfgRaw),
+    final: { confessed: v.facts.has('confessed'), dimaOpen: v.facts.has('dima_found'), published: v.facts.has('published'), leak: v.facts.has('leak') },
+    finale: { state: v.vars.finale || null, deadline: Number(v.vars.deadline || 0), ended: v.vars.ended || null },
     env: { llm_order: process.env.LLM_ORDER || '', groq_model: process.env.GROQ_MODEL || '' },
     leaks: (leaks || []).map((x) => JSON.parse(x)),
     log: (logRaw || []).map((x) => JSON.parse(x)),
@@ -40,50 +42,49 @@ async function state() {
 export default async function handler(req, res) {
   if (req.query.key !== process.env.ADMIN_KEY) return res.status(401).send('нужен ключ');
   const op = req.query.op;
+  const C = await activeCase();
+  const k = E.K(C);
   try {
-    if (op === 'state') return res.json(await state());
-    if (op === 'tick') return res.json({ sent: await tick() });
+    if (op === 'state') return res.json(await state(C));
+    if (op === 'tick') return res.json({ sent: await E.tick(C) });
     if (req.method === 'POST') {
       const b = req.body || {};
-      if (op === 'stage') await setStage(Number(b.stage));
-      if (op === 'trust') await setTrust(b.bot, b.chat, Number(b.value));
-      if (op === 'unblock') await r('DEL', b.chat ? `g:block:${b.bot}:${b.chat}` : `g:block:${b.bot}`);
-      if (op === 'unblockall') { const keys = (await r('KEYS', 'g:block:*')) || []; for (const k of keys) await r('DEL', k); }
-      if (op === 'start') await startGame(b.chat);
-      if (op === 'forget') { await r('HDEL', 'g:chats', b.chat); for (const k of Object.keys(chars)) await r('SREM', `g:cb:${k}`, b.chat); }
+      if (op === 'trust') await E.setTrust(C, b.bot, b.chat, Number(b.value));
+      if (op === 'unblock') await r('DEL', b.chat ? k(`block:${b.bot}:${b.chat}`) : k(`block:${b.bot}`));
+      if (op === 'unblockall') { const keys = (await r('KEYS', k('block:*'))) || []; for (const x of keys) await r('DEL', x); }
+      if (op === 'start') await E.startGame(C, b.chat);
+      if (op === 'forget') { await r('HDEL', k('chats'), b.chat); for (const x of Object.keys(C.chars)) await r('SREM', k(`cb:${x}`), b.chat); }
       if (op === 'delplayer') {
         const c = String(b.chat || '');
         if (c) {
-          for (const k of Object.keys(chars)) {
-            await r('SREM', `g:players:${k}`, c);
-            await r('SREM', `g:cb:${k}`, c);
-            await r('HDEL', 'g:trust', `${k}:${c}`);
-            await r('DEL', `g:block:${k}:${c}`);
-            await r('DEL', `g:h:${k}:${c}`);
-            await r('DEL', `g:burst:${k}:${c}`);
-            await r('DEL', `g:burstmeta:${k}:${c}`);
-            await r('ZREM', 'g:burst_due', `${k}:${c}`);
+          for (const x of Object.keys(C.chars)) {
+            await r('SREM', k(`players:${x}`), c); await r('SREM', k(`cb:${x}`), c); await r('HDEL', k('trust'), `${x}:${c}`);
+            await r('DEL', k(`block:${x}:${c}`)); await r('DEL', k(`h:${x}:${c}`)); await r('DEL', k(`burst:${x}:${c}`)); await r('DEL', k(`burstmeta:${x}:${c}`));
+            await r('ZREM', k('burst_due'), `${x}:${c}`);
           }
-          await r('HDEL', 'g:chats', c);
-          await r('DEL', `g:aproof_chat:${c}`);
+          await r('HDEL', k('chats'), c); await r('DEL', k(`aproof_chat:${c}`)); await r('DEL', k(`aproof_tam:${c}`));
         }
       }
-      if (op === 'guests') await r('SET', 'g:chat:guests', b.chat);
-      if (op === 'reset') await resetGame();
-      if (op === 'cfg') { for (const k of ['llm_order', 'groq_model']) { if (b[k]) await r('HSET', 'g:cfg', k, String(b[k]).trim()); else await r('HDEL', 'g:cfg', k); } }
+      if (op === 'guests') await r('SET', k('chat:guests'), b.chat);
+      if (op === 'reset') await E.resetGame(C);
+      if (op === 'cfg') { for (const x of ['llm_order', 'groq_model']) { if (b[x]) await r('HSET', 'g:cfg', x, String(b[x]).trim()); else await r('HDEL', 'g:cfg', x); } }
+      if (op === 'fact') {
+        if (b.on) await E.addFact(C, b.id, 'panel'); else { await r('SREM', k('facts'), b.id); await E.log(C, 'fact', 'panel', `закрыт вручную: ${b.id}`); }
+        await E.settle(C);
+      }
       if (op === 'ending') {
-        await r('SET', 'g:finale', 'done'); // ручная выдача отключает авто-резолвер
-        await sendEnding(b.which, 'panel');
+        await r('SET', k('finale_done'), 1); // ручная выдача отключает авто-резолвер
+        await E.sendEnding(C, b.which, 'panel');
       }
       if (op === 'say') {
-        await tg(b.bot, 'sendMessage', { chat_id: b.chat, text: b.text });
-        await r('RPUSH', `g:h:${b.bot}:${b.chat}`, JSON.stringify({ role: 'assistant', content: b.text }));
-        await log('say', b.bot, b.text, { chat: String(b.chat), who: 'Ведущий' });
+        await E.tg(C, b.bot, 'sendMessage', { chat_id: b.chat, text: b.text });
+        await r('RPUSH', k(`h:${b.bot}:${b.chat}`), JSON.stringify({ role: 'assistant', content: b.text }));
+        await E.log(C, 'say', b.bot, b.text, { chat: String(b.chat), who: 'Ведущий' });
       }
       return res.json({ ok: true });
     }
   } catch (e) {
-    await log('error', 'panel', `${op}: ${e.message}`).catch(() => {});
+    await E.log(C, 'error', 'panel', `${op}: ${e.message}`).catch(() => {});
     return res.status(500).json({ error: e.message });
   }
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -237,8 +238,8 @@ const api=op=>'/api/admin?key='+encodeURIComponent(K)+'&op='+op;
 const NAMES={alina:'Алина',viktor:'Виктор',kostya:'Костя',gosha:'Гоша',lera:'Лера',nino:'Нино',ira:'Ира',tamara:'Тамара',natalya:'Наталья',zurab:'Зураб',dima:'Дима',gela:'Гела',detective:'Леван',eka:'Эка',panel:'Ведущий'};
 const SLOTMAP={alina:'char_1',viktor:'char_2',kostya:'char_3',gosha:'char_4',lera:'char_5',nino:'char_6',ira:'char_7',tamara:'char_8',natalya:'char_9',zurab:'char_10',dima:'char_11',gela:'char_12',detective:'char_13',eka:'char_14'};
 const PROOFS=[['dima_2310','голосовое 23:10'],['dima_0740','голосовое 07:40'],['ira_chat','скрин чата'],['ira_archive','архив удаленных'],['ira_table','таблица/реестр'],['gergeti','фото Гергети'],['viktor_voice','голос Виктора']];
-const EFILT=[['all','все'],['talk','реплики'],['give','улики'],['trust','доверие'],['leak','утечки'],['trap','фишинг'],['stage','этапы'],['err','ошибки']];
-const EFMAP={talk:['in','out','say'],give:['give'],trust:['trust'],leak:['leak'],trap:['trap'],stage:['stage','flag','confess'],err:['error','warn','blocked']};
+const EFILT=[['all','все'],['talk','реплики'],['give','улики'],['trust','доверие'],['leak','утечки'],['trap','фишинг'],['stage','факты'],['err','ошибки']];
+const EFMAP={talk:['in','out','say'],give:['give'],trust:['trust'],leak:['leak'],trap:['trap'],stage:['stage','flag','confess','fact','event'],err:['error','warn','blocked']};
 const STORY=[
  {st:1,t:'Этап 1 · Где был Дима',nodes:[
    {l:'Голосовое Димы 23:10 (Костя)',on:(s,h)=>h('dima_2310')},
@@ -335,7 +336,7 @@ function persons(){
 }
 
 function renderTop(){
- el('dots').innerHTML=[1,2,3,4,5].map(n=>'<span class="dot '+(n==S.stage?'on':'')+'" data-act="stage" data-v="'+n+'" style="cursor:pointer">'+n+'</span>').join('');
+ el('dots').innerHTML='<span class="dot on" title="открыто фактов">'+(S.factList||[]).filter(f=>f.open).length+'/'+(S.factList||[]).length+'</span>';
  el('kp').textContent=persons().length;
  el('kq').innerHTML=S.outbox?('очередь: <b>'+S.outbox+'</b>'):'';
  el('kupd').textContent='обновлено '+new Date().toLocaleTimeString();
@@ -386,12 +387,12 @@ function drawTree(cfg){
   bands+edges+nodes+'</svg></div><div id="ndet" class="ndet">'+det+'</div></div>';
 }
 function liveTreeCfg(){
- const s=S,h=k=>(s.given||[]).includes(k),fl=re=>(s.flags||[]).some(x=>re.test(x)),e=b=>!!(s.trust&&s.trust[b]&&Object.keys(s.trust[b].chats||{}).length);
- const litmap={};TNODES.forEach(n=>litmap[n.id]=!!n.on(s,h,fl,e));
- const done=TNODES.filter(n=>litmap[n.id]).length;
- return {title:'Дерево расследования',sub:'зеленое - открыто игроками ('+done+'/'+TNODES.length+') · клик по узлу раскрывает',
-  coord:'center',vb:'1240 600',w:1240,minw:1040,nodes:TNODES,edges:TEDGES,cross:[],
-  bands:TLANES.map(([y,t])=>({y:y,label:t})),bandStyle:'line',lit:id=>litmap[id],accent:n=>liveLane(n.y)};
+ const BR=['ДЕНЬГИ','НОЧЬ','ГЕЛА','РОЗЫСК','ДЕТЕКТИВ','ФИНАЛ'];const fl=S.factList||[];
+ const lanes=BR.filter(b=>fl.some(f=>f.branch===b));const nodes=[],edges=[],lit={};
+ lanes.forEach((b,li)=>{const y=60+li*80;let prev=null;fl.filter(f=>f.branch===b).forEach((f,i)=>{nodes.push({id:f.id,label:(f.terminal?'★ ':'')+f.label,d:f.id,x:150+i*250,y:y});lit[f.id]=f.open;if(prev)edges.push([prev,f.id]);prev=f.id;});});
+ const done=fl.filter(f=>f.open).length;
+ return {title:'Граф фактов · '+(S.caseTitle||''),sub:'зеленое - открыто ('+done+'/'+fl.length+') · ★ терминальные · клик раскрывает',
+  coord:'center',nodes:nodes,edges:edges,cross:[],bands:lanes.map((b,li)=>({y:60+li*80-14,label:b})),bandStyle:'line',lit:id=>lit[id],accent:n=>liveLane(n.y)};
 }
 function designTreeCfg(sc){
  return {title:sc.title,sub:(sc.sub||'')+' · клик по узлу раскрывает детали',coord:'topleft',vb:'1260 600',w:1260,minw:1100,
@@ -547,13 +548,13 @@ function renderPult(){
 
  // улики и финал
  const has=k=>(S.given||[]).includes(k);
- const evlist=PROOFS.map(([k,l])=>'<div class="ev '+(has(k)?'has':'no')+'"><span class="bx">'+(has(k)?'✓':'')+'</span>'+esc(l)+'</div>').join('');
- const extra=(S.given||[]).filter(k=>!PROOFS.some(pr=>pr[0]===k));
- const F=S.final||{proofs:0,flags:[]};const toEka=F.flags.some(x=>/журналист/i.test(x));const toAlina=F.flags.some(x=>/говорить с Алиной/i.test(x));
- let unlocked='bad';if(F.confessed&&toAlina&&F.proofs>=3)unlocked='best';else if(F.proofs>=3&&toEka)unlocked='good';
- const ready='Улик: <b>'+F.proofs+'</b>/3+ · признание Алины: <b>'+(F.confessed?'да':'нет')+'</b> · Дима найден: <b>'+(F.dimaOpen?'да':'нет')+'</b><br>к журналисту: <b>'+(toEka?'да':'нет')+'</b> · говорить с Алиной: <b>'+(toAlina?'да':'нет')+'</b>';
+ const evlist=(S.pieces||[]).map(p=>'<div class="ev '+(p.open?'has':'no')+'"><span class="bx">'+(p.open?'✓':'')+'</span>'+esc(p.label)+'</div>').join('');
+ const extra=S.given||[];
+ const F=S.final||{};const EN={bad:'Плохая (утечка)',bad_time:'Плохая (не успели)',good:'Хорошая',best:'Лучшая'};
+ let unlocked=F.leak?'bad':(F.published&&F.confessed?'best':(F.published?'good':'bad_time'));
+ const ready='Кусков у Эки: <b>'+(S.pieces||[]).filter(p=>p.open).length+'</b>/4 · опубликовано: <b>'+(F.published?'да':'нет')+'</b><br>признание Алины: <b>'+(F.confessed?'да':'нет')+'</b> · Дима найден: <b>'+(F.dimaOpen?'да':'нет')+'</b> · утечка места: <b>'+(F.leak?'ДА':'нет')+'</b>';
  const leaks=(S.leaks||[]).length?S.leaks.map(l=>'<div class="leak"><small>'+hm(l.t)+'</small> '+esc(l.text)+'</div>').join(''):'<span class="mut">пока нет</span>';
- const fbtn=w=>'<button class="'+(w===unlocked?'':'sec')+'" data-act="ending" data-v="'+w+'">'+({bad:'Плохая',good:'Хорошая',best:'Лучшая'}[w])+'</button>';
+ const fbtn=w=>'<button class="'+(w===unlocked?'':'sec')+'" data-act="ending" data-v="'+w+'">'+(EN[w]||w)+'</button>';
 
  // чаты-группы
  const alinaIn=(S.botChats.alina||[]).map(String);
@@ -563,13 +564,13 @@ function renderPult(){
   drawTree(liveTreeCfg())+
   (OPEN?renderChatView(threads):renderChatNav(threads))+
   '<div class="grid">'+
-   '<div class="card"><h3>Улики и финал</h3>'+evlist+(extra.length?'<div class="mut" style="font-size:11.5px;margin-top:6px">прочее: '+extra.map(esc).join(', ')+'</div>':'')+'<hr><div class="ready">'+ready+'</div><div style="margin-top:8px">Открыта: <span class="pill '+unlocked+'">'+({bad:'Плохая',good:'Хорошая',best:'Лучшая'}[unlocked])+'</span></div>'+fbtn('bad')+fbtn('good')+fbtn('best')+'</div>'+
+   '<div class="card"><h3>Улики и финал</h3>'+evlist+(extra.length?'<div class="mut" style="font-size:11.5px;margin-top:6px">выдано: '+extra.map(esc).join(', ')+'</div>':'')+'<hr><div class="ready">'+ready+'</div><div style="margin-top:8px">Сейчас выходит: <span class="pill '+unlocked+'">'+(EN[unlocked]||unlocked)+'</span></div>'+(S.endings||[]).map(fbtn).join('')+'</div>'+
    '<div class="card"><h3>Утечки Виктору <small>темная механика</small></h3>'+leaks+'</div>'+
-   '<div class="card"><h3>Этап</h3><div>'+[1,2,3,4,5].map(n=>'<button class="'+(n==S.stage?'':'sec')+'" data-act="stage" data-v="'+n+'">'+n+'</button>').join('')+'</div><p class="mut" style="font-size:12px">Этап переключается сам, когда Алина (или Костя на 4) получает ключевую находку. Кнопки для ручного вмешательства.</p></div>'+
+   '<div class="card"><h3>Факты <small>ручное вмешательство</small></h3><div style="max-height:260px;overflow:auto">'+(S.factList||[]).map(f=>'<div style="margin:3px 0"><button class="mini '+(f.open?'':'sec')+'" data-act="fact" data-id="'+f.id+'" data-on="'+(f.open?0:1)+'">'+(f.open?'✓':'+')+'</button> <small>'+esc(f.branch)+'</small> '+esc(f.label)+'</div>').join('')+'</div><p class="mut" style="font-size:12px">Факты открываются сами по ходу игры. Кнопки: открыть или закрыть вручную.</p></div>'+
    '<div class="card"><h3>Алина -> главный чат</h3>'+(S.main?'<textarea id="stx" rows="3" placeholder="сообщение от Алины в общий чат"></textarea><button data-act="sayalina">Отправить Алиной</button>':'<span class="mut">главный чат не назначен: добавь Алину в группу, напиши там, затем «Начать игру».</span>')+'<p class="mut" style="font-size:12px">Остальным персонажам пиши через раздел «Чаты» выше.</p></div>'+
    '<div class="card"><h3>Группы и старт</h3>'+chats+'<p class="mut" style="font-size:12px">Добавь Алину в группу, напиши там, группа появится. Затем «Начать игру».</p></div>'+
    '<div class="card"><h3>Модели <small>без пересборки</small></h3><label><small>Порядок (gemini, groq, mistral, claude)</small><input id="c1" placeholder="groq"></label><label><small>Модели Groq через запятую</small><input id="c2" placeholder="openai/gpt-oss-120b,openai/gpt-oss-20b"></label><button data-act="cfg">Сохранить</button> <small id="cenv" class="mut"></small></div>'+
-   '<div class="card"><h3>Опасная зона</h3><p class="mut" style="font-size:12px">Перед реальной игрой нажми сброс: обнулит этап, доверие, историю, утечки.</p><button class="red" data-act="reset">Сбросить игру</button></div>'+
+   '<div class="card"><h3>Опасная зона</h3><p class="mut" style="font-size:12px">Перед реальной игрой нажми сброс: обнулит факты, доверие, историю, утечки.</p><button class="red" data-act="reset">Сбросить игру</button></div>'+
   '</div>'+
   '<div class="card wide"><h3>Доверие <small>по игрокам, только активные линии</small></h3><div class="tedit">'+te+'</div><hr><button class="mini" data-act="unblockall">🔓 Снять ВСЕ блокировки</button>'+(anyBlock?' '+anyBlock:'')+'</div>'+
   renderBots()+
@@ -594,14 +595,14 @@ document.addEventListener('click',e=>{
  if(d.act==='ef'){EF=d.v;renderChips();renderEvents();return}
  if(d.act==='pause'){paused=!paused;renderTop();return}
  if(d.act==='refresh'){pull().then(render);return}
- if(d.act==='stage'){post('stage',{stage:+d.v});return}
+ if(d.act==='fact'){post('fact',{id:d.id,on:d.on==='1'});return}
  if(d.act==='unblock'){post('unblock',{bot:d.bot,chat:d.chat||''});return}
  if(d.act==='unblockall'){post('unblockall',{});return}
  if(d.act==='start'){if(confirm('Начать игру в этом чате?'))post('start',{chat:d.chat});return}
  if(d.act==='forget'){if(confirm('Убрать чат из списка?'))post('forget',{chat:d.chat});return}
  if(d.act==='delplayer'){if(confirm('Удалить игрока '+(cname(d.chat)||d.chat)+'? Доверие, история и статус будут стерты.'))post('delplayer',{chat:d.chat});return}
  if(d.act==='guests'){post('guests',{chat:d.chat});return}
- if(d.act==='reset'){if(confirm('Сбросить игру? Этап, доверие, история, утечки удалятся.'))post('reset',{});return}
+ if(d.act==='reset'){if(confirm('Сбросить игру? Факты, доверие, история, утечки удалятся.'))post('reset',{});return}
  if(d.act==='ending'){if(confirm('Отправить концовку в общий чат?'))post('ending',{which:d.v});return}
  if(d.act==='cfg'){post('cfg',{llm_order:el('c1').value,groq_model:el('c2').value});return}
  if(d.act==='sayalina'){const t=el('stx');if(!t.value.trim()||!S.main)return;const v=t.value;post('say',{bot:'alina',chat:S.main,text:v}).then(()=>{t.value=''});return}

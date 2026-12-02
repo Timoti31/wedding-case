@@ -1,30 +1,29 @@
-// Разовая настройка: /api/setup?key=ADMIN_KEY. Узнает ники ботов и подключает вебхуки.
-import { chars } from '../lib/characters.js';
-import { ROLE2SLOT } from '../lib/slots.js';
-import { tg, token } from '../lib/tg.js';
-import { r } from '../lib/redis.js';
-import { BASE } from '../lib/game.js';
+// Разовая настройка: /api/setup?key=ADMIN_KEY. Для активного дела узнаёт ники ботов по слотам и подключает вебхуки.
+import { activeCase } from '../engine/cases.js';
+import { tg, tokenOf, BASE } from '../engine/core.js';
+import { io } from '../engine/io.js';
 
 export default async function handler(req, res) {
-  if (req.query.key !== process.env.ADMIN_KEY) return res.status(401).send('нужен ключ');
-  const out = {};
-  for (const bot of Object.keys(chars)) {
-    const slot = ROLE2SLOT[bot] || bot; // путь вебхука: слот char_N, либо сама роль (старый режим)
-    if (!token(bot)) { out[bot] = 'нет токена (' + (ROLE2SLOT[bot] ? 'TG_' + slot.toUpperCase() : 'TG_' + bot.toUpperCase()) + ')'; continue; }
+  if (req.query.key !== io.env.ADMIN_KEY) return res.status(401).send('нужен ключ');
+  const C = await activeCase();
+  const out = [];
+  for (const [slot, role] of Object.entries(C.slots)) {
+    if (!tokenOf(C, role)) { out.push(`${slot} ${role}: нет токена (TG_${role.toUpperCase()} или TG_${slot.toUpperCase()})`); continue; }
     try {
-      const me = await tg(bot, 'getMe');
-      await r('HSET', 'g:bots', bot, me.username);
-      await tg(bot, 'setWebhook', {
+      const me = await tg(C, role, 'getMe');
+      await io.r('HSET', 'g:slotnames', slot, me.username);
+      await io.r('HSET', 'g:bots', role, me.username);
+      await tg(C, role, 'setWebhook', {
         url: `${BASE()}/api/tg/${slot}`,
-        secret_token: process.env.WEBHOOK_SECRET,
+        secret_token: io.env.WEBHOOK_SECRET,
         allowed_updates: ['message', 'my_chat_member'],
         drop_pending_updates: true,
       });
-      out[bot] = 'ok @' + me.username + ' [' + slot + ']' + (me.can_read_all_group_messages ? '' : ' (privacy не выключен, в группах ответит только на @)');
+      out.push(`${slot} ${role}: ok @${me.username}${me.can_read_all_group_messages ? '' : ' (privacy не выключен, в группах ответит только на @)'}`);
     } catch (e) {
-      out[bot] = 'ошибка: ' + e.message;
+      out.push(`${slot} ${role}: ошибка: ${e.message}`);
     }
   }
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-  res.send(Object.entries(out).map(([k, v]) => `${k}: ${v}`).join('\n'));
+  res.send(`Дело: ${C.title}\n` + out.join('\n'));
 }

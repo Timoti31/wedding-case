@@ -53,7 +53,7 @@ export function stand({ env = {}, llm } = {}) {
     r: redis.r,
     env: fakeEnv,
     now: () => clock,
-    sleep: async () => {},
+    sleep: async (ms) => { await null; clock += Number(ms) || 0; },
     tgRaw: async (token, method, body) => {
       const bot = tokens[token] || token;
       if (method === 'sendChatAction') return true;

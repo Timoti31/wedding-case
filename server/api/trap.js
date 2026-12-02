@@ -1,12 +1,18 @@
 // Ссылка-ловушка Гоши (/d/k7q2m) и его панель (/x/k7q2m).
-import { r } from '../lib/redis.js';
-import { log } from '../lib/game.js';
+import { activeCase } from '../engine/cases.js';
+import { K, log as elog, getVar } from '../engine/core.js';
+import { io } from '../engine/io.js';
+
+const r = (...a) => io.r(...a);
 
 export default async function handler(req, res) {
+  const C = await activeCase();
+  const TRAPK = K(C)('trap');
+  const log = (kind, bot, text) => elog(C, kind, bot, text);
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
   if (req.query.panel) {
-    const [events, phished] = await Promise.all([r('LRANGE', 'g:trap', 0, 50), r('GET', 'g:phished')]);
+    const [events, phished] = await Promise.all([r('LRANGE', TRAPK, 0, 50), getVar(C, 'phished')]);
     const rows = (events || []).map((x) => JSON.parse(x)).map((e) => {
       const t = new Date(e.t).toLocaleTimeString('ru-RU', { timeZone: 'Asia/Tbilisi' });
       return `<div>[${t}] ${e.kind === 'open' ? 'GET /d/k7q2m  200  ' + esc(e.ua) : 'POST login=' + esc(e.login) + ' pass=******  -> blank'}</div>`;
@@ -18,11 +24,11 @@ export default async function handler(req, res) {
   }
   if (req.method === 'POST') {
     const b = typeof req.body === 'string' ? Object.fromEntries(new URLSearchParams(req.body)) : req.body || {};
-    await r('LPUSH', 'g:trap', JSON.stringify({ t: Date.now(), kind: 'login', login: String(b.login || '').slice(0, 60) }));
+    await r('LPUSH', TRAPK, JSON.stringify({ t: Date.now(), kind: 'login', login: String(b.login || '').slice(0, 60) }));
     await log('trap', 'gosha', 'в ловушку ввели логин ' + String(b.login || '').slice(0, 60));
     return res.send('<!doctype html><html><head><meta charset="utf-8"><title></title></head><body style="background:#fff"></body></html>');
   }
-  await r('LPUSH', 'g:trap', JSON.stringify({ t: Date.now(), kind: 'open', ua: String(req.headers['user-agent'] || '').slice(0, 50) }));
+  await r('LPUSH', TRAPK, JSON.stringify({ t: Date.now(), kind: 'open', ua: String(req.headers['user-agent'] || '').slice(0, 50) }));
   return res.send(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kvalimail · Документ</title>
 <style>body{margin:0;font:15px system-ui,sans-serif;background:#eef2f7;display:flex;min-height:100vh;align-items:center;justify-content:center}.b{background:#fff;padding:28px;border-radius:12px;width:320px;box-shadow:0 4px 20px #0001}.lg{font-weight:700;font-size:22px;color:#1b6ec2}.lg span{color:#e8590c}p{color:#555;font-size:14px}input{width:100%;box-sizing:border-box;padding:10px;margin:6px 0;border:1px solid #ccd;border-radius:8px;font:inherit}button{width:100%;padding:11px;border:0;border-radius:8px;background:#1b6ec2;color:#fff;font:inherit;margin-top:8px}small{color:#999}</style></head>
 <body><form class="b" method="post"><div class="lg">kvali<span>mail</span></div><p>📄 Вам отправлен документ. Войдите, чтобы открыть его.</p>
