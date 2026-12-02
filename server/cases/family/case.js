@@ -21,7 +21,7 @@ const facts = {
   night_call: { branch: 'НОЧЬ', label: 'Тамара слышала звонок Алины 00:50' },
   car: { branch: 'ГЕЛА', label: 'машина GG-147-GG у дома Димы в 20:30' },
   gela_confessed: { branch: 'ГЕЛА', label: 'Гелу послал Виктор', terminal: true },
-  betrayer: { branch: 'НОЧЬ', label: 'Диму сдала Алина', terminal: true },
+  betrayer: { branch: 'НОЧЬ', label: 'игроки назвали: Диму сдала Алина' },
   voice_2310: { branch: 'РОЗЫСК', label: 'голос 23:10, код «Белый медведь»' },
   voice_0740: { branch: 'РОЗЫСК', label: 'второе голосовое (бонус)' },
   place: { branch: 'РОЗЫСК', label: 'место: Гергети, Казбеги' },
@@ -50,7 +50,7 @@ const items = {
   ira_chat: { type: 'photo', url: '/m/2724caa98d91.jpg', by: 'ira', opens: 'alina_sms', before: 'Это скрин рабочего чата. Пожалуйста, не показывайте его никому из агентства.' },
   ira_archive: { type: 'link', url: '/f/4ad0c1cb3600.html', by: 'ira', opens: 'scheme_docs', before: 'Вот копия того, что удалили.' },
   ira_table: { type: 'link', url: '/f/b0c0978f7548.html', by: 'ira', opens: 'owner', before: 'И реестр всех счетов за год. Сравните сами.' },
-  tamara_voice: { type: 'voice', url: '/m/3808e3cc50c4.ogg', by: 'tamara', requires: { trust: 7 }, opens: 'night_call', before: 'деточки, я лучше голосом, а то руки трясутся...' },
+  tamara_voice: { type: 'voice', url: '/m/3808e3cc50c4.ogg', by: 'tamara', requires: { trust: 7, anyFacts: ['owner', 'alina_sms', 'scheme_docs'] }, opens: 'night_call', before: 'деточки, я лучше голосом, а то руки трясутся...' },
   mzia: { type: 'photo', url: '/m/f3233115e15c.jpg', by: 'zurab', caption: 'Мзия' },
   ztable: { type: 'photo', url: '/m/6eb17da1b7d6.jpg', by: 'zurab' },
   zhouse: { type: 'photo', url: '/m/f2e9b6c18887.jpg', by: 'zurab' },
@@ -89,7 +89,6 @@ const contacts = {
 const sched = (h, ms, job) => h.schedule(ms * h.DF(), job);
 
 const events = [
-  { id: 'betrayer', when: { anyFacts: ['night_call', 'alina_sms'] }, run: (h) => h.fact('betrayer') },
   {
     id: 'viktor_hello', when: { facts: ['invoice'] },
     run: async (h) => {
@@ -102,20 +101,25 @@ const events = [
     id: 'gosha_offer', when: { facts: ['invoice'] },
     run: async (h) => { for (const p of await h.players('gosha')) await sched(h, 2 * 60000, { bot: 'gosha', chat: p, parts: ['йо, Костя сказал вы там до агентства докопались', 'если нужно будет что-то вскрыть, пишите'] }); },
   },
+  // бывший переход на этап 4: агентство разоблачено (реестр/слова про Виктора) или Ира отдала файлы
   {
-    id: 'alina_address', when: { facts: ['betrayer'] },
-    run: async (h) => { const m = await h.main(); if (m) await sched(h, 90000, { bot: 'alina', chat: m, parts: ['ребят', 'как только найдете его сразу скиньте адрес мне. только мне, никому больше', 'пожалуйста 🙏'] }); },
+    id: 'agency_exposed', when: { anyFacts: ['owner', 'alina_sms', 'scheme_docs'] },
+    run: async (h) => {
+      const m = await h.main();
+      if (m) {
+        await sched(h, 90000, { bot: 'alina', chat: m, parts: ['ребят', 'как только найдете его сразу скиньте адрес мне. только мне, никому больше', 'пожалуйста 🙏'] });
+        await sched(h, 150000, { bot: 'alina', chat: m, parts: ['и вот я думаю... кто вообще мог узнать, что дима что-то раскопал?', 'тетя тамара в ту ночь ночевала у нас. может она что-то видела или слышала', 'поговорите с ней, она вас всех любит. я скину контакт'] });
+      }
+      for (const p of await h.players('viktor')) await sched(h, 6 * 60000, { bot: 'viktor', chat: p, parts: ['Буду краток.', 'Кто первым сообщит мне, где Дмитрий, получит 5000 долларов. Без вопросов.'] });
+    },
   },
+  // бывший переход на этап 5: игроки назвали, что Диму сдала Алина -> через минуту Косте приходит фото
   {
-    id: 'viktor_bribe', when: { facts: ['owner'] },
-    run: async (h) => { for (const p of await h.players('viktor')) await sched(h, 6 * 60000, { bot: 'viktor', chat: p, parts: ['Буду краток.', 'Кто первым сообщит мне, где Дмитрий, получит 5000 долларов. Без вопросов.'] }); },
-  },
-  {
-    id: 'kostya_photo', when: { facts: ['voice_0740'] },
+    id: 'kostya_photo', when: { facts: ['betrayer'] },
     run: async (h) => {
       for (const p of await h.players('kostya')) {
-        await sched(h, 4 * 60000, { bot: 'kostya', chat: p, parts: ['ребят, мне только что с незнакомого номера пришло фото и одна подпись: «я живой. никому»', 'скидываю вам'], items: ['gergeti'] });
-        await h.schedule(4 * 60000 * h.DF() + 9000, { bot: 'kostya', chat: p, parts: ['это он, точно он. где снято - без понятия, скиньте Гоше, он по фото вычислит место'] });
+        await sched(h, 60000, { bot: 'kostya', chat: p, parts: ['ребят, мне только что с незнакомого номера пришло фото и одна подпись: «я живой. никому»', 'скидываю вам'], items: ['gergeti'] });
+        await h.schedule(60000 * h.DF() + 9000, { bot: 'kostya', chat: p, parts: ['это он, точно он. где снято - без понятия, скиньте Гоше, он по фото вычислит место'] });
       }
     },
   },

@@ -42,7 +42,9 @@ test('полный кооп-прогон до лучшей концовки', as
   assert.equal(await E.getTrust(C, 'ira', 'P1'), 6);
   await say(S, 'ira', 'клянусь, не назовём ваше имя и не скажем алине');
   let f = await facts();
-  assert.ok(f.has('scheme_docs') && f.has('alina_sms') && f.has('betrayer'), 'файлы Иры открыли архив, скрин и предательство');
+  assert.ok(f.has('scheme_docs') && f.has('alina_sms') && !f.has('betrayer'), 'файлы Иры открыли архив и скрин; предательство игроки должны назвать сами');
+  await E.tick(C);
+  assert.ok(S.take().some((x) => x.bot === 'alina' && /тамара в ту ночь/.test(x.text)), 'Алина наводит на Тамару после файлов Иры');
 
   // реестр
   await say(S, 'gosha', 'по реестру агентство оформлено на Гелу Беридзе, адрес Палиашвили 14');
@@ -63,7 +65,8 @@ test('полный кооп-прогон до лучшей концовки', as
   await say(S, 'kostya', 'обещаю, Алине не покажу');
   assert.ok((await facts()).has('voice_2310'));
   await say(S, 'kostya', 'его сдала Алина, позвонила отцу');
-  assert.ok((await facts()).has('voice_0740'));
+  f = await facts();
+  assert.ok(f.has('betrayer') && f.has('voice_0740'));
   await E.tick(C);
   assert.ok(S.take().some((x) => x.bot === 'kostya' && x.method === 'sendPhoto'), 'фото Гергети пришло');
 
