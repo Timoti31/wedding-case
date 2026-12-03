@@ -159,3 +159,16 @@ test('Зураб на «мы от Алины» намекает на слово,
   assert.ok((await facts()).has('dima_found'));
   assert.equal((await E.view(C)).vars.dima_warned, '1');
 });
+
+test('Дима после «мы от Алины» ждет объяснений, потом дает показания', async () => {
+  const S = await setup();
+  for (const f of ['alina_sms', 'gela_confessed']) await E.addFact(C, f);
+  await say(S, 'zurab', 'мы от алины');
+  await say(S, 'zurab', 'белый медведь');
+  S.take();
+  await say(S, 'dima', 'привет, расскажи что случилось');
+  assert.ok(S.take().some((x) => x.bot === 'dima' && x.text.includes('пока не объясните')));
+  assert.ok(!(await facts()).has('testimony'));
+  await say(S, 'dima', 'прости, мы не от алины, это была глупая проверка. у нас скрин, где она тебя сдала');
+  assert.ok((await facts()).has('testimony'));
+});
