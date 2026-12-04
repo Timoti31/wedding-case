@@ -8,13 +8,13 @@ export const SITES = {
   portal: 'https://obhajoba-portal.vercel.app',
   auction: 'https://jelinek-aukce.vercel.app',
   domov: 'https://domov-home.vercel.app',
-  health: 'https://vitalog-app.vercel.app',
+  health: 'https://vitalog-band.vercel.app',
   sport: 'https://fotbal-zive.vercel.app',
   lotline: 'https://lotline-art.vercel.app',
   cafe: 'https://stribrna-kocka.vercel.app',
   access: 'https://gatekeep-cz.vercel.app',
   auer: 'https://galerie-auer.vercel.app',
-  grafo: 'https://grafo-lab.vercel.app',
+  grafo: 'https://grafolab-cz.vercel.app',
   blog: 'https://jonas-kubes.vercel.app',
 };
 
