@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GateKeep · Контроль доступа</title>
+<style>*{box-sizing:border-box}body{margin:0;font:14px/1.45 Tahoma,Verdana,Arial,sans-serif;background:#dfe3e8;color:#1b1f24}
+.top{background:#263238;color:#fff;padding:9px 16px;display:flex;align-items:center;gap:12px}.top b{font-size:16px}.top b span{color:#ffb300}.top small{color:#b0bec5}.top .r{margin-left:auto;font-size:12px;color:#b0bec5}
+.login{max-width:340px;margin:90px auto;background:#fff;border:1px solid #b0bec5;padding:22px}.login h1{font-size:16px;margin:0 0 12px}
+input{width:100%;padding:8px;border:1px solid #9aa7b0;margin-bottom:8px;font:inherit}button{padding:8px 14px;background:#37474f;color:#fff;border:0;cursor:pointer;font:inherit}
+.err{color:#c62828;font-size:12px;min-height:16px}
+.app{display:none;max-width:1000px;margin:0 auto;padding:12px}.tabs{display:flex;gap:2px}.tabs button{background:#b0bec5;color:#1b1f24}.tabs button.on{background:#fff}
+.pane{display:none;background:#fff;border:1px solid #b0bec5;padding:12px}.pane.on{display:block}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #cfd8dc;padding:4px 7px;text-align:left}th{background:#eceff1}
+tr.w td{background:#fff8e1}.f{display:flex;gap:8px;margin-bottom:8px;align-items:center}.f input{width:220px;margin:0}
+.note{font-size:12px;color:#607d8b;margin-top:8px}</style></head><body>
+<div class="top"><b>Gate<span>Keep</span> 4</b><small>контроль доступа</small><span class="r" id="site"></span></div>
+<div class="login" id="login"><h1>Вход оператора</h1><input id="u" placeholder="Оператор"><input id="p" type="password" placeholder="Пароль"><div class="err" id="err"></div><button id="go">Войти</button></div>
+<div class="app" id="app"><div class="tabs"><button data-t="g" class="on">Журнал проходов 21.01</button><button data-t="c">Карты</button><button data-t="k">Гардероб</button></div>
+<div class="pane on" id="g"><div class="f">Поиск: <input id="q" placeholder="имя или карта"></div><table id="gt"></table><h4>Служебный вход (двор)</h4><table id="st"></table><div class="note">Время по часам контроллера, синхронизация NTP. Выход по кнопке изнутри записывается без карты.</div></div>
+<div class="pane" id="c"><h4>Карты гостей, вечер 21.01.2026</h4><table id="ct"></table><h4>Персонал</h4><table id="pt"></table></div>
+<div class="pane" id="k"><h4>Номерки</h4><table id="kt"></table><h4>Смены гардероба</h4><table id="sh"></table><div class="note">Номерок «погашен», когда вещь выдана гостю по номерку.</div></div></div>
+<script src="data.js"></script><script>
+async function unlockVault(p, secret){
+  const d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:d(p.s),iterations:p.n,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:d(p.i)},key,d(p.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+let D;const T=(h,rows,cls)=>'<tr><th>'+h.join('</th><th>')+'</th></tr>'+rows.map(r=>'<tr'+(cls&&cls(r)?' class="w"':'')+'><td>'+r.join('</td><td>')+'</td></tr>').join('');
+function gate(){const q=document.getElementById('q').value.toLowerCase();gt.innerHTML=T(['Время','Точка','Направление','Карта','Владелец'],D.gate.filter(r=>!q||r.join(' ').toLowerCase().includes(q)))}
+function show(){login.style.display='none';app.style.display='block';site.textContent=D.site+' · оператор: ochrana';gate();
+ st.innerHTML=T(['Время','Карта','Владелец','Направление'],D.service);ct.innerHTML=T(['Карта','Гость','Выдана'],D.cards);pt.innerHTML=T(['Карта','Сотрудник','Выдана'],D.staff);
+ kt.innerHTML=T(['№','Выдан','Погашен','Статус'],D.tickets,r=>r[3]==='не погашен');sh.innerHTML=T(['Время','Гардеробщик'],D.shifts);
+ q.oninput=gate;document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t))})}
+async function go(){err.textContent='';try{D=await unlockVault(window.VAULT,document.getElementById('u').value.trim().toLowerCase()+'|'+document.getElementById('p').value);show()}catch(e){err.textContent='Доступ запрещен'}}
+document.getElementById('go').onclick=go;document.getElementById('p').onkeydown=e=>{if(e.key==='Enter')go()};
+</script></body></html>
