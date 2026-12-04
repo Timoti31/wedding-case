@@ -1,0 +1,243 @@
+{
+ "$schema": "https://openapi.vercel.sh/vercel.json",
+ "cleanUrls": true,
+ "trailingSlash": false,
+ "git": {
+  "deploymentEnabled": {
+   "engine-v2": false
+  }
+ },
+ "rewrites": [
+  {
+   "source": "/",
+   "has": [
+    {
+     "type": "host",
+     "value": "obhajoba-portal\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/portal/index.html"
+  },
+  {
+   "source": "/:path*",
+   "has": [
+    {
+     "type": "host",
+     "value": "obhajoba-portal\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/portal/:path*"
+  },
+  {
+   "source": "/",
+   "has": [
+    {
+     "type": "host",
+     "value": "jelinek-aukce\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/auction/index.html"
+  },
+  {
+   "source": "/:path*",
+   "has": [
+    {
+     "type": "host",
+     "value": "jelinek-aukce\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/auction/:path*"
+  },
+  {
+   "source": "/",
+   "has": [
+    {
+     "type": "host",
+     "value": "domov-home\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/domov/index.html"
+  },
+  {
+   "source": "/:path*",
+   "has": [
+    {
+     "type": "host",
+     "value": "domov-home\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/domov/:path*"
+  },
+  {
+   "source": "/",
+   "has": [
+    {
+     "type": "host",
+     "value": "vitalog-app\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/health/index.html"
+  },
+  {
+   "source": "/:path*",
+   "has": [
+    {
+     "type": "host",
+     "value": "vitalog-app\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/health/:path*"
+  },
+  {
+   "source": "/",
+   "has": [
+    {
+     "type": "host",
+     "value": "fotbal-zive\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/sport/index.html"
+  },
+  {
+   "source": "/:path*",
+   "has": [
+    {
+     "type": "host",
+     "value": "fotbal-zive\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/sport/:path*"
+  },
+  {
+   "source": "/",
+   "has": [
+    {
+     "type": "host",
+     "value": "lotline-art\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/lotline/index.html"
+  },
+  {
+   "source": "/:path*",
+   "has": [
+    {
+     "type": "host",
+     "value": "lotline-art\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/lotline/:path*"
+  },
+  {
+   "source": "/",
+   "has": [
+    {
+     "type": "host",
+     "value": "stribrna-kocka\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/cafe/index.html"
+  },
+  {
+   "source": "/:path*",
+   "has": [
+    {
+     "type": "host",
+     "value": "stribrna-kocka\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/cafe/:path*"
+  },
+  {
+   "source": "/",
+   "has": [
+    {
+     "type": "host",
+     "value": "gatekeep-cz\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/access/index.html"
+  },
+  {
+   "source": "/:path*",
+   "has": [
+    {
+     "type": "host",
+     "value": "gatekeep-cz\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/access/:path*"
+  },
+  {
+   "source": "/",
+   "has": [
+    {
+     "type": "host",
+     "value": "galerie-auer\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/auer/index.html"
+  },
+  {
+   "source": "/:path*",
+   "has": [
+    {
+     "type": "host",
+     "value": "galerie-auer\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/auer/:path*"
+  },
+  {
+   "source": "/",
+   "has": [
+    {
+     "type": "host",
+     "value": "grafo-lab\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/grafo/index.html"
+  },
+  {
+   "source": "/:path*",
+   "has": [
+    {
+     "type": "host",
+     "value": "grafo-lab\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/grafo/:path*"
+  },
+  {
+   "source": "/",
+   "has": [
+    {
+     "type": "host",
+     "value": "jonas-kubes\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/blog/index.html"
+  },
+  {
+   "source": "/:path*",
+   "has": [
+    {
+     "type": "host",
+     "value": "jonas-kubes\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/blog/:path*"
+  }
+ ],
+ "headers": [
+  {
+   "source": "/(.*)",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex"
+    }
+   ]
+  }
+ ]
+}

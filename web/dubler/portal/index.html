@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eSpis · Адвокатская канцелярия Маршалкова и партнеры</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Marck+Script&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 "Segoe UI",Roboto,Arial,sans-serif;background:#eef0f3;color:#1f2933}
+header{background:#1d2b3a;color:#fff;display:flex;align-items:center;gap:14px;padding:12px 22px}
+header .lg{font:600 18px Georgia,serif;letter-spacing:.02em}header small{opacity:.7}
+header .r{margin-left:auto;font-size:13px;opacity:.85}
+.login{max-width:380px;margin:70px auto;background:#fff;border-radius:8px;padding:28px;box-shadow:0 6px 24px rgba(0,0,0,.07)}
+.login h1{font:600 20px Georgia,serif;margin:0 0 4px}.login p{color:#66707a;font-size:13.5px;margin:0 0 18px}
+input{width:100%;padding:10px 12px;border:1px solid #cdd3da;border-radius:6px;font:inherit;margin-bottom:10px}
+button{background:#2c5d8f;color:#fff;border:0;border-radius:6px;padding:10px 16px;font:inherit;cursor:pointer;width:100%}
+.err{color:#b0413e;font-size:13px;min-height:18px}
+.app{display:none;max-width:1100px;margin:0 auto;padding:18px;grid-template-columns:300px 1fr;gap:16px}
+.box{background:#fff;border-radius:8px;border:1px solid #dde2e8}
+.case{padding:14px 16px;border-bottom:1px solid #e6eaef}.case b{display:block;font-size:15px}.case div{font-size:12.5px;color:#5b6670;margin-top:4px}
+.badge{display:inline-block;background:#fdecea;color:#a33a32;border-radius:10px;padding:1px 8px;font-size:11.5px;margin-top:6px}
+.list a{display:block;padding:10px 16px;border-bottom:1px solid #f0f2f5;color:inherit;text-decoration:none;font-size:14px}
+.list a small{display:block;color:#7b8590;font-size:12px}.list a.on{background:#eaf1f9;border-left:3px solid #2c5d8f}
+.doc{padding:22px 26px}.doc h2{font:600 19px Georgia,serif;margin:0 0 2px}.doc .meta{color:#7b8590;font-size:12.5px;margin-bottom:16px}
+.doc h4{margin:16px 0 4px}.t{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}.t th,.t td{border:1px solid #e1e5ea;padding:6px 8px;text-align:left}.t th{background:#f5f7f9}
+.mut{color:#7b8590;font-size:13px}
+.sb{padding:10px 16px;font-size:12px;color:#7b8590}
+@media(max-width:760px){.app{grid-template-columns:1fr}}
+</style></head><body>
+<header><span class="lg">Маршалкова и партнеры</span><small>адвокатская канцелярия · eSpis</small><span class="r" id="who"></span></header>
+<div class="login" id="login"><h1>Вход в eSpis</h1><p>Электронные материалы дел для адвокатов канцелярии и доверенных лиц.</p>
+<input id="u" placeholder="Логин" autocomplete="username"><input id="p" type="password" placeholder="Пароль" autocomplete="current-password">
+<div class="err" id="err"></div><button id="go">Войти</button><p style="margin:14px 0 0;font-size:12px">Нет доступа? Обратитесь к ведущему адвокату дела.</p></div>
+<div class="app" id="app"><div class="box"><div class="case" id="case"></div><div class="list" id="list"></div><div class="sb">Материалы получены в порядке ознакомления защитника (§ 65 УПК). Распространение запрещено.</div></div>
+<div class="box doc" id="doc"></div></div>
+<script src="data.js"></script>
+<script>
+async function unlockVault(p, secret){
+  const d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:d(p.s),iterations:p.n,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:d(p.i)},key,d(p.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+let D;
+function esc(s){return s}
+function open1(id){const d=D.docs.find(x=>x.id===id);document.querySelectorAll('.list a').forEach(a=>a.classList.toggle('on',a.dataset.id===id));
+ document.getElementById('doc').innerHTML='<h2>'+d.n+'</h2><div class="meta">'+d.type+' · '+d.date+'</div>'+d.html;location.hash=id}
+function show(){login.style.display='none';app.style.display='grid';who.textContent='Мгр. Хана Маршалкова';
+ const c=D.case;document.getElementById('case').innerHTML='<b>'+c.title+'</b><div>'+c.no+'<br>'+c.inv+'<br>'+c.court+'</div><span class="badge">'+c.status+'</span>';
+ document.getElementById('list').innerHTML=D.docs.map(d=>'<a href="#'+d.id+'" data-id="'+d.id+'">'+d.n+'<small>'+d.type+' · '+d.date+'</small></a>').join('');
+ document.querySelectorAll('.list a').forEach(a=>a.onclick=e=>{e.preventDefault();open1(a.dataset.id)});
+ open1((location.hash||'#d1').slice(1))}
+async function go(){err.textContent='';const u=document.getElementById('u').value.trim().toLowerCase().split('@')[0],pw=document.getElementById('p').value;
+ try{D=await unlockVault(window.VAULT,u+'|'+pw);try{sessionStorage.setItem('es',u+'|'+pw)}catch(e){}show()}catch(e){err.textContent='Неверный логин или пароль'}}
+document.getElementById('go').onclick=go;document.getElementById('p').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+(async()=>{try{const s=sessionStorage.getItem('es');if(s){D=await unlockVault(window.VAULT,s);show()}}catch(e){}})();
+</script></body></html>

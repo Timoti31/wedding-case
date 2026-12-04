@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Domov · Умный дом</title>
+<style>*{box-sizing:border-box}body{margin:0;font:15px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f5f7;color:#20242a}
+.top{background:#fff;border-bottom:1px solid #e3e6ea;display:flex;align-items:center;gap:14px;padding:12px 20px}.top b{font-size:19px;color:#e2553b;letter-spacing:.02em}.top span{color:#7a828c;font-size:13px}.top .r{margin-left:auto;font-size:13px;color:#7a828c}
+.login{max-width:360px;margin:80px auto;background:#fff;border-radius:14px;padding:26px;box-shadow:0 8px 30px rgba(0,0,0,.06)}
+.login h1{font-size:20px;margin:0 0 6px}.login p{color:#7a828c;font-size:13px;margin:0 0 16px}
+input{width:100%;padding:11px;border-radius:9px;border:1px solid #d6dbe1;font:inherit;margin-bottom:10px}
+button{padding:10px 14px;border:0;border-radius:9px;background:#e2553b;color:#fff;font:500 14px inherit;cursor:pointer}
+.login button{width:100%}.err{color:#c0392b;font-size:13px;min-height:18px}
+.app{display:none;max-width:1100px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{background:#fff;color:#20242a;border:1px solid #e3e6ea}.tabs button.on{background:#20242a;color:#fff}
+.pane{display:none}.pane.on{display:block}
+.grid{display:grid;grid-template-columns:1fr 300px;gap:14px}
+.card{background:#fff;border:1px solid #e3e6ea;border-radius:12px;padding:14px}
+.scr{position:relative;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:16/10}.scr svg{position:absolute;inset:0;width:100%;height:100%}
+.osd{position:absolute;left:10px;top:8px;font:12px "Courier New",monospace;color:#fff;text-shadow:1px 1px 0 #000}
+.osd2{position:absolute;right:10px;bottom:8px;font:12px "Courier New",monospace;color:#fff;text-shadow:1px 1px 0 #000}
+.clips{max-height:520px;overflow:auto}.clip{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;cursor:pointer;font-size:13.5px}.clip:hover{background:#f4f5f7}.clip.on{background:#fdeae6}
+.clip i{width:54px;height:34px;background:#2a2d33;border-radius:4px;flex:none}.clip small{display:block;color:#7a828c;font-size:12px}
+.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.tools button{background:#f0f2f5;color:#20242a}
+.zoom{display:none;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.zoom .z{background:#000;border-radius:8px;overflow:hidden}.zoom small{display:block;color:#7a828c;font-size:12px;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:8px;border-bottom:1px solid #eef0f3;vertical-align:top}th{color:#7a828c;font-weight:500;font-size:12px}
+.dev{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.dev .card b{display:block;margin-bottom:4px}.dev .card span{color:#7a828c;font-size:13px}
+.hint{color:#7a828c;font-size:12.5px;margin-top:8px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<div class="top"><b>domov</b><span>умный дом</span><span class="r" id="home"></span></div>
+<div class="login" id="login"><h1>Вход в Domov</h1><p>Управление домом, камеры и журнал событий.</p><input id="u" placeholder="Логин"><input id="p" type="password" placeholder="Пароль"><div class="err" id="err"></div><button id="go">Войти</button></div>
+<div class="app" id="app">
+ <div class="tabs"><button data-t="cam" class="on">Камеры</button><button data-t="dev">Устройства</button><button data-t="log">Журнал событий</button></div>
+ <div class="pane on" id="cam"><div class="grid"><div class="card"><div class="scr" id="scr"></div><div class="tools"><button id="zb">🔍 Увеличить фрагменты</button><span class="hint" id="cap"></span></div><div class="zoom" id="zoom"><div><div class="z" id="z1"></div><small>Фрагмент: стена над витриной</small></div><div><div class="z" id="z2"></div><small>Фрагмент: экран телевизора</small></div></div></div>
+ <div class="card"><b>Кабинет · Domov Cam 2K</b><div class="hint">Запись по движению · 21.01.2026</div><div class="clips" id="clips"></div></div></div></div>
+ <div class="pane" id="dev"><div class="dev" id="devs"></div></div>
+ <div class="pane" id="log"><div class="card"><table id="lg"></table><div class="hint">Время в журнале: время сервера Domov (Europe/Prague).</div></div></div>
+</div>
+<script src="data.js"></script><script>
+async function unlockVault(p, secret){
+  const d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:d(p.s),iterations:p.n,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:d(p.i)},key,d(p.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+let D,CUR=0;
+const pad=n=>String(n).padStart(2,'0');
+const GOALS=[[10,1,0,'KUŠEJ'],[34,1,1,'LÓPEZ'],[42,1,2,'LÓPEZ'],[44,2,2,'LEWANDOWSKI (vl.)'],[63,2,3,'OLMO'],[71,2,4,'LEWANDOWSKI']];
+function tv(real){const t=real-21*3600;if(t<0)return{bug:'LIGA MISTRŮ · STUDIO',sub:'SLAVIA – BARCELONA · výkop 21:00',goal:null};
+ let min=Math.floor(t/60)+1;if(t>=48*60&&t<63*60)return{bug:'POLOČAS',sub:'SLA 2:2 FCB',goal:null};if(t>=112*60)return{bug:'KONEC ZÁPASU',sub:'SLA 2:4 FCB',goal:null};
+ if(t>=63*60)min=Math.floor((t-63*60)/60)+46;let s=[0,0],g=null;for(const x of GOALS)if(min>=x[0]){s=[x[1],x[2]];if(min-x[0]<2)g=x}
+ return{bug:'SLA '+s[0]+':'+s[1]+' FCB  '+min+"'",sub:'',goal:g?('GÓÓÓL! '+g[3]+' '+g[0]+"'"):null}}
+function clock(cx,cy,r,real){const h=(real/3600)%12,m=(real/60)%60;const a=(v,mx)=>v/mx*2*Math.PI-Math.PI/2;
+ let s='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#f3efe6" stroke="#3b3b3b" stroke-width="'+r*.08+'"/>';
+ for(let i=0;i<12;i++){const t=i/12*2*Math.PI;s+='<line x1="'+(cx+Math.cos(t)*r*.78)+'" y1="'+(cy+Math.sin(t)*r*.78)+'" x2="'+(cx+Math.cos(t)*r*.9)+'" y2="'+(cy+Math.sin(t)*r*.9)+'" stroke="#333" stroke-width="'+r*.05+'"/>'}
+ s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+Math.cos(a(h,12))*r*.5)+'" y2="'+(cy+Math.sin(a(h,12))*r*.5)+'" stroke="#111" stroke-width="'+r*.09+'" stroke-linecap="round"/>';
+ s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+Math.cos(a(m,60))*r*.78)+'" y2="'+(cy+Math.sin(a(m,60))*r*.78)+'" stroke="#111" stroke-width="'+r*.06+'" stroke-linecap="round"/>';
+ return s}
+function tvScreen(x,y,w,h,real,big){const t=tv(real);let s='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#10331d"/><rect x="'+x+'" y="'+(y+h*.55)+'" width="'+w+'" height="'+h*.45+'" fill="#1d5a2f"/>';
+ for(let i=0;i<5;i++)s+='<circle cx="'+(x+w*(.15+i*.17))+'" cy="'+(y+h*(.6+(i%2)*.12))+'" r="'+w*.012+'" fill="'+(i%2?'#a40d2b':'#e8e8e8')+'"/>';
+ s+='<rect x="'+(x+w*.03)+'" y="'+(y+h*.05)+'" width="'+w*(big?.62:.62)+'" height="'+h*.14+'" fill="#0b1640" opacity=".9"/><text x="'+(x+w*.05)+'" y="'+(y+h*.155)+'" fill="#fff" font-family="Arial" font-weight="700" font-size="'+h*.1+'">'+t.bug+'</text>';
+ if(t.sub)s+='<rect x="'+x+'" y="'+(y+h*.78)+'" width="'+w+'" height="'+h*.14+'" fill="#000" opacity=".75"/><text x="'+(x+w*.04)+'" y="'+(y+h*.885)+'" fill="#ffd400" font-family="Arial" font-size="'+h*.085+'">'+t.sub+'</text>';
+ if(t.goal)s+='<rect x="'+(x+w*.1)+'" y="'+(y+h*.36)+'" width="'+w*.8+'" height="'+h*.2+'" fill="#c8102e"/><text x="'+(x+w*.5)+'" y="'+(y+h*.5)+'" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="700" font-size="'+h*.11+'">'+t.goal+'</text>';
+ return s}
+function man(x,y,k,col,hair){return '<g transform="translate('+x+','+y+') scale('+k+')"><circle cx="20" cy="10" r="10" fill="#d9b8a0"/><path d="M10 8 Q20 -4 30 8" fill="'+hair+'"/><rect x="5" y="22" width="30" height="46" rx="10" fill="'+col+'"/><rect x="9" y="66" width="9" height="40" fill="#2b2b33"/><rect x="22" y="66" width="9" height="40" fill="#2b2b33"/></g>'}
+function frame(c){const r=c.real;let s='<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice"><rect width="800" height="500" fill="#c9bfae"/><rect y="330" width="800" height="170" fill="#7a5b3c"/><polygon points="0,330 800,330 800,500 0,500" fill="#6b4f34"/>';
+ s+='<rect x="0" y="80" width="70" height="250" fill="#5a4330"/><rect x="62" y="80" width="10" height="250" fill="#3e2e20"/>';
+ s+='<rect x="250" y="150" width="240" height="180" fill="#4a3b2c"/><rect x="262" y="162" width="216" height="156" fill="#8fa3ad" opacity=".55"/>';
+ s+='<rect x="275" y="190" width="40" height="52" fill="#d8cfb8"/><rect x="335" y="200" width="22" height="42" fill="#7a6a3a"/>'+(c.scene==='enter'||c.scene==='vitrine'?'':'<rect x="380" y="186" width="44" height="56" fill="none" stroke="#6f6252" stroke-dasharray="3 3"/>')+'<rect x="430" y="196" width="30" height="46" fill="#b8a27a"/><line x1="262" y1="245" x2="478" y2="245" stroke="#5a4a3a" stroke-width="3"/>';
+ s+=clock(370,105,26,r);
+ s+='<rect x="560" y="110" width="200" height="118" fill="#111"/>'+tvScreen(566,116,188,106,r,false);
+ s+='<rect x="600" y="360" width="200" height="140" fill="#3a2a1c"/><rect x="620" y="372" width="70" height="44" fill="#e9e2d0"/>';
+ if(c.scene==='enter')s+=man(40,215,1.15,'#6e1f2a','#9a9a9a');
+ if(c.scene==='vitrine')s+=man(330,222,1.1,'#6e1f2a','#9a9a9a')+'<rect x="352" y="250" width="34" height="24" fill="#efe6d0" stroke="#999"/>';
+ if(c.scene==='todoor')s+=man(150,222,1.12,'#6e1f2a','#9a9a9a');
+ if(c.scene==='fall')s+='<g transform="translate(70,392) rotate(-8)"><ellipse cx="60" cy="18" rx="62" ry="18" fill="#6e1f2a"/><circle cx="-2" cy="14" r="12" fill="#d9b8a0"/></g><path d="M0 250 L40 255 L42 270 L0 268 Z" fill="#26262c" opacity=".85"/>';
+ if(['shadow','empty','klara','police'].includes(c.scene))s+='<g transform="translate(70,400) rotate(-6)"><ellipse cx="60" cy="16" rx="62" ry="16" fill="#6e1f2a"/><circle cx="-2" cy="12" r="12" fill="#d9b8a0"/></g><ellipse cx="80" cy="430" rx="40" ry="8" fill="#4a0d0d" opacity=".8"/>';
+ if(c.scene==='shadow')s+='<path d="M0 300 Q60 290 120 330 L120 360 Q60 340 0 350 Z" fill="#000" opacity=".35"/>';
+ if(c.scene==='klara')s+=man(90,214,1.05,'#2f4f6f','#3a2a1f');
+ if(c.scene==='police')s+=man(100,210,1.15,'#1f2f4f','#222')+man(200,214,1.12,'#1f2f4f','#222');
+ return s+'</svg>'}
+function sel(i){CUR=i;const c=D.clips[i];document.querySelectorAll('.clip').forEach((e,j)=>e.classList.toggle('on',j===i));
+ scr.innerHTML=frame(c)+'<div class="osd">2026-01-21 '+c.stamp+'</div><div class="osd2">KABINET</div>';cap.textContent=c.ev+' · '+c.dur;
+ z1.innerHTML='<svg viewBox="0 0 160 120" style="width:100%;display:block"><rect width="160" height="120" fill="#c9bfae"/>'+clock(80,60,48,c.real)+'</svg>';
+ z2.innerHTML='<svg viewBox="0 0 200 118" style="width:100%;display:block"><rect width="200" height="118" fill="#111"/>'+tvScreen(6,6,188,106,c.real,true)+'</svg>'}
+function show(){login.style.display='none';app.style.display='block';home.textContent=D.home+' · '+D.owner;
+ clips.innerHTML=D.clips.map((c,i)=>'<div class="clip" data-i="'+i+'"><i></i><div>'+c.stamp+'<small>'+c.ev+' · '+c.dur+'</small></div></div>').join('');
+ document.querySelectorAll('.clip').forEach(e=>e.onclick=()=>sel(+e.dataset.i));
+ lg.innerHTML='<tr><th>Время</th><th>Устройство</th><th>Событие</th><th>Источник</th></tr>'+D.log.map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('');
+ devs.innerHTML=D.devices.map(d=>'<div class="card"><b>'+d[0]+'</b><span>'+d[1]+'</span></div>').join('');
+ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t))});
+ zb.onclick=()=>{zoom.style.display=zoom.style.display==='grid'?'none':'grid'};sel(0)}
+async function go(){err.textContent='';const u=document.getElementById('u').value.trim().toLowerCase().split('@')[0];try{D=await unlockVault(window.VAULT,u+'|'+document.getElementById('p').value);show()}catch(e){err.textContent='Неверный логин или пароль'}}
+document.getElementById('go').onclick=go;document.getElementById('p').onkeydown=e=>{if(e.key==='Enter')go()};
+</script></body></html>

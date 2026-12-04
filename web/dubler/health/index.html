@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vitalog · Здоровье</title>
+<style>*{box-sizing:border-box}body{margin:0;font:15px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;background:#0f1418;color:#e8eef2}
+.top{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid #1f2a31}.top b{font-size:19px;color:#4ee0a6}.top span{color:#7d8b94;font-size:13px}.top .r{margin-left:auto;font-size:13px;color:#7d8b94}
+.login{max-width:360px;margin:80px auto;background:#151c21;border:1px solid #233038;border-radius:14px;padding:26px}
+.login h1{font-size:20px;margin:0 0 6px}.login p{color:#7d8b94;font-size:13px;margin:0 0 16px}
+input{width:100%;padding:11px;border-radius:9px;border:1px solid #2a3740;background:#0f1418;color:#fff;font:inherit;margin-bottom:10px}
+button{width:100%;padding:11px;border:0;border-radius:9px;background:#4ee0a6;color:#0b1a14;font:600 15px inherit;cursor:pointer}
+.err{color:#ff7a7a;font-size:13px;min-height:18px}
+.app{display:none;max-width:980px;margin:0 auto;padding:18px}
+.days{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.days button{width:auto;background:#1a232a;color:#c9d5dc;padding:8px 14px;font-weight:500}.days button.on{background:#4ee0a6;color:#0b1a14}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px}
+.c{background:#151c21;border:1px solid #233038;border-radius:12px;padding:14px}.c small{color:#7d8b94;display:block;font-size:12px}.c b{font-size:24px}
+.chart{background:#151c21;border:1px solid #233038;border-radius:12px;padding:14px}
+.chart h3{margin:0 0 6px;font-size:15px}.note{color:#ffb86b;font-size:13.5px;margin-top:10px}
+.zoom{display:flex;gap:8px;margin:8px 0}.zoom button{width:auto;background:#1a232a;color:#c9d5dc;padding:5px 10px;font-size:12px}.zoom button.on{background:#2b3a44;color:#fff}
+svg text{font-size:11px;fill:#7d8b94}
+.tip{font-size:12.5px;color:#9fb0ba;margin-top:6px;min-height:18px}
+.list{font:12.5px ui-monospace,monospace;color:#9fb0ba;max-height:150px;overflow:auto;margin-top:8px;border-top:1px solid #233038;padding-top:8px}
+</style></head><body>
+<div class="top"><b>Vitalog</b><span>здоровье и активность</span><span class="r" id="dev"></span></div>
+<div class="login" id="login"><h1>Вход</h1><p>Войдите, чтобы увидеть данные с браслета.</p><input id="u" placeholder="Логин или e-mail"><input id="p" type="password" placeholder="Пароль"><div class="err" id="err"></div><button id="go">Войти</button></div>
+<div class="app" id="app"><div class="days" id="days"></div><div class="cards" id="cards"></div>
+<div class="chart"><h3>Пульс, уд/мин</h3><div class="zoom"><button data-z="day" class="on">Весь день</button><button data-z="eve">18:00–23:59</button><button data-z="min">20:30–21:30 (поминутно)</button></div><div id="svg"></div><div class="tip" id="tip">Наведите на график, чтобы увидеть значение</div><div class="note" id="note"></div><div class="list" id="list"></div></div></div>
+<script src="data.js"></script><script>
+async function unlockVault(p, secret){
+  const d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:d(p.s),iterations:p.n,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:d(p.i)},key,d(p.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+let D,DAY,Z='day';
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function draw(){const d=D.days[DAY],R={day:[0,1440],eve:[1080,1440],min:[1230,1290]}[Z];const pts=d.hr.filter(p=>p[0]>=R[0]&&p[0]<=R[1]);
+ const W=900,H=260,x=m=>40+(m-R[0])/(R[1]-R[0])*(W-60),y=v=>H-30-(v-30)/(160-30)*(H-50);
+ let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%">';
+ for(let v=40;v<=160;v+=20)s+='<line x1="40" x2="'+(W-20)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#1f2a31"/><text x="8" y="'+(y(v)+4)+'">'+v+'</text>';
+ const step=Z==='min'?5:(Z==='eve'?60:180);for(let m=Math.ceil(R[0]/step)*step;m<=R[1];m+=step)s+='<text x="'+(x(m)-14)+'" y="'+(H-10)+'">'+hm(m)+'</text>';
+ if(pts.length)s+='<polyline fill="none" stroke="#4ee0a6" stroke-width="2" points="'+pts.map(p=>x(p[0])+','+y(p[1])).join(' ')+'"/>';
+ if(d.last){const lm=pts.length?pts[pts.length-1][0]:null;if(lm!==null&&lm<R[1])s+='<rect x="'+x(lm)+'" y="20" width="'+(x(R[1])-x(lm))+'" height="'+(H-50)+'" fill="rgba(255,184,107,.07)"/><text x="'+(x(lm)+6)+'" y="34" style="fill:#ffb86b">нет данных</text>'}
+ s+='<rect id="hit" x="40" y="0" width="'+(W-60)+'" height="'+H+'" fill="transparent"/></svg>';
+ svg.innerHTML=s;const hit=document.getElementById('hit');
+ hit.onmousemove=e=>{const r=hit.getBoundingClientRect(),m=R[0]+(e.clientX-r.left)/r.width*(R[1]-R[0]);let b=null;for(const p of pts)if(!b||Math.abs(p[0]-m)<Math.abs(b[0]-m))b=p;tip.textContent=b?hm(b[0])+' · '+b[1]+' уд/мин':''};
+ list.innerHTML=Z==='min'?pts.map(p=>hm(p[0])+'  '+p[1]+' уд/мин').join('<br>')+(d.last?'<br>21:04 … пульс не определяется':''):'';}
+function sel(k){DAY=k;document.querySelectorAll('#days button').forEach(b=>b.classList.toggle('on',b.dataset.d===k));const d=D.days[k];
+ const v=d.hr.map(p=>p[1]);cards.innerHTML='<div class="c"><small>Шаги</small><b>'+d.steps.toLocaleString('ru')+'</b></div><div class="c"><small>Сон</small><b>'+d.sleep+'</b></div><div class="c"><small>Пульс покоя</small><b>'+Math.min(...v.filter(x=>x>45))+'</b></div><div class="c"><small>Макс. пульс</small><b>'+Math.max(...v)+'</b></div>';
+ note.textContent=d.note||'';draw()}
+function show(){login.style.display='none';app.style.display='block';dev.textContent=D.device+' · '+D.sync;
+ days.innerHTML=Object.keys(D.days).map(k=>'<button data-d="'+k+'">'+k+'</button>').join('');document.querySelectorAll('#days button').forEach(b=>b.onclick=()=>sel(b.dataset.d));
+ document.querySelectorAll('.zoom button').forEach(b=>b.onclick=()=>{Z=b.dataset.z;document.querySelectorAll('.zoom button').forEach(x=>x.classList.toggle('on',x===b));draw()});sel('21.01')}
+async function go(){err.textContent='';const u=document.getElementById('u').value.trim().toLowerCase().split('@')[0];try{D=await unlockVault(window.VAULT,u+'|'+document.getElementById('p').value);show()}catch(e){err.textContent='Неверный логин или пароль'}}
+document.getElementById('go').onclick=go;document.getElementById('p').onkeydown=e=>{if(e.key==='Enter')go()};
+</script></body></html>
