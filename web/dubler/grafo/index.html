@@ -5,11 +5,11 @@
 .login{max-width:340px;margin:90px auto;background:#fff;border-radius:10px;padding:24px;border:1px solid #dcdfe5}
 input{width:100%;padding:9px;border:1px solid #c9ced6;border-radius:7px;margin-bottom:8px;font:inherit}button{padding:9px 14px;background:#5b3fa8;color:#fff;border:0;border-radius:7px;cursor:pointer;font:inherit}
 .err{color:#c62828;font-size:12.5px;min-height:16px}.app{display:none;max-width:1120px;margin:0 auto;padding:14px;grid-template-columns:330px 1fr;gap:14px}
-.box{background:#fff;border:1px solid #dcdfe5;border-radius:10px;padding:12px}.s{border:1px solid #e4e6eb;border-radius:8px;margin-bottom:8px;padding:6px;cursor:pointer}.s svg{width:100%;display:block}.s small{display:block;color:#7a808a;font-size:12px;margin-top:3px}
+.box{background:#fff;border:1px solid #dcdfe5;border-radius:10px;padding:12px}.s{border:1px solid #e4e6eb;border-radius:8px;margin-bottom:8px;padding:6px;cursor:pointer}.s img,.pair img{width:100%;display:block;-webkit-user-drag:none}.crop{width:100%;aspect-ratio:170/70;background-repeat:no-repeat;background-size:305.9% auto;background-position:100% 50%;border:1px solid #e4e6eb;border-radius:8px}.pair .crop{padding:0;min-height:0}.s small{display:block;color:#7a808a;font-size:12px;margin-top:3px}
 .s.a{outline:2px solid #5b3fa8}.s.b{outline:2px solid #e07b00}.lbl{font-size:12px;color:#7a808a;margin-bottom:8px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair div{border:1px solid #e4e6eb;border-radius:8px;padding:6px;min-height:80px}.pair svg{width:100%}
 table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid #eef0f3;padding:7px;text-align:left;font-size:13.5px}th{color:#7a808a;font-weight:500}td.y{color:#2e7d32}td.n{color:#c62828}
-.lens{margin-top:12px;display:none}.lens svg{width:100%;border:1px solid #e4e6eb;border-radius:8px}.v{margin-top:12px;padding:10px;border-radius:8px;background:#f5f2fc}
+.lens{margin-top:12px;display:none}.v{margin-top:12px;padding:10px;border-radius:8px;background:#f5f2fc}
 @media(max-width:800px){.app{grid-template-columns:1fr}}</style></head><body>
 <div class="top"><b>GrafoLab</b><small>сравнительное исследование почерка · лицензия: Ing. Eva Doležalová</small><span class="r">проект: Kubeš / Jelínek</span></div>
 <div class="login" id="login"><b>Вход</b><p style="color:#7a808a;font-size:13px">Рабочее место эксперта</p><input id="u" placeholder="Логин"><input id="p" type="password" placeholder="Пароль"><div class="err" id="err"></div><button id="go">Войти</button></div>
@@ -26,17 +26,18 @@ async function unlockVault(p, secret){
   return JSON.parse(new TextDecoder().decode(pt));
 }
 
+const im=s=>'<img src="'+s.img+'" alt="" draggable="false">';
 let D,A=null,B=null;const S=id=>D.samples.find(s=>s.id===id);
 function render(){document.querySelectorAll('.s').forEach(e=>{e.classList.toggle('a',e.dataset.id===A);e.classList.toggle('b',e.dataset.id===B)});
- document.getElementById('A').innerHTML=A?'<b style="color:#5b3fa8">A</b> '+S(A).t+S(A).svg:'<small>Образец A не выбран</small>';
- document.getElementById('B').innerHTML=B?'<b style="color:#e07b00">B</b> '+S(B).t+S(B).svg:'<small>Образец B не выбран</small>';
+ document.getElementById('A').innerHTML=A?'<b style="color:#5b3fa8">A</b> '+S(A).t+im(S(A)):'<small>Образец A не выбран</small>';
+ document.getElementById('B').innerHTML=B?'<b style="color:#e07b00">B</b> '+S(B).t+im(S(B)):'<small>Образец B не выбран</small>';
  if(!(A&&B)){tb.innerHTML='';v.style.display='none';lens.style.display='none';return}
  const a=S(A).f,b=S(B).f;let m=0,n=0;tb.innerHTML='<tr><th>Признак</th><th>A</th><th>B</th><th></th></tr>'+Object.keys(D.lab).map(k=>{if(a[k]==='—'||b[k]==='—')return '<tr><td>'+D.lab[k]+'</td><td>'+a[k]+'</td><td>'+b[k]+'</td><td>—</td></tr>';const ok=a[k]===b[k];ok?m++:n++;return '<tr><td>'+D.lab[k]+'</td><td>'+a[k]+'</td><td>'+b[k]+'</td><td class="'+(ok?'y':'n')+'">'+(ok?'совпадает':'различается')+'</td></tr>'}).join('');
  v.style.display='block';v.innerHTML='Совпадает признаков: <b>'+m+'</b> из '+(m+n)+'. Программа не делает вывод за эксперта: сравните признаки, особенно те, которые трудно подделать сознательно.';
  if(lens.style.display==='block')zoomEnd()}
-function zoomEnd(){if(!(A&&B))return;lens.style.display='block';const cut=s=>s.svg.replace(/viewBox="0 0 (\d+) 110"/,(x,w)=>'viewBox="'+(w-170)+' 20 170 70"');lens.innerHTML='<div class="pair"><div>'+cut(S(A))+'<small>A: окончание, ×3</small></div><div>'+cut(S(B))+'<small>B: окончание, ×3</small></div></div>'}
+function zoomEnd(){if(!(A&&B))return;lens.style.display='block';const cut=s=>'<div class="crop" style="background-image:url('+s.img+')"></div>';lens.innerHTML='<div class="pair"><div>'+cut(S(A))+'<small>A: окончание, ×3</small></div><div>'+cut(S(B))+'<small>B: окончание, ×3</small></div></div>'}
 function show(){login.style.display='none';app.style.display='grid';
- list.innerHTML=D.samples.map(s=>'<div class="s" data-id="'+s.id+'">'+s.svg+'<small>'+s.t+' · '+s.src+'</small></div>').join('');
+ list.innerHTML=D.samples.map(s=>'<div class="s" data-id="'+s.id+'">'+im(s)+'<small>'+s.t+' · '+s.src+'</small></div>').join('');
  document.querySelectorAll('.s').forEach(e=>e.onclick=()=>{const id=e.dataset.id;if(!A||(A&&B)){A=id;B=null}else if(id!==A)B=id;render()});
  lb.onclick=()=>{if(lens.style.display==='block'){lens.style.display='none'}else zoomEnd()};rs.onclick=()=>{A=B=null;render()}}
 async function go(){err.textContent='';try{D=await unlockVault(window.VAULT,document.getElementById('u').value.trim().toLowerCase().split('@')[0]+'|'+document.getElementById('p').value);show()}catch(e){err.textContent='Неверный логин или пароль'}}
