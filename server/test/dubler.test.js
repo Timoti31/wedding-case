@@ -23,7 +23,7 @@ test('старт: Хана дает портал и часы, Хамелеон �
   const S = await setup();
   const out = S.take();
   assert.ok(out.some((x) => x.bot === 'hana' && x.text.includes('obhajoba-portal')));
-  assert.ok(out.some((x) => x.bot === 'hana' && x.text.includes('vitalog-app')));
+  assert.ok(out.some((x) => x.bot === 'hana' && x.text.includes('vitalog-band')));
   await say(S, 'chameleon', 'кто ты?');
   assert.ok(!sentBy(S.take(), 'chameleon').length);
 });

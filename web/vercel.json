@@ -16,7 +16,7 @@
      "value": "obhajoba-portal\\.vercel\\.app"
     }
    ],
-   "destination": "/dubler/portal/index.html"
+   "destination": "/dubler/portal"
   },
   {
    "source": "/:path*",
@@ -36,7 +36,7 @@
      "value": "jelinek-aukce\\.vercel\\.app"
     }
    ],
-   "destination": "/dubler/auction/index.html"
+   "destination": "/dubler/auction"
   },
   {
    "source": "/:path*",
@@ -56,7 +56,7 @@
      "value": "domov-home\\.vercel\\.app"
     }
    ],
-   "destination": "/dubler/domov/index.html"
+   "destination": "/dubler/domov"
   },
   {
    "source": "/:path*",
@@ -76,7 +76,7 @@
      "value": "vitalog-band\\.vercel\\.app"
     }
    ],
-   "destination": "/dubler/health/index.html"
+   "destination": "/dubler/health"
   },
   {
    "source": "/:path*",
@@ -96,7 +96,7 @@
      "value": "fotbal-zive\\.vercel\\.app"
     }
    ],
-   "destination": "/dubler/sport/index.html"
+   "destination": "/dubler/sport"
   },
   {
    "source": "/:path*",
@@ -116,7 +116,7 @@
      "value": "lotline-art\\.vercel\\.app"
     }
    ],
-   "destination": "/dubler/lotline/index.html"
+   "destination": "/dubler/lotline"
   },
   {
    "source": "/:path*",
@@ -136,7 +136,7 @@
      "value": "stribrna-kocka\\.vercel\\.app"
     }
    ],
-   "destination": "/dubler/cafe/index.html"
+   "destination": "/dubler/cafe"
   },
   {
    "source": "/:path*",
@@ -156,7 +156,7 @@
      "value": "gatekeep-cz\\.vercel\\.app"
     }
    ],
-   "destination": "/dubler/access/index.html"
+   "destination": "/dubler/access"
   },
   {
    "source": "/:path*",
@@ -176,7 +176,7 @@
      "value": "galerie-auer\\.vercel\\.app"
     }
    ],
-   "destination": "/dubler/auer/index.html"
+   "destination": "/dubler/auer"
   },
   {
    "source": "/:path*",
@@ -196,7 +196,7 @@
      "value": "grafolab-cz\\.vercel\\.app"
     }
    ],
-   "destination": "/dubler/grafo/index.html"
+   "destination": "/dubler/grafo"
   },
   {
    "source": "/:path*",
@@ -216,7 +216,7 @@
      "value": "jonas-kubes\\.vercel\\.app"
     }
    ],
-   "destination": "/dubler/blog/index.html"
+   "destination": "/dubler/blog"
   },
   {
    "source": "/:path*",
