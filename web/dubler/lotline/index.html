@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lotline · сообщество коллекционеров</title>
+<style>*{box-sizing:border-box}body{margin:0;font:15px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f4f0;color:#1d1b18}a{color:inherit;text-decoration:none}
+.top{position:sticky;top:0;background:#fff;border-bottom:1px solid #e7e2d8;display:flex;align-items:center;gap:12px;padding:10px 18px;z-index:5}.top b{font:700 21px Georgia,serif;color:#8a2c1c}.top input{margin-left:auto;padding:7px 12px;border:1px solid #e0dbd0;border-radius:18px;width:220px;background:#faf8f4}
+.w{max-width:640px;margin:0 auto;padding:16px}.st{display:flex;gap:14px;overflow-x:auto;padding:4px 0 14px}.st div{text-align:center;font-size:12px;cursor:pointer}.st i{display:block;width:58px;height:58px;border-radius:50%;border:3px solid #d36a3b;margin:0 auto 4px}
+.post{background:#fff;border:1px solid #e7e2d8;border-radius:10px;margin-bottom:16px}.ph{display:flex;align-items:center;gap:10px;padding:10px 12px}.ph i,.prof i{width:36px;height:36px;border-radius:50%;flex:none}.ph small{display:block;color:#8a857a;font-size:12px}.ph .m{margin-left:auto;cursor:pointer;padding:4px 8px;color:#8a857a;font-size:20px}
+.post svg{display:block;width:100%}.pt{padding:10px 12px}.pl{color:#8a857a;font-size:13px;padding:0 12px 6px}.cm{padding:0 12px 10px;font-size:14px}.cm div{margin:3px 0}.cm small{color:#8a857a}
+.prof{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid #e7e2d8;border-radius:10px;padding:16px;margin-bottom:16px}.prof i{width:72px;height:72px}.prof h2{margin:0;font-size:19px}.prof p{margin:4px 0 0;color:#5e594f;font-size:14px}
+.menu{position:absolute;background:#fff;border:1px solid #e0dbd0;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.1);font-size:14px;z-index:9}.menu div{padding:9px 14px;cursor:pointer}.menu div:hover{background:#f6f4f0}
+.md{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}.md>div{background:#fff;border-radius:12px;max-width:420px;width:100%;padding:18px}.md table{width:100%;font-size:14px;border-collapse:collapse}.md td{padding:6px;border-bottom:1px solid #f0ece4}.md td:first-child{color:#8a857a;width:40%}
+.story{background:#000;border-radius:12px;max-width:340px;width:100%;overflow:hidden;color:#fff}.story svg{display:block;width:100%}.story div{padding:8px 12px;font-size:13px}
+.back{display:inline-block;margin-bottom:10px;color:#8a2c1c;font-size:14px}</style></head><body>
+<div class="top"><a href="#/"><b>lotline</b></a><input id="q" placeholder="Поиск людей"></div><div class="w" id="v"></div>
+<div class="md" id="md" onclick="if(event.target===this)this.style.display='none'"><div id="mdb"></div></div>
+<script src="data.js"></script><script>
+const L=window.LL;const av=h=>'<i style="background:'+((L.users[h]||{}).av||'#999')+'"></i>';
+function post(p){const u=L.users[p.u];return '<div class="post"><div class="ph">'+av(p.u)+'<a href="#/u/'+p.u+'"><b>'+u.n+'</b><small>@'+p.u+' · '+p.t+'</small></a><span class="m" data-p="'+p.id+'">⋯</span></div>'+(p.img||'')+'<div class="pt">'+p.text+'</div><div class="pl">♥ '+p.likes+'</div>'+(p.com.length?'<div class="cm">'+p.com.map(c=>'<div><a href="#/u/'+c[0]+'"><b>'+c[0]+'</b></a> '+c[1]+' <small>'+c[2]+'</small></div>').join('')+'</div>':'')+'</div>'}
+function stories(hs){return '<div class="st">'+hs.map(h=>'<div data-s="'+h+'">'+av(h)+(L.users[h].n.split(' ')[0])+'</div>').join('')+'</div>'}
+function route(){const h=location.hash.slice(1)||'/';let html='';
+ if(h.startsWith('/u/')){const u=h.slice(3),U=L.users[u];if(!U){v.innerHTML='Пользователь не найден';return}
+  html='<a class="back" href="#/">← Лента</a><div class="prof">'+av(u)+'<div><h2>'+U.n+'</h2><small>@'+u+'</small><p>'+U.bio+'</p></div></div>'+(L.stories[u]?'<div style="font-size:13px;color:#8a857a">Архив историй</div>'+stories([u]):'')+L.posts.filter(p=>p.u===u).map(post).join('')}
+ else html=stories(Object.keys(L.stories))+L.posts.map(post).join('');
+ v.innerHTML=html;bind()}
+function bind(){document.querySelectorAll('.m').forEach(m=>m.onclick=e=>{document.querySelectorAll('.menu').forEach(x=>x.remove());const p=L.posts.find(x=>x.id===m.dataset.p);const d=document.createElement('div');d.className='menu';
+  d.innerHTML='<div data-a="link">Копировать ссылку</div>'+(p.img?'<div data-a="exif">Свойства файла</div>':'')+'<div data-a="rep">Пожаловаться</div>';const r=m.getBoundingClientRect();d.style.left=(r.left+window.scrollX-150)+'px';d.style.top=(r.bottom+window.scrollY)+'px';document.body.appendChild(d);
+  d.onclick=ev=>{const a=ev.target.dataset.a;d.remove();if(a==='exif'){mdb.innerHTML='<b>Свойства файла</b><table>'+Object.entries(p.exif).map(([k,v])=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>').join('')+'</table>';md.style.display='flex'}else if(a==='link'){try{navigator.clipboard.writeText(location.origin+'/#/u/'+p.u)}catch(e){}}else if(a==='rep'){mdb.innerHTML='Спасибо, мы проверим публикацию.';md.style.display='flex'}};e.stopPropagation()});
+ document.querySelectorAll('[data-s]').forEach(s=>s.onclick=()=>{const st=L.stories[s.dataset.s][0];mdb.innerHTML='<div class="story">'+st.img+'<div><b>@'+s.dataset.s+'</b> · '+st.t+' '+st.text+'</div></div>';md.style.display='flex'})}
+document.addEventListener('click',()=>document.querySelectorAll('.menu').forEach(x=>x.remove()));
+q.oninput=()=>{const s=q.value.toLowerCase();if(!s){route();return}v.innerHTML=Object.entries(L.users).filter(([h,u])=>(h+u.n).toLowerCase().includes(s)).map(([h,u])=>'<a href="#/u/'+h+'"><div class="prof">'+av(h)+'<div><h2>'+u.n+'</h2><small>@'+h+'</small><p>'+u.bio+'</p></div></div></a>').join('')||'Никого не нашли'};
+window.onhashchange=()=>{q.value='';route()};route();
+</script></body></html>
