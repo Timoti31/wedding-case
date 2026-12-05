@@ -116,7 +116,8 @@ const after = async (ctx) => {
   if (bot === 'eva' && /(почерк|петл|сверк|карточ|ежедневн)/.test(low)) h.give('grafo_link');
   if (bot === 'milan' && v.trust >= 6 && /(журнал|калитк|систем|карт|доступ|гардероб)/.test(low)) h.give('access_link');
   if (bot === 'tereza') {
-    if (/(фото|вечер|гост|петр|ауэр|салон|снимк)/.test(low)) h.give('salon_photo');
+    if (/(фото|вечер|гост|петр|салон|снимк)/.test(low)) h.give('salon_photo');
+    if (/(ауэр|венец|венск|бар(?![а-яё])|бара|трост)/.test(low)) h.give('bar_photo');
     if (v.trust >= 6 && /(окн|сад|халат|22[:.]05)/.test(low)) h.give('window_photo');
   }
   if (bot === 'ondrej' && /(чек|подтверд|докаж|скрин|поездк|квитанц)/.test(low)) h.give('taxi_receipt');

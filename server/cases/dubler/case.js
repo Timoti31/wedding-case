@@ -45,6 +45,7 @@ const items = {
   grafo_link: { type: 'link', url: SITES.grafo, by: 'eva', repeat: true, before: 'Моя программа сверки. Логин eva.d, пароль petlice:' },
   access_link: { type: 'link', url: SITES.access, by: 'milan', repeat: true, requires: { trust: 6 }, before: 'Ладно. Журнал калитки и гардероба. Логин ochrana, пароль Bubenec8:' },
   salon_photo: { type: 'photo', url: M('salon.jpg'), by: 'tereza', caption: '21:02, салон' },
+  bar_photo: { type: 'photo', url: M('bar.jpg'), by: 'tereza', caption: '20:41, у бара' },
   window_photo: { type: 'photo', url: M('window.jpg'), by: 'tereza', requires: { trust: 6 }, caption: '22:05, сад' },
   taxi_receipt: { type: 'photo', url: M('taxi.jpg'), by: 'ondrej', opens: 'taxi' },
   cafe_receipt: { type: 'photo', url: M('cafe-receipt.jpg'), by: 'lucie', requires: { trust: 6 }, opens: 'lucie_alibi' },
@@ -165,9 +166,10 @@ const finale = {
   onArm: async (h) => {
     const m = await h.main();
     if (!m) return;
+    const noAlibi = !h.has('alibi');
     await h.schedule(20000 * h.DF(), { bot: 'hana', chat: m, parts: [
-      'Этого хватит, чтобы Йонаша отпустили. Если правильно подать.',
-      'Сажусь за документы, подаю через 20 минут. Напишете «подавай», подам раньше.',
+      noAlibi ? 'Подставу вы развалили. Но судья спросит: а где Йонаш был в девять? Без алиби на 21:00 скажут, что он просто убил раньше.' : 'Этого хватит, чтобы Йонаша отпустили. Если правильно подать.',
+      noAlibi ? 'Подаю через 20 минут. До этого мне нужно подтверждение, где он был в 21:00. Напишете «подавай», подам раньше, но тогда как есть.' : 'Сажусь за документы, подаю через 20 минут. Напишете «подавай», подам раньше.',
       'Но если успеете понять, кто за этим стоит, я приду к судье не с сомнением, а с другим подозреваемым. Это совсем другой разговор.',
     ] });
   },
