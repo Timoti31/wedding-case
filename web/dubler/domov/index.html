@@ -60,18 +60,19 @@ function tvScreen(x,y,w,h,real,big){const t=tv(real);let s='<image href="img/'+(
  if(t.sub)s+='<rect x="'+x+'" y="'+(y+h*.78)+'" width="'+w+'" height="'+h*.14+'" fill="#000" opacity=".75"/><text x="'+(x+w*.04)+'" y="'+(y+h*.885)+'" fill="#ffd400" font-family="Arial" font-size="'+h*.085+'">'+t.sub+'</text>';
  if(t.goal)s+='<rect x="'+(x+w*.1)+'" y="'+(y+h*.36)+'" width="'+w*.8+'" height="'+h*.2+'" fill="#c8102e"/><text x="'+(x+w*.5)+'" y="'+(y+h*.5)+'" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="700" font-size="'+h*.11+'">'+t.goal+'</text>';
  return s}
-const IMG={enter:'enter',vitrine:'enter',todoor:'enter',fall:'fall',shadow:'fall',empty:'fall',klara:'fall',police:'fall'};
+const IMG={enter:'enter',vitrine:'enter',todoor:'enter',fall:'fall',shadow:'fall',empty:'fall',klara:'fall',police:'police'};
+const GEO={enter:{c:[668,226,30.5,32],t:[[1340,295],[1583,289],[1577,477],[1334,447]]},fall:{c:[668,226,30.5,32],t:[[1340,295],[1583,289],[1577,477],[1334,447]]},police:{c:[671,231,31,33],t:[[1342,293],[1587,291],[1584,481],[1340,450]]}};
 const TVQ=[[1340,295],[1583,289],[1577,477],[1334,447]];
 function m3d(q,W,H){const[x0,y0]=q[0],[x1,y1]=q[1],[x2,y2]=q[2],[x3,y3]=q[3];const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;const den=dx1*dy2-dx2*dy1;
  const g=(dx3*dy2-dx2*dy3)/den,h=(dx1*dy3-dx3*dy1)/den;const a=x1-x0+g*x1,b=x3-x0+h*x3,d=y1-y0+g*y1,e=y3-y0+h*y3;
  return 'matrix3d('+[a/W,d/W,0,g/W,b/H,e/H,0,h/H,0,0,1,0,x0,y0,0,1].join(',')+')'}
-function frame(c){const r=c.real;let s='<div class="stg"><img src="img/'+IMG[c.scene]+'.jpg" alt="">';
+function frame(c){const r=c.real,G=GEO[IMG[c.scene]];let s='<div class="stg"><img src="img/'+IMG[c.scene]+'.jpg" alt="">';
  if(c.scene==='shadow')s+='<svg width="1698" height="926"><defs><filter id="bl"><feGaussianBlur stdDeviation="18"/></filter></defs><path d="M250 700 L520 640 L760 760 L420 900 Z" fill="#000" opacity=".55" filter="url(#bl)"/></svg>';
- s+='<svg width="1698" height="926"><g filter="url(#sf)"><defs><filter id="sf"><feGaussianBlur stdDeviation=".6"/></filter></defs>'+clock(668,226,30.5,32,r)+'</g></svg>';
- s+='<div style="width:400px;height:225px;transform-origin:0 0;transform:'+m3d(TVQ,400,225)+';opacity:.82;filter:blur(.8px) saturate(.8) brightness(.85)"><svg viewBox="0 0 400 225" width="400" height="225">'+tvScreen(0,0,400,225,r,false)+'</svg></div>';
+ s+='<svg width="1698" height="926"><g filter="url(#sf)"><defs><filter id="sf"><feGaussianBlur stdDeviation=".6"/></filter></defs>'+clock(G.c[0],G.c[1],G.c[2],G.c[3],r)+'</g></svg>';
+ s+='<div style="width:400px;height:225px;transform-origin:0 0;transform:'+m3d(G.t,400,225)+';opacity:.82;filter:blur(.8px) saturate(.8) brightness(.85)"><svg viewBox="0 0 400 225" width="400" height="225">'+tvScreen(0,0,400,225,r,false)+'</svg></div>';
  return s+'</div>'}
 function fit(box,s,x0,y0){const g=box.querySelector('.stg');if(g)g.style.transform='scale('+s+') translate('+(-x0)+'px,'+(-y0)+'px)'}
-function fitAll(){fit(scr,scr.clientWidth/1698,0,0);fit(z1,z1.clientWidth/120,608,181);fit(z2,z2.clientWidth/280,1320,270)}
+function fitAll(){const G=GEO[IMG[D.clips[CUR].scene]];fit(scr,scr.clientWidth/1698,0,0);fit(z1,z1.clientWidth/120,G.c[0]-60,G.c[1]-45);fit(z2,z2.clientWidth/280,G.t[0][0]-20,G.t[0][1]-25)}
 addEventListener('resize',fitAll);
 function sel(i){CUR=i;const c=D.clips[i];document.querySelectorAll('.clip').forEach((e,j)=>e.classList.toggle('on',j===i));
  scr.innerHTML=frame(c)+'<div class="osd">2026-01-21 '+c.stamp+'</div><div class="osd2">KABINET</div>';cap.textContent=c.ev+' · '+c.dur;
