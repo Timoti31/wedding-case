@@ -55,8 +55,7 @@ function clock(cx,cy,rx,ry,real){const h=(real/3600)%12,m=(real/60)%60;const P=(
  s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+hh[0]+'" y2="'+hh[1]+'" stroke="#16110c" stroke-width="'+rx*.1+'" stroke-linecap="round"/>';
  s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+mm[0]+'" y2="'+mm[1]+'" stroke="#16110c" stroke-width="'+rx*.065+'" stroke-linecap="round"/><circle cx="'+cx+'" cy="'+cy+'" r="'+rx*.06+'" fill="#16110c"/>';
  return s}
-function tvScreen(x,y,w,h,real,big){const t=tv(real);let s='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#10331d"/><rect x="'+x+'" y="'+(y+h*.55)+'" width="'+w+'" height="'+h*.45+'" fill="#1d5a2f"/>';
- for(let i=0;i<5;i++)s+='<circle cx="'+(x+w*(.15+i*.17))+'" cy="'+(y+h*(.6+(i%2)*.12))+'" r="'+w*.012+'" fill="'+(i%2?'#a40d2b':'#e8e8e8')+'"/>';
+function tvScreen(x,y,w,h,real,big){const t=tv(real);let s='<image href="img/'+(real<21*3600?'tv_studio':'tv_match')+'.jpg" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid slice"/>';
  s+='<rect x="'+(x+w*.03)+'" y="'+(y+h*.05)+'" width="'+w*(big?.62:.62)+'" height="'+h*.14+'" fill="#0b1640" opacity=".9"/><text x="'+(x+w*.05)+'" y="'+(y+h*.155)+'" fill="#fff" font-family="Arial" font-weight="700" font-size="'+h*.1+'">'+t.bug+'</text>';
  if(t.sub)s+='<rect x="'+x+'" y="'+(y+h*.78)+'" width="'+w+'" height="'+h*.14+'" fill="#000" opacity=".75"/><text x="'+(x+w*.04)+'" y="'+(y+h*.885)+'" fill="#ffd400" font-family="Arial" font-size="'+h*.085+'">'+t.sub+'</text>';
  if(t.goal)s+='<rect x="'+(x+w*.1)+'" y="'+(y+h*.36)+'" width="'+w*.8+'" height="'+h*.2+'" fill="#c8102e"/><text x="'+(x+w*.5)+'" y="'+(y+h*.5)+'" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="700" font-size="'+h*.11+'">'+t.goal+'</text>';
