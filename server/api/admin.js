@@ -74,7 +74,19 @@ export default async function handler(req, res) {
       }
       if (op === 'guests') await r('SET', k('chat:guests'), b.chat);
       if (op === 'reset') await E.resetGame(C);
-      if (op === 'case' && allCases().some((x) => x.id === b.id)) await r('SET', 'g:active', b.id);
+      if (op === 'case' && allCases().some((x) => x.id === b.id)) {
+        await r('SET', 'g:active', b.id);
+        // боты общие: ники по ролям нового дела и имена персонажей (как /api/setup&names=1, без вебхуков)
+        const N = allCases().find((x) => x.id === b.id);
+        await Promise.all(Object.entries(N.slots).map(async ([slot, role]) => {
+          try {
+            const me = await E.tg(N, role, 'getMe');
+            await r('HSET', 'g:slotnames', slot, me.username); await r('HSET', 'g:bots', role, me.username);
+            if (N.chars[role]?.name) await E.tg(N, role, 'setMyName', { name: N.chars[role].name });
+          } catch (e) { await E.log(N, 'error', 'panel', `смена дела, ${slot} ${role}: ${e.message}`); }
+        }));
+        await E.log(N, 'stage', 'panel', `активное дело: ${N.title}, боты переименованы`);
+      }
       if (op === 'cfg') { for (const x of ['llm_order', 'groq_model']) { if (b[x]) await r('HSET', 'g:cfg', x, String(b[x]).trim()); else await r('HDEL', 'g:cfg', x); } }
       if (op === 'fact') {
         if (b.on) await E.addFact(C, b.id, 'panel'); else { await r('SREM', k('facts'), b.id); await E.log(C, 'fact', 'panel', `закрыт вручную: ${b.id}`); }
