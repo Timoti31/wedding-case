@@ -114,6 +114,7 @@ const after = async (ctx) => {
     if (await h.fact('auer_fake')) v.facts.add('auer_fake');
   }
   if (bot === 'eva' && /(почерк|петл|сверк|карточ|ежедневн)/.test(low)) h.give('grafo_link');
+  if (bot === 'eva' && /(селфи|lotline|лотлайн|фото радека|снимок радека)/.test(low) && !v.facts.has('selfie_exif')) h.add('С фото всегда первое: когда снято, а не когда выложено. В Lotline у каждого поста в меню «…» есть «Свойства файла».');
   if (bot === 'milan' && v.trust >= 6 && /(журнал|калитк|систем|карт|доступ|гардероб)/.test(low)) h.give('access_link');
   if (bot === 'tereza') {
     if (/(фото|вечер|гост|петр|салон|снимк)/.test(low)) h.give('salon_photo');
