@@ -45,6 +45,7 @@ const items = {
   grafo_link: { type: 'link', url: SITES.grafo, by: 'eva', repeat: true, before: 'Моя программа сверки. Логин eva.d, пароль petlice:' },
   access_link: { type: 'link', url: SITES.access, by: 'milan', repeat: true, requires: { trust: 6 }, before: 'Ладно. Журнал калитки и гардероба. Логин ochrana, пароль Bubenec8:' },
   salon_photo: { type: 'photo', url: M('salon.jpg'), by: 'tereza', caption: '21:02, салон' },
+  tereza_lotline: { type: 'link', url: SITES.lotline, by: 'tereza', repeat: true, before: 'я все с того вечера выложила в Lotline, там и Радек, и гости:' },
   bar_photo: { type: 'photo', url: M('bar.jpg'), by: 'tereza', caption: '20:41, у бара' },
   window_photo: { type: 'photo', url: M('window.jpg'), by: 'tereza', requires: { trust: 6 }, caption: '22:05, сад' },
   taxi_receipt: { type: 'photo', url: M('taxi.jpg'), by: 'ondrej', opens: 'taxi' },
@@ -110,7 +111,7 @@ const events = [
         await sched(h, 45000, { bot: 'hana', chat: m, parts: [
           'Если Радек умер около 21:02, все, что «живое» после девяти, кто-то изготовил. И все улики против Йонаша стоят в окне, когда Радек был уже мертв.',
           'Теперь три дела, можно параллельно.',
-          'Первое: кто изображал Радека после девяти. Селфи в Lotline в 22:29, голосовое Петре в 22:25, силуэт в окне у Терезы, запись в ежедневнике. Ева поможет с голосом и почерком.',
+          'Первое: кто изображал Радека после девяти. Селфи в Lotline в 22:29 (' + SITES.lotline + '), голосовое Петре в 22:25, силуэт в окне у Терезы, запись в ежедневнике. Ева поможет с голосом и почерком.',
           'Второе: где Йонаш был в девять. Он говорит, в кафе с подругой. Люция Бенешова' + (l ? ' ' + l : '') + ', скажите, что вы от меня. И таксист, который его вез.',
           'Третье: почему все улики показывают на Йонаша. Номерок гардероба, его телефон, свидетель Новак, отпечаток. Охранник Милан знает калитку и гардероб.',
         ] });

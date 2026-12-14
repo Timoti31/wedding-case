@@ -117,7 +117,7 @@ const after = async (ctx) => {
   if (bot === 'eva' && /(селфи|lotline|лотлайн|фото радека|снимок радека)/.test(low) && !v.facts.has('selfie_exif')) h.add('С фото всегда первое: когда снято, а не когда выложено. В Lotline у каждого поста в меню «…» есть «Свойства файла».');
   if (bot === 'milan' && v.trust >= 6 && /(журнал|калитк|систем|карт|доступ|гардероб)/.test(low)) h.give('access_link');
   if (bot === 'tereza') {
-    if (/(фото|вечер|гост|петр|салон|снимк)/.test(low)) h.give('salon_photo');
+    if (/(фото|вечер|гост|петр|салон|снимк)/.test(low)) { h.give('salon_photo'); h.give('tereza_lotline'); }
     if (/(ауэр|венец|венск|бар(?![а-яё])|бара|трост)/.test(low)) h.give('bar_photo');
     if (v.trust >= 6 && /(окн|сад|халат|22[:.]05)/.test(low)) h.give('window_photo');
   }
