@@ -41,7 +41,7 @@ const items = {
   viktor_voice: { type: 'voice', url: '/m/37611e6168db.ogg', by: 'alina', before: 'это папа мне прислал 12го' },
   gergeti: { type: 'photo', url: '/m/3e1d0279f8de.jpg', by: 'kostya' },
   gosha_cctv: { type: 'link', url: 'https://redthread-cctv.vercel.app', by: 'gosha', repeat: true, before: 'выдернул запись с камеры у дома Димы за тот вечер, двигай ползунок по времени:' },
-  gosha_terminal: { type: 'link', url: 'https://skybox-cloud.vercel.app', by: 'gosha', repeat: true, before: 'короче, вот его облако. жми «войти», на странице входа допиши в конце адреса ?recover и обнови. там откроется мой брутфорс, логин димы уже вбит, вводите слова из его жизни:' },
+  gosha_terminal: { type: 'link', url: 'https://skybox-cloud.vercel.app', by: 'gosha', before: 'короче, вот его облако. жми «войти», на странице входа допиши в конце адреса ?recover и обнови. там откроется мой брутфорс, логин димы уже вбит, вводите слова из его жизни:' },
   gosha_trap: { type: 'link', url: TRAP_PANEL, by: 'gosha', repeat: true, requires: { facts: ['invoice'] }, before: 'вот моя панель, сюда упадут логин и пароль, как она клюнет. письмо и ссылку я беру на себя, с вас повод:' },
   natalya_pulse: { type: 'link', url: 'https://pulse-social-three.vercel.app/#dima.sokolov', by: 'natalya', repeat: true, before: 'вот его страничка, пост там в самом верху:' },
   kostya_pulse: { type: 'link', url: 'https://pulse-social-three.vercel.app/#dima.sokolov', by: 'kostya', repeat: true, before: 'его страница в Pulse:' },
