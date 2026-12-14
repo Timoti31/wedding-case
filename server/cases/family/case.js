@@ -50,6 +50,7 @@ const items = {
   lera_pulse: { type: 'link', url: 'https://pulse-social-three.vercel.app/#lera.gusseva', by: 'lera', repeat: true, before: 'вот мои сторис из батуми, смотри сама:' },
   ira_chat: { type: 'photo', url: '/m/2724caa98d91.jpg', by: 'ira', opens: 'alina_sms', before: 'Это скрин рабочего чата. Пожалуйста, не показывайте его никому из агентства.' },
   ira_archive: { type: 'link', url: '/f/4ad0c1cb3600.html', by: 'ira', opens: 'scheme_docs', before: 'Вот копия того, что удалили.' },
+  ira_registry: { type: 'link', url: 'https://companyinfo-ge.vercel.app', by: 'ira', repeat: true, before: 'И проверьте в реестре компаний адрес Палиашвили 14. Там сидит не только агентство.' },
   ira_table: { type: 'link', url: '/f/b0c0978f7548.html', by: 'ira', opens: 'owner', before: 'И реестр всех счетов за год. Сравните сами.' },
   tamara_voice: { type: 'voice', url: '/m/3808e3cc50c4.ogg', by: 'tamara', requires: { trust: 7 }, opens: 'night_call', before: 'деточки, я лучше голосом, а то руки трясутся...' },
   mzia: { type: 'photo', url: '/m/f3233115e15c.jpg', by: 'zurab', caption: 'Мзия' },
@@ -218,7 +219,13 @@ async function start(h, chatId) {
   const gc = ['467e1113118e', '67e51f8307d5', '16205cc47afb', '058737818ad5', 'a088ea8ad45d'];
   await tg(C, 'alina', 'sendMediaGroup', { chat_id: chatId, media: gc.map((n) => ({ type: 'photo', media: `${BASE()}/m/${n}.jpg` })) }).catch((e) => h.log('error', 'старт, скрины: ' + e.message, 'alina'));
   await h.send('alina', chatId, intro3);
-  await h.raw('RPUSH', h.key(`h:alina:${chatId}`), JSON.stringify({ role: 'assistant', content: [...intro1, '[голосовое: Алина плачет и просит помочь найти Диму]', ...intro2, '[5 скринов чата гостей]', ...intro3].join('\n\n') }));
+  const at = (r) => (names[r] ? '@' + names[r] : '');
+  await h.send('alina', chatId, [
+    'я не знаю с чего начать, вас много, может разделитесь?',
+    `костя ${at('kostya')} должен был быть с ним на мальчишнике. лера ${at('lera')}, его бывшая, я уверена она что-то знает. тетя тамара ${at('tamara')} ночевала у меня в ту ночь, спросите ее, она все замечает`,
+    `и папа нанял детектива, левана ${at('detective')}. папа просит все находки сначала ему`,
+  ]);
+  await h.raw('RPUSH', h.key(`h:alina:${chatId}`), JSON.stringify({ role: 'assistant', content: [...intro1, '[голосовое: Алина плачет и просит помочь найти Диму]', ...intro2, '[5 скринов чата гостей]', ...intro3, '[предложила разделиться: Костя, Лера, тетя Тамара, детектив Леван]'].join('\n\n') }));
 }
 
 export default {

@@ -88,6 +88,7 @@ test('полный кооп-прогон до лучшей концовки', as
   assert.ok(sent.some((x) => x.bot === 'dima' && x.chat === 'MAIN'), 'Дима предупредил про Гелу');
 
   // у игроков скрин и признание Гелы: Диме достаточно любого сообщения
+  await E.addFact(C, 'detective_exposed');
   await say(S, 'dima', 'привет, мы от Зураба');
   assert.ok((await facts()).has('testimony'));
 
@@ -162,7 +163,7 @@ test('Зураб на «мы от Алины» намекает на слово,
 
 test('Дима после «мы от Алины» ждет объяснений, потом дает показания', async () => {
   const S = await setup();
-  for (const f of ['alina_sms', 'gela_confessed']) await E.addFact(C, f);
+  for (const f of ['alina_sms', 'gela_confessed', 'detective_exposed']) await E.addFact(C, f);
   await say(S, 'zurab', 'мы от алины');
   await say(S, 'zurab', 'белый медведь');
   S.take();

@@ -46,7 +46,7 @@ const before = async (ctx) => {
   }
 
   if (bot === 'detective' && v.facts.has('owner') && !v.facts.has('detective_exposed')
-      && /(человек|работа\w*|служи\w*|шестер\w*).{0,25}(виктор|миронов)|на виктора|на миронова|подставн|сливаешь|сливаете|двойн|его пес|аргус.{0,40}(виктор|миронов)|с 2019/.test(low)) {
+      && /(человек|работа\w*|служи\w*|шестер\w*).{0,25}(виктор|миронов)|на виктора|на миронова|подставн|сливаешь|сливаете|двойн|его пес|аргус.{0,40}(виктор|миронов)|с 2019|палиашвили|тот же адрес|один адрес/.test(low)) {
     if (await h.fact('detective_exposed')) v.facts.add('detective_exposed');
   }
 
@@ -63,7 +63,7 @@ const before = async (ctx) => {
     }
     if (v.trust >= 3 && (await h.fact('ira_trust'))) v.facts.add('ira_trust');
     if (v.trust >= 8 && !v.given.has('ira_archive')) {
-      h.give('ira_archive'); h.give('ira_chat');
+      h.give('ira_archive'); h.give('ira_chat'); h.give('ira_registry');
       if (v.vars.nino_lock || Number(v.vars.phish_fail || 0) >= 3) h.give('ira_table');
       h.say('хорошо. я вам верю. только умоляю: нигде ни моего имени, ни слова Алине', 'вот копия того, что удалили, и скрин рабочего чата. сравните сами');
       return 'skip-llm';
@@ -112,7 +112,11 @@ const before = async (ctx) => {
     // Дима верит тем, у кого реально есть скрин Иры (сервер это видит), или кто сам назвал предательство Алины
     if (v.trust < 6 && (v.facts.has('alina_sms') || (/алин/.test(low) && ALINA_BETRAYAL.test(low)))) v.trust = 6;
     // показания: когда у игроков есть и скрин, и признание Гелы; пересказывать Диме не обязательно
-    if (v.trust >= 6 && !v.facts.has('testimony') && v.facts.has('gela_confessed') && v.facts.has('alina_sms')) {
+    if (v.trust >= 6 && !v.facts.has('testimony') && v.facts.has('gela_confessed') && v.facts.has('alina_sms') && !v.facts.has('detective_exposed')) {
+      h.say('гела, значит. я так и думал', 'но показания я не дам, пока рядом с вами этот леван. он ищет меня по знакомым и все сливает отцу алины', 'разберитесь, на кого он работает на самом деле. потом поговорим');
+      return 'skip-llm';
+    }
+    if (v.trust >= 6 && !v.facts.has('testimony') && v.facts.has('gela_confessed') && v.facts.has('alina_sms') && v.facts.has('detective_exposed')) {
       await h.fact('testimony');
       v.facts.add('testimony');
       v.trust = 9;
@@ -178,6 +182,10 @@ const after = async (ctx) => {
   }
 
   if (bot === 'gosha') {
+    if (!v.given.has('gosha_cctv') && ((/(машин|авто|тачк)/.test(low) && /(подъезд|у дома|у дим|двор|окна)/.test(low)) || (/камер/.test(low) && /(дом|подъезд|дим)/.test(low)) || /гел.{0,40}(у дома|подъезд|рядом с|приезжал|был у)/.test(low))) {
+      h.say('у подъезда Димы висит камера управляющей компании, я туда уже как-то залезал', 'ща выдерну запись за 12-е, смотрите сами');
+      h.give('gosha_cctv');
+    }
     if (/lebeda35|лебедев|i\.?lebedeva|бухгалтер/.test(low)) {
       h.say('лебедева? это бухгалтерша их, Ира. в почте она везде как lebeda35', 'пробей этот ник, такие сидят на местном форуме «Тбилиси для своих», скину');
       h.give('gosha_forum');
