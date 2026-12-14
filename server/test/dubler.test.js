@@ -85,7 +85,7 @@ test('полный прогон до лучшей концовки', async () =>
   assert.ok((await facts()).has('auer_fake'));
   await say(S, 'irena', 'расскажите про официанта Томаша');
   assert.ok((await facts()).has('waiter_ghost'));
-  await say(S, 'hana', 'Ауэр и официант Томаш это один человек, актер');
+  await say(S, 'hana', 'за подставой стоит самозванец под чужим именем, у него одна рука на карточке и ежедневнике');
   assert.ok((await facts()).has('chameleon'));
   const end = S.take();
   assert.ok(end.some((x) => x.text.includes('Лучшая концовка')));
