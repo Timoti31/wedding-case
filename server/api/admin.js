@@ -239,7 +239,7 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .next{margin-top:12px;font-size:13px;color:var(--cy);font-weight:600}
 </style></head><body>
 <div class="top">
- <span class="ttl">Свадьба без жениха</span>
+ <span class="ttl" id="ttl">Панель</span>
  <span class="dots" id="dots"></span>
  <span class="kpi">игроки: <b id="kp">0</b></span>
  <span class="kpi" id="kq"></span>
@@ -356,7 +356,8 @@ function persons(){
  return Object.values(map).sort((a,b)=>b.last-a.last);
 }
 
-function renderTop(){
+function renderTop(){try{const t=document.getElementById('ttl');if(t&&S&&S.caseTitle)t.textContent=S.caseTitle}catch(e){}
+
  el('dots').innerHTML='<span class="dot on" title="открыто фактов">'+(S.factList||[]).filter(f=>f.open).length+'/'+(S.factList||[]).length+'</span>';
  el('kp').textContent=persons().length;
  el('kq').innerHTML=S.outbox?('очередь: <b>'+S.outbox+'</b>'):'';
