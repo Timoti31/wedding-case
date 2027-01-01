@@ -298,6 +298,18 @@ export async function startGame(C, chatId) {
   await r('SET', k('chat:main'), chatId);
   await r('SET', k('started'), io.now());
   await log(C, 'stage', 'panel', 'игра началась');
+  // главный бот должен видеть все сообщения группы: иначе реплики без ответа/упоминания теряются
+  try {
+    const main = Object.values(C.slots || {})[0];
+    if (main) {
+      const me = await tg(C, main, 'getMe');
+      const mem = me?.id ? await tg(C, main, 'getChatMember', { chat_id: chatId, user_id: me.id }) : null;
+      const admin = ['administrator', 'creator'].includes(mem?.status);
+      if (!me?.can_read_all_group_messages && !admin) {
+        await log(C, 'error', main, 'ВНИМАНИЕ: главный бот не видит сообщения группы, если это не ответ ему. Сделайте его администратором группы');
+      }
+    }
+  } catch (e) { await log(C, 'error', 'panel', 'проверка доступа главного бота: ' + e.message); }
   if (C.start) await C.start(helpers(C, { chat: chatId, v: await view(C) }), chatId);
   await settle(C);
 }

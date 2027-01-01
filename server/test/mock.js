@@ -57,6 +57,8 @@ export function stand({ env = {}, llm } = {}) {
     tgRaw: async (token, method, body) => {
       const bot = tokens[token] || token;
       if (method === 'sendChatAction') return true;
+      if (method === 'getMe') return { id: 1, can_read_all_group_messages: true };
+      if (method === 'getChatMember') return { status: 'member' };
       sent.push({ bot, method, chat: String(body.chat_id), text: body.text || body.photo || body.voice || body.caption || '' });
       return { ok: true };
     },
