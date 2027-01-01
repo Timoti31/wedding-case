@@ -13,6 +13,26 @@
    "has": [
     {
      "type": "host",
+     "value": "dubler-hints\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/hints"
+  },
+  {
+   "source": "/:path*",
+   "has": [
+    {
+     "type": "host",
+     "value": "dubler-hints\\.vercel\\.app"
+    }
+   ],
+   "destination": "/dubler/hints/:path*"
+  },
+  {
+   "source": "/",
+   "has": [
+    {
+     "type": "host",
      "value": "obhajoba-portal\\.vercel\\.app"
     }
    ],
