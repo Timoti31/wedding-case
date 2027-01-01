@@ -35,7 +35,17 @@ export function tokenOf(C, role) {
 export async function tg(C, role, method, body = {}) {
   const t = tokenOf(C, role);
   if (!t) throw new Error('нет токена для ' + role);
-  return io.tgRaw(t, method, body);
+  try {
+    return await io.tgRaw(t, method, body);
+  } catch (e) {
+    if (!e.migrateTo || body.chat_id == null) throw e;
+    // группа стала супергруппой: запоминаем новый id и повторяем отправку туда
+    for (const key of ['chat:main', 'chat:guests']) {
+      if (String(await r('GET', K(C)(key))) === String(body.chat_id)) await r('SET', K(C)(key), String(e.migrateTo));
+    }
+    await log(C, 'stage', 'server', `чат ${body.chat_id} стал супергруппой ${e.migrateTo}, отправляю туда`);
+    return io.tgRaw(t, method, { ...body, chat_id: e.migrateTo });
+  }
 }
 
 // Юзернеймы: g:slotnames (слот -> @ник, пишет /api/setup) + старый g:bots (роль -> ник)
@@ -343,6 +353,17 @@ export async function handleUpdate(C, bot, u) {
   }
   const m = u.message;
   if (!m) return;
+  // группа стала супергруппой (например, бота сделали админом): у нее новый id, переносим общий чат
+  const mig = m.migrate_to_chat_id ? [m.chat.id, m.migrate_to_chat_id] : m.migrate_from_chat_id ? [m.migrate_from_chat_id, m.chat.id] : null;
+  if (mig) {
+    for (const key of ['chat:main', 'chat:guests']) {
+      if (String(await r('GET', k(key))) === String(mig[0])) {
+        await r('SET', k(key), String(mig[1]));
+        await log(C, 'stage', 'server', `группа стала супергруппой, ${key}: ${mig[0]} -> ${mig[1]}`);
+      }
+    }
+    return;
+  }
   const chat = m.chat;
   const isPrivate = chat.type === 'private';
   await rememberChat(C, bot, chat);

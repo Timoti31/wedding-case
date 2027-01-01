@@ -9,7 +9,7 @@ async function tgReal(token, method, body = {}) {
     body: JSON.stringify(body),
   });
   const j = await res.json();
-  if (!j.ok) throw new Error(`tg ${method}: ${j.description}`);
+  if (!j.ok) { const e = new Error(`tg ${method}: ${j.description}`); e.migrateTo = j.parameters?.migrate_to_chat_id; throw e; }
   return j.result;
 }
 

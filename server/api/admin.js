@@ -35,7 +35,7 @@ async function state(C) {
   const readyLine = C.finale?.panelLine ? C.finale.panelLine(v) : null;
   return {
     caseId: C.id, caseTitle: C.title, factList, pieces, endings: Object.keys(C.finale?.endings || {}),
-    cases: allCases().map((x) => ({ id: x.id, title: x.title })), host, roleNames, unlocked, readyLine, endingLabels: C.finale?.labels || {},
+    cases: allCases().map((x) => ({ id: x.id, title: x.title })), host, roleNames, slots: C.slots || {}, unlocked, readyLine, endingLabels: C.finale?.labels || {},
     trust, blocked, given: [...v.given], flags: [...v.flags], main, guests, outbox: outN, bots, botChats,
     chats: Object.entries(E.toObj(chatsRaw)).map(([id, x]) => ({ id, ...JSON.parse(x) })), cfg: E.toObj(cfgRaw),
     final: { confessed: v.facts.has('confessed'), dimaOpen: v.facts.has('dima_found'), published: v.facts.has('published'), leak: v.facts.has('leak') },
@@ -455,7 +455,7 @@ function renderChatView(threads){
 function applyPQ(){document.querySelectorAll('.plg').forEach(g=>{g.style.display=(!PQ||g.dataset.player.indexOf(PQ)>=0)?'':'none';});}
 
 function renderBots(){
- const rows=Object.keys(NAMES).filter(r=>r!=='panel').map(r=>{const u=S.bots&&S.bots[r],slot=SLOTMAP[r]||'—';
+ const SL=S.slots||{};const roles=Object.keys(S.roleNames||NAMES).filter(r=>r!=='panel');const rows=roles.map(r=>{const u=S.bots&&S.bots[r],slot=Object.keys(SL).find(k=>SL[k]===r)||SLOTMAP[r]||'—';
   return '<div style="display:flex;gap:12px;align-items:center;padding:5px 2px;border-bottom:1px solid #2a2318;font-size:13px"><b style="min-width:84px">'+esc(nm(r))+'</b><span class="mut" style="min-width:64px">'+slot+'</span><span>'+(u?'@'+esc(u):'<span style="color:#d7352f">не настроен</span>')+'</span></div>'}).join('');
  return '<div class="card wide"><h3>Боты <small>персонаж · слот char_N · @username — карта для настройки</small></h3>'+rows+'</div>';
 }
