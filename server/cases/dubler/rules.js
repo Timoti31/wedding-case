@@ -70,6 +70,14 @@ const before = async (ctx) => {
       h.say('Спрошу. Меня пустят к нему минут через десять, вернусь с ответами.');
       return 'skip-llm';
     }
+    // подстава развалена, таймера еще нет: игроки могут сами решить подать как есть
+    if (v.facts.has('frame_broken') && !v.vars.finale && /(подавай|подавайте|подай|в суд)/.test(low)) {
+      await h.setVar('submit', 1);
+      await h.setVar('finale', 'armed');
+      await h.setVar('deadline', 0);
+      h.say('Хорошо, подаю как есть. Утром узнаем.');
+      return 'skip-llm';
+    }
     // после того как финал армлен, игроки могут сами отправить Хану в суд
     if (v.vars.finale === 'armed' && /(подава|подавай|подай|в суд|отправля|отправь|хватит|заканчива|готовы|финал)/.test(low)) {
       await h.setVar('submit', 1);

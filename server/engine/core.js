@@ -269,6 +269,8 @@ export async function tick(C, handle = handleUpdate) {
   for (const raw of due || []) {
     if (!(await r('ZREM', k('out'), raw))) continue;
     const job = JSON.parse(raw);
+    // напоминание теряет смысл, если переменная уже выставлена (например, игра закончилась)
+    if (job.skipIfVar && (await view(C)).vars[job.skipIfVar]) continue;
     try {
       if (job.parts?.length) await sendParts(C, job.bot, job.chat, job.parts);
       for (const it of job.items || []) await sendItem(C, job.bot, job.chat, it);

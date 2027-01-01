@@ -104,12 +104,33 @@ test('команда «подавай» после развала подстав
   assert.ok(S.take().some((x) => x.text.includes('Средняя концовка')));
 });
 
-test('по таймеру без алиби -> плохая концовка', async () => {
+test('без алиби таймера нет: Хана говорит, чего не хватает; «подавай» -> плохая концовка', async () => {
   const S = await setup(); S.take();
   for (const f of ['time_real', 'ticket17', 'phone_dead', 'frame_broken']) await E.addFact(C, f);
   await E.settle(C); S.take();
-  S.advance(21 * 60000); await E.tick(C);
+  assert.ok(!(await E.view(C)).vars.finale, 'таймер не взведен');
+  S.advance(31 * 60000); await E.tick(C);
+  const msgs = S.take();
+  assert.ok(msgs.some((x) => x.bot === 'hana' && x.text.includes('Люция')), 'Хана называет, чего не хватает');
+  assert.ok(!msgs.some((x) => x.text.includes('концовка')), 'по времени ничего не заканчивается');
+  await say(S, 'hana', 'подавай как есть');
   assert.ok(S.take().some((x) => x.text.includes('Плохая концовка')));
+});
+
+test('таймер с напоминаниями, когда все для средней есть; по таймеру средняя', async () => {
+  const S = await setup(); S.take();
+  for (const f of ['time_real', 'taxi', 'lucie_alibi', 'alibi', 'selfie_exif', 'silhouette_height', 'impersonated', 'ticket17', 'phone_dead', 'frame_broken', 'lot14_missing']) await E.addFact(C, f);
+  await E.settle(C);
+  assert.equal((await E.view(C)).vars.finale, 'armed');
+  S.advance(30000); await E.tick(C);
+  const arm = S.take().filter((x) => x.bot === 'hana').map((x) => x.text).join('\n');
+  assert.ok(arm.includes('20 минут') && arm.includes('✓ что пропало') && arm.includes('• «Ауэр»'), 'список пунктов с галочками');
+  S.advance(10 * 60000); await E.tick(C);
+  assert.ok(S.take().some((x) => x.text.includes('До подачи 10 минут')));
+  S.advance(11 * 60000); await E.tick(C);
+  assert.ok(S.take().some((x) => x.text.includes('Средняя концовка')));
+  S.advance(10 * 60000); await E.tick(C);
+  assert.ok(!S.take().some((x) => x.text.includes('До подачи')), 'напоминание после финала не приходит');
 });
 
 test('время не открывается по одному якорю, открывается по трем без формулировки', async () => {
