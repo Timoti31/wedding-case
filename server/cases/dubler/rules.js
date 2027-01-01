@@ -110,7 +110,11 @@ const before = async (ctx) => {
     if (await h.fact('waiter_cloak')) v.facts.add('waiter_cloak');
   }
   if (bot === 'irena' && /(томаш|официант|рыба|новеньк|новый парень)/.test(low) && v.trust >= 5 && !/(суд|засуж|прокурат|напишу в|газет)/.test(low)) {
-    if (await h.fact('waiter_ghost')) v.facts.add('waiter_ghost');
+    if (await h.fact('waiter_ghost')) {
+      v.facts.add('waiter_ghost');
+      // ключевое говорим всегда, модель иначе уходит в «опыт есть, помогал гостям»
+      h.add('Если честно... Его взяли накануне по объявлению, у нас не хватало человека. Документы обещал принести потом, заплатила наличными. А сейчас его номер «не существует», и в наших списках его нет. Кто он на самом деле, я не знаю.');
+    }
   }
   return undefined;
 };
